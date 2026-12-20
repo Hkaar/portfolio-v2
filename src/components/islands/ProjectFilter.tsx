@@ -157,7 +157,7 @@ export default function ProjectFilter({ projects, labels }: Props) {
 				</div>
 			) : (
 				<ul className="grid gap-6 md:grid-cols-2">
-					{filtered.map((project) => {
+					{filtered.map((project, index) => {
 						const meta = [project.typeLabel, project.role, project.year]
 							.filter(Boolean)
 							.join(' · ');
@@ -173,7 +173,8 @@ export default function ProjectFilter({ projects, labels }: Props) {
 											height={project.cover.height}
 											alt={project.cover.alt}
 											style={{ objectPosition: project.cover.objectPosition }}
-											loading="lazy"
+											loading={index === 0 ? 'eager' : 'lazy'}
+											fetchPriority={index === 0 ? 'high' : 'auto'}
 											decoding="async"
 											className="w-full rounded-lg object-cover"
 										/>
