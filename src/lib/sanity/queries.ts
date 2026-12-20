@@ -4,6 +4,15 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 	name, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme
 }`);
 
+/** Published posts in one language, newest first. Bodies are fetched per post, not here. */
+export const postListQuery = defineQuery(`*[_type == "post" && language == $locale && defined(slug.current)] | order(publishedAt desc){
+	_id, "slug": slug.current, title, excerpt, publishedAt, tags,
+	"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }
+}`);
+
+/** Slugs of the other-language versions of a post, linked through its translation.metadata. */
+export const postTranslationsQuery = defineQuery(`*[_type == "translation.metadata" && references($id)][0].translations[].value->{ language, "slug": slug.current }`);
+
 /**
  * The whole home page in one request. Disabled sections are dropped here; each section type
  * projects only its own fields. `$locale` selects posts. Mappers decide what renders.

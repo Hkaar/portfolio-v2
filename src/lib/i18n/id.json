@@ -93,6 +93,19 @@
 		"print": "Cetak",
 		"intro": "Versi siap cetak. Gunakan Unduh PDF untuk file."
 	},
+	"blog": {
+		"title": "Blog",
+		"intro": "Catatan tentang produk, desain, dan membangun sesuatu.",
+		"empty": "Belum ada tulisan dalam bahasa ini.",
+		"tagEmpty": "Belum ada tulisan dengan tag ini.",
+		"allTags": "Semua",
+		"tagged": "Tag {tag}",
+		"readingTime": "Baca {minutes} menit",
+		"backToBlog": "Kembali ke blog",
+		"tags": "Tag",
+		"publishedOn": "Diterbitkan {date}",
+		"allPosts": "Semua tulisan"
+	},
 	"notFound": {
 		"title": "Halaman tidak ditemukan",
 		"heading": "Halaman ini sudah dipindahkan atau tidak pernah ada.",

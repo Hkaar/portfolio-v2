@@ -1,0 +1,46 @@
+---
+import PostCard from '../components/blog/PostCard.astro';
+import TagList from '../components/blog/TagList.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { collectTags, postsWithTag, type BlogPost } from '../lib/blog/model.ts';
+import { getUi, interpolate, localePath, type Locale } from '../lib/i18n/index.ts';
+
+type Props = {
+	locale: Locale;
+	posts: BlogPost[];
+	/** Set on tag pages; the list then shows only posts with this tag. */
+	activeTag?: { slug: string; name: string };
+};
+const { locale, posts, activeTag } = Astro.props;
+const ui = getUi(locale);
+const tags = collectTags(posts);
+const shown = activeTag ? postsWithTag(posts, activeTag.slug) : posts;
+const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name }) : ui.blog.title;
+---
+
+<section class="mx-auto flex max-w-content flex-col gap-10 px-gutter py-section">
+	<header class="flex flex-col gap-6">
+		<Eyebrow>{ui.nav.blog}</Eyebrow>
+		<h1 class="font-display text-h1 text-foreground">{heading}</h1>
+		{!activeTag && <p class="max-w-prose text-lg text-muted-foreground">{ui.blog.intro}</p>}
+		<TagList tags={tags} locale={locale} activeSlug={activeTag?.slug} label={ui.blog.tags} />
+	</header>
+	{shown.length > 0 ? (
+		<ul class="grid gap-6 md:grid-cols-2">
+			{shown.map((post) => (
+				<li>
+					<PostCard post={post} locale={locale} />
+				</li>
+			))}
+		</ul>
+	) : (
+		<p class="text-muted-foreground">
+			{activeTag ? ui.blog.tagEmpty : ui.blog.empty}{' '}
+			{activeTag && (
+				<a href={localePath('/blog', locale)} class="underline">
+					{ui.blog.allPosts}
+				</a>
+			)}
+		</p>
+	)}
+</section>

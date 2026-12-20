@@ -93,6 +93,19 @@
 		"print": "Print",
 		"intro": "Print-ready version. Use Download PDF for the file."
 	},
+	"blog": {
+		"title": "Blog",
+		"intro": "Notes on product, design and building things.",
+		"empty": "No posts in this language yet.",
+		"tagEmpty": "No posts with this tag.",
+		"allTags": "All",
+		"tagged": "Tagged {tag}",
+		"readingTime": "{minutes} min read",
+		"backToBlog": "Back to blog",
+		"tags": "Tags",
+		"publishedOn": "Published {date}",
+		"allPosts": "All posts"
+	},
 	"notFound": {
 		"title": "Page not found",
 		"heading": "This page moved or never existed.",

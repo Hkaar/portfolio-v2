@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import BlogListView from '../../../../views/BlogListView.astro';
+import { collectTags } from '../../../../lib/blog/model.ts';
+import { loadPosts } from '../../../../lib/sanity/loaders.ts';
+import { getUi, interpolate } from '../../../../lib/i18n/index.ts';
+
+const locale = 'id';
+const ui = getUi(locale);
+
+export async function getStaticPaths() {
+	const posts = await loadPosts('id');
+	return collectTags(posts).map((tag) => ({
+		params: { tag: tag.slug },
+		props: { posts, name: tag.name },
+	}));
+}
+
+const { tag } = Astro.params;
+const { posts, name } = Astro.props;
+const otherTags = collectTags(await loadPosts('en'));
+const alternatePath = otherTags.some((other) => other.slug === tag) ? `/blog/tag/${tag}` : '/blog';
+const title = interpolate(ui.blog.tagged, { tag: name });
+---
+
+<BaseLayout locale={locale} title={title} path={`/blog/tag/${tag}`} alternatePath={alternatePath}>
+	<BlogListView locale={locale} posts={posts} activeTag={{ slug: tag, name }} />
+</BaseLayout>

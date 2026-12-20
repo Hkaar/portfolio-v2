@@ -1,0 +1,39 @@
+---
+import Img from '../media/Img.astro';
+import Card from '../ui/Card.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import { formatPostDate } from '../../lib/blog/model.ts';
+import { getUi, localePath, t, type Locale } from '../../lib/i18n/index.ts';
+import type { BlogPost } from '../../lib/blog/model.ts';
+
+type Props = { post: BlogPost; locale: Locale };
+const { post, locale } = Astro.props;
+const ui = getUi(locale);
+const href = localePath(`/blog/${post.slug}`, locale);
+---
+
+<article class="h-full">
+	<Card class="flex h-full flex-col gap-5">
+		{post.cover?.image && (
+			<Img
+				image={post.cover.image}
+				alt={t(post.cover.alt, locale)}
+				widths={[640, 960]}
+				sizes="(min-width: 768px) 50vw, 100vw"
+				class="w-full rounded-lg object-cover"
+			/>
+		)}
+		<time datetime={post.publishedAt} class="font-mono text-label text-muted-foreground uppercase">
+			{formatPostDate(post.publishedAt, locale)}
+		</time>
+		<h2 class="font-display text-h3 text-card-foreground">
+			<a href={href} class="underline-offset-4 hover:underline">
+				{post.title}
+			</a>
+		</h2>
+		{post.excerpt && <p class="text-muted-foreground">{post.excerpt}</p>}
+		<div class="mt-auto pt-2">
+			<LinkArrow href={href}>{ui.common.readMore}</LinkArrow>
+		</div>
+	</Card>
+</article>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogListView from '../../views/BlogListView.astro';
+import { loadPosts } from '../../lib/sanity/loaders.ts';
+import { getUi } from '../../lib/i18n/index.ts';
+
+const locale = 'en';
+const ui = getUi(locale);
+const posts = await loadPosts(locale);
+---
+
+<BaseLayout locale={locale} title={ui.blog.title} description={ui.blog.intro} path="/blog">
+	<BlogListView locale={locale} posts={posts} />
+</BaseLayout>
