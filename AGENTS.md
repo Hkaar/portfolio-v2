@@ -73,6 +73,7 @@ npm run lint                # ESLint + Prettier check
 npm run typecheck           # astro check && tsc --noEmit
 npm test                    # Vitest (query mappers, i18n helpers, theme utils, form validation)
 npm run test:e2e            # Playwright smoke tests + axe accessibility checks
+npm run check:budget        # home page gzipped JS <= 120 KB, no Astro islands (run after build)
 npm run typegen             # sanity schema extract && sanity typegen generate
 npm run seed                # load sample content into a dev dataset (never production)
 ```

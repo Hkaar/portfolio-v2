@@ -10,4 +10,4 @@ Astro + Sanity + Tailwind v4 + shadcn/ui. See `AGENTS.md` and `docs/PRD.md`.
 
 ## Commands
 
-`dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `typegen`, `seed`. See `AGENTS.md`.
+`dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `check:budget`, `typegen`, `seed`. See `AGENTS.md`.

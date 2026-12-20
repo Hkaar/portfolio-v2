@@ -1,6 +1,6 @@
 # Design system
 
-Status: **provisional**. Tokens and rhythm come from the M2 plan's slice summary. Revisit after the first real content lands in M3.
+Status: **final** as of M9. Tokens and rhythm come from the M2 plan's slice summary.
 
 ## Color tokens
 
