@@ -15,9 +15,7 @@ const { slug } = Astro.params;
 const post = await loadPostDetail(locale, slug);
 if (!post) throw new Error(`Post "${slug}" has no ${locale} version.`);
 const translations = await loadPostTranslations(post._id);
-// Fallback: a post in the other locale with the same slug, when no translation.metadata link exists.
-const sameSlug = (await loadPosts('id')).find((candidate) => candidate.slug === slug);
-const otherSlug = translations.find((row) => row.language !== locale)?.slug ?? sameSlug?.slug;
+const otherSlug = translations.find((row) => row.language !== locale)?.slug;
 const alternatePath = otherSlug ? `/blog/${otherSlug}` : '/blog';
 ---
 
