@@ -93,7 +93,12 @@ const bootScript = `(function () {
 		{links.map((link) => (
 			<link rel="alternate" hreflang={link.hreflang} href={link.href} />
 		))}
-		<link rel="alternate" type="application/rss+xml" title={ui.blog.title} href={localePath('/rss.xml', locale)} />
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title={ui.blog.title}
+			href={localePath('/rss.xml', locale)}
+		/>
 		<meta property="og:title" content={title} />
 		{description && <meta property="og:description" content={description} />}
 		<meta property="og:url" content={canonical} />

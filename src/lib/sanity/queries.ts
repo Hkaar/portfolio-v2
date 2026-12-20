@@ -5,13 +5,16 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 }`);
 
 /** Published posts in one language, newest first. Bodies are fetched per post, not here. */
-export const postListQuery = defineQuery(`*[_type == "post" && language == $locale && defined(slug.current)] | order(publishedAt desc){
+export const postListQuery =
+	defineQuery(`*[_type == "post" && language == $locale && defined(slug.current)] | order(publishedAt desc){
 	_id, "slug": slug.current, title, excerpt, publishedAt, tags,
 	"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }
 }`);
 
 /** Slugs of the other-language versions of a post, linked through its translation.metadata. */
-export const postTranslationsQuery = defineQuery(`*[_type == "translation.metadata" && references($id)][0].translations[].value->{ language, "slug": slug.current }`);
+export const postTranslationsQuery = defineQuery(
+	`*[_type == "translation.metadata" && references($id)][0].translations[].value->{ language, "slug": slug.current }`,
+);
 
 /**
  * The whole home page in one request. Disabled sections are dropped here; each section type
@@ -189,14 +192,16 @@ const PROJECT_BODY_BLOCKS = `[]{
 }`;
 
 /** One post with its full body. Shares the project body projection so image blocks resolve. */
-export const postDetailQuery = defineQuery(`*[_type == "post" && language == $locale && slug.current == $slug][0]{
+export const postDetailQuery =
+	defineQuery(`*[_type == "post" && language == $locale && slug.current == $slug][0]{
 	_id, "slug": slug.current, title, excerpt, publishedAt, tags,
 	"cover": cover${PICTURE},
 	"body": body${PROJECT_BODY_BLOCKS}
 }`);
 
 /** Every project in curated order, for `/projects` and its type and skill filters. */
-export const projectsQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank){
+export const projectsQuery =
+	defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank){
 	${PROJECT_CARD}
 }`);
 
@@ -213,6 +218,7 @@ export const projectBySlugQuery = defineQuery(`*[_type == "project" && slug.curr
 }`);
 
 /** Slug and title of every project in order: previous/next links and static paths. */
-export const projectNavQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank){
+export const projectNavQuery =
+	defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank){
 	"slug": slug.current, title{en, id}
 }`);

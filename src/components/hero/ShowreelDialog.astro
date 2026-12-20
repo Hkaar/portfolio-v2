@@ -24,16 +24,14 @@ const { embed, file, title, closeLabel } = Astro.props;
 		</button>
 	</div>
 	<div class="aspect-video w-full bg-background">
-		{embed && (
-			<iframe
-				data-showreel-frame
-				data-src={embedSrc(embed)}
-				title={title}
-				allow="autoplay; fullscreen; picture-in-picture"
-				allowfullscreen
-				class="h-full w-full"
-			></iframe>
-		)}
+		{embed && <iframe
+			data-showreel-frame
+			data-src={embedSrc(embed)}
+			title={title}
+			allow="autoplay; fullscreen; picture-in-picture"
+			allowfullscreen
+			class="h-full w-full"
+		></iframe>}
 		{!embed && file && (
 			<video
 				data-showreel-video

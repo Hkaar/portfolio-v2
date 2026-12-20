@@ -1,6 +1,5 @@
 export type Showreel =
-	| { provider: 'youtube' | 'vimeo'; id: string }
-	| { provider: 'file'; url: string };
+	{ provider: 'youtube' | 'vimeo'; id: string } | { provider: 'file'; url: string };
 
 const YOUTUBE_ID = /^[\w-]{6,20}$/;
 const VIMEO_ID = /^\d{5,12}$/;
@@ -9,7 +8,9 @@ const VIMEO_ID = /^\d{5,12}$/;
  * Turns a showreel URL from the CMS into an embed target. Unknown hosts return null, so the
  * hero shows no showreel button rather than embedding an arbitrary page.
  */
-export function parseShowreel(raw: string | null | undefined): Extract<Showreel, { id: string }> | null {
+export function parseShowreel(
+	raw: string | null | undefined,
+): Extract<Showreel, { id: string }> | null {
 	if (!raw) return null;
 	let url: URL;
 	try {

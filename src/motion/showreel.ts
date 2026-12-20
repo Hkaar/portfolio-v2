@@ -1,4 +1,3 @@
-
 /**
  * Showreel dialog. Any `[data-showreel]` trigger opens the native `<dialog>`. The embed or video
  * source is set only on open, and cleared on close so playback stops and the opener regains focus.

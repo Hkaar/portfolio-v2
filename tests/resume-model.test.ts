@@ -59,7 +59,10 @@ describe('buildResumeModel', () => {
 
 	it('respects includeSections when set', () => {
 		const model = buildResumeModel(
-			{ ...base, resume: { useOverride: false, includeSections: ['projects'], overrideFile: null } },
+			{
+				...base,
+				resume: { useOverride: false, includeSections: ['projects'], overrideFile: null },
+			},
 			'en',
 		);
 		expect(model.sections.projects).toHaveLength(1);
@@ -82,7 +85,10 @@ describe('buildResumeModel', () => {
 
 	it('builds project hrefs as absolute URLs under the locale when a site is given', () => {
 		const model = buildResumeModel(
-			{ ...base, resume: { useOverride: false, includeSections: ['projects'], overrideFile: null } },
+			{
+				...base,
+				resume: { useOverride: false, includeSections: ['projects'], overrideFile: null },
+			},
 			'id',
 			new URL('https://hkaar.example/'),
 		);

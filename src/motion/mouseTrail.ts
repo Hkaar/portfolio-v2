@@ -84,7 +84,11 @@ function attachTrail(panel: HTMLElement): (() => void) | null {
 
 	const onMove = (event: PointerEvent) => {
 		const rect = canvas.getBoundingClientRect();
-		points.push({ x: event.clientX - rect.left, y: event.clientY - rect.top, t: performance.now() });
+		points.push({
+			x: event.clientX - rect.left,
+			y: event.clientY - rect.top,
+			t: performance.now(),
+		});
 		if (points.length > MAX_POINTS) points.shift();
 		sync();
 	};

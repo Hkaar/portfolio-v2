@@ -73,7 +73,10 @@ export function topLanguages(
 	for (const repo of edges) {
 		for (const { size, node } of repo) {
 			const current = sizes.get(node.name);
-			sizes.set(node.name, { size: (current?.size ?? 0) + size, color: current?.color ?? node.color });
+			sizes.set(node.name, {
+				size: (current?.size ?? 0) + size,
+				color: current?.color ?? node.color,
+			});
 		}
 	}
 	const total = [...sizes.values()].reduce((sum, entry) => sum + entry.size, 0);
@@ -128,7 +131,9 @@ export async function fetchGithubStats(username: string): Promise<GithubStats | 
 			languages: topLanguages(user.repositories.nodes.map((repo) => repo.languages.edges)),
 		};
 	} catch (error) {
-		console.warn(`[github] ${error instanceof Error ? error.name : 'error'} — GitHub section skipped`);
+		console.warn(
+			`[github] ${error instanceof Error ? error.name : 'error'} — GitHub section skipped`,
+		);
 		return null;
 	}
 }

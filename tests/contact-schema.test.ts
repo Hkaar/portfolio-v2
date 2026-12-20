@@ -25,7 +25,9 @@ describe('contactSchema', () => {
 	});
 
 	it('rejects a filled honeypot field', () => {
-		expect(contactSchema.safeParse({ ...valid, website: 'https://spam.example' }).success).toBe(false);
+		expect(contactSchema.safeParse({ ...valid, website: 'https://spam.example' }).success).toBe(
+			false,
+		);
 	});
 
 	it('rejects an unknown locale and a missing Turnstile token', () => {

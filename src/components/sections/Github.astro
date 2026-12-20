@@ -15,7 +15,8 @@ const ui = getUi(locale).github;
 
 // Intensity per level: 0 is the empty surface, 4 is full accent.
 const SHARE = [0, 25, 50, 75, 100];
-const shade = (level: number) => `color-mix(in oklab, var(--accent) ${SHARE[level]}%, var(--surface))`;
+const shade = (level: number) =>
+	`color-mix(in oklab, var(--accent) ${SHARE[level]}%, var(--surface))`;
 ---
 
 <SectionShell anchorId={anchorId} type="githubSection" heading={heading}>
@@ -32,10 +33,7 @@ const shade = (level: number) => `color-mix(in oklab, var(--accent) ${SHARE[leve
 				>
 					{stats.weeks.flatMap((week) =>
 						week.map((day) => (
-							<span
-								class="size-3 rounded-[2px]"
-								style={`background-color: ${shade(day.level)}`}
-							>
+							<span class="size-3 rounded-[2px]" style={`background-color: ${shade(day.level)}`}>
 								<title>{`${day.date}: ${day.count}`}</title>
 							</span>
 						)),
@@ -51,28 +49,23 @@ const shade = (level: number) => `color-mix(in oklab, var(--accent) ${SHARE[leve
 			</div>
 		</figure>
 
-		{
-			showLanguages && stats.languages.length > 0 && (
-				<div class="flex flex-col gap-4">
-					<h3 class="text-sm font-medium text-muted-foreground">{ui.languages}</h3>
-					<ul class="flex flex-col gap-3">
-						{stats.languages.map((language) => (
-							<li class="flex flex-col gap-1">
-								<div class="flex justify-between text-sm">
-									<span>{language.name}</span>
-									<span class="text-muted-foreground">{language.percent.toFixed(1)}%</span>
-								</div>
-								<div class="h-2 w-full rounded-full bg-muted" aria-hidden="true">
-									<div
-										class="h-2 rounded-full bg-accent"
-										style={`width: ${language.percent}%`}
-									></div>
-								</div>
-							</li>
-						))}
-					</ul>
-				</div>
-			)
-		}
+		{showLanguages && stats.languages.length > 0 && (
+			<div class="flex flex-col gap-4">
+				<h3 class="text-sm font-medium text-muted-foreground">{ui.languages}</h3>
+				<ul class="flex flex-col gap-3">
+					{stats.languages.map((language) => (
+						<li class="flex flex-col gap-1">
+							<div class="flex justify-between text-sm">
+								<span>{language.name}</span>
+								<span class="text-muted-foreground">{language.percent.toFixed(1)}%</span>
+							</div>
+							<div class="h-2 w-full rounded-full bg-muted" aria-hidden="true">
+								<div class="h-2 rounded-full bg-accent" style={`width: ${language.percent}%`}></div>
+							</div>
+						</li>
+					))}
+				</ul>
+			</div>
+		)}
 	</div>
 </SectionShell>

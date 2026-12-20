@@ -3,7 +3,10 @@ import { embedSrc, parseShowreel } from '../src/lib/showreel.ts';
 
 describe('parseShowreel', () => {
 	it('reads YouTube short, watch and embed URLs', () => {
-		expect(parseShowreel('https://youtu.be/abc123XYZ')).toEqual({ provider: 'youtube', id: 'abc123XYZ' });
+		expect(parseShowreel('https://youtu.be/abc123XYZ')).toEqual({
+			provider: 'youtube',
+			id: 'abc123XYZ',
+		});
 		expect(parseShowreel('https://www.youtube.com/watch?v=abc123XYZ&t=5')).toEqual({
 			provider: 'youtube',
 			id: 'abc123XYZ',
@@ -15,7 +18,10 @@ describe('parseShowreel', () => {
 	});
 
 	it('reads Vimeo page and player URLs', () => {
-		expect(parseShowreel('https://vimeo.com/76979871')).toEqual({ provider: 'vimeo', id: '76979871' });
+		expect(parseShowreel('https://vimeo.com/76979871')).toEqual({
+			provider: 'vimeo',
+			id: '76979871',
+		});
 		expect(parseShowreel('https://player.vimeo.com/video/76979871')).toEqual({
 			provider: 'vimeo',
 			id: '76979871',

@@ -35,7 +35,10 @@ export function createContactDeps(): ContactDeps {
 				return result.success === true;
 			} catch (error) {
 				// An unreachable verifier counts as a failed check: the visitor gets a retry message.
-				console.error('[contact] turnstile unreachable', error instanceof Error ? error.name : 'unknown');
+				console.error(
+					'[contact] turnstile unreachable',
+					error instanceof Error ? error.name : 'unknown',
+				);
 				return false;
 			}
 		},
@@ -57,11 +60,10 @@ export function createContactDeps(): ContactDeps {
 				replyTo: message.email,
 				// Plain text only, so the sender's input never becomes markup. Control characters
 				// are removed from the subject to keep it on one line.
-				subject: `New message from ${message.name}`.replace(/[\u0000-\u001f\u007f]/g, ' '),
+				subject: `New message from ${message.name}`.replace(/\p{Cc}/gu, ' '),
 				text: `${message.message}\n\n— ${message.name} <${message.email}> (${message.locale})`,
 			});
 			if (error) throw new Error(`Resend rejected the message (${error.name})`);
 		},
 	};
 }
-

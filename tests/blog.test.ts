@@ -20,7 +20,12 @@ describe('readingTime', () => {
 	});
 
 	it('ignores non-text blocks', () => {
-		const image = { _type: 'imageBlock', _key: 'i', caption: {}, picture: {} } as unknown as RawBodyBlock;
+		const image = {
+			_type: 'imageBlock',
+			_key: 'i',
+			caption: {},
+			picture: {},
+		} as unknown as RawBodyBlock;
 		expect(readingTime([image, paragraph(200)])).toBe(1);
 	});
 });

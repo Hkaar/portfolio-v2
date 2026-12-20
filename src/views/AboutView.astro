@@ -21,18 +21,16 @@ const avatarAlt = t(page.avatar?.alt, locale);
 
 <SectionShell type="aboutSection" heading={ui.nav.about} anchorId="about">
 	<div class="grid gap-10 md:grid-cols-[1fr_2fr] md:items-start">
-		{
-			page.avatar?.image && (
-				<Img
-					image={page.avatar.image}
-					alt={avatarAlt}
-					widths={[320, 640]}
-					sizes="(min-width: 768px) 320px, 60vw"
-					ratio={1}
-					class="rounded-card"
-				/>
-			)
-		}
+		{page.avatar?.image && (
+			<Img
+				image={page.avatar.image}
+				alt={avatarAlt}
+				widths={[320, 640]}
+				sizes="(min-width: 768px) 320px, 60vw"
+				ratio={1}
+				class="rounded-card"
+			/>
+		)}
 		<div class="flex flex-col gap-6">
 			<h1 class="font-display text-display text-foreground">{page.name}</h1>
 			{page.title && <p class="text-lg text-muted-foreground">{page.title}</p>}
@@ -51,40 +49,44 @@ const avatarAlt = t(page.avatar?.alt, locale);
 
 {page.longBio?.length ? <PortableBody blocks={page.longBio} locale={locale} /> : null}
 
-{
-	page.experience && (
-		<Experience anchorId="experience" heading={ui.resume.experience} locale={locale} items={page.experience} />
-	)
-}
-{
-	page.education && (
-		<Education anchorId="education" heading={ui.resume.education} locale={locale} items={page.education} />
-	)
-}
-{
-	page.skills && <Skills anchorId="skills" heading={ui.resume.skills} locale={locale} groups={page.skills} />
-}
-{
-	achievements && (
-		<SectionShell type="achievementsSection" heading={ui.resume.achievements} anchorId="achievements">
-			<div class="flex flex-col gap-8">
-				{achievements.map((group) => (
-					<div class="flex flex-col gap-3">
-						<p class="text-sm text-muted-foreground">{group.year}</p>
-						<ul class="flex flex-col gap-3">
-							{group.items.map((item) => (
-								<li class="border-t border-border pt-3">
-									<h3 class="font-display text-h3 text-foreground">{item.title}</h3>
-									<p class="text-sm text-muted-foreground">
-										{[item.issuer, item.date].filter(Boolean).join(' · ')}
-									</p>
-									{item.description && <p class="text-muted-foreground">{item.description}</p>}
-								</li>
-							))}
-						</ul>
-					</div>
-				))}
-			</div>
-		</SectionShell>
-	)
-}
+{page.experience && (
+	<Experience
+		anchorId="experience"
+		heading={ui.resume.experience}
+		locale={locale}
+		items={page.experience}
+	/>
+)}
+{page.education && (
+	<Education
+		anchorId="education"
+		heading={ui.resume.education}
+		locale={locale}
+		items={page.education}
+	/>
+)}
+{page.skills && (
+	<Skills anchorId="skills" heading={ui.resume.skills} locale={locale} groups={page.skills} />
+)}
+{achievements && (
+	<SectionShell type="achievementsSection" heading={ui.resume.achievements} anchorId="achievements">
+		<div class="flex flex-col gap-8">
+			{achievements.map((group) => (
+				<div class="flex flex-col gap-3">
+					<p class="text-sm text-muted-foreground">{group.year}</p>
+					<ul class="flex flex-col gap-3">
+						{group.items.map((item) => (
+							<li class="border-t border-border pt-3">
+								<h3 class="font-display text-h3 text-foreground">{item.title}</h3>
+								<p class="text-sm text-muted-foreground">
+									{[item.issuer, item.date].filter(Boolean).join(' · ')}
+								</p>
+								{item.description && <p class="text-muted-foreground">{item.description}</p>}
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+		</div>
+	</SectionShell>
+)}

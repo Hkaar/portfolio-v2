@@ -3,7 +3,9 @@ import { bucketContributions, topLanguages } from '../src/lib/github.ts';
 
 describe('bucketContributions', () => {
 	it('maps commit counts to the 0–4 legend levels', () => {
-		expect([0, 1, 3, 4, 6, 7, 9, 10, 50].map(bucketContributions)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
+		expect([0, 1, 3, 4, 6, 7, 9, 10, 50].map(bucketContributions)).toEqual([
+			0, 1, 1, 2, 2, 3, 3, 4, 4,
+		]);
 	});
 });
 

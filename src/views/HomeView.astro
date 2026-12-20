@@ -11,7 +11,9 @@ const { locale } = Astro.props;
 const [page, settings] = await Promise.all([loadHomePage(locale), loadSiteSettings()]);
 const raw = page as unknown as RawHomePage;
 
-const githubSection = raw.sections?.find((section: RawSection) => section._type === 'githubSection');
+const githubSection = raw.sections?.find(
+	(section: RawSection) => section._type === 'githubSection',
+);
 const githubUser = githubSection?.username;
 const ctx: SectionContext = {
 	locale,

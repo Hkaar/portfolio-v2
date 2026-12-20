@@ -12,7 +12,8 @@ type Props = { media: HeroMediaRaw; name: string; locale: Locale };
 const { media, name, locale } = Astro.props;
 
 const hero = mapHeroMedia(media, locale);
-const alt = (hero.kind === 'image' ? hero.alt : hero.kind === 'video' ? hero.poster?.alt : null) ?? name;
+const alt =
+	(hero.kind === 'image' ? hero.alt : hero.kind === 'video' ? hero.poster?.alt : null) ?? name;
 // Overlay sits above the media so titles stay legible on bright footage or photos.
 const overlayClass = {
 	none: null,
@@ -42,9 +43,11 @@ const overlayClass = {
 			<video
 				data-hero-video
 				class="absolute inset-0 h-full w-full object-cover"
-				poster={hero.poster
-					? imageProps(hero.poster.image, { widths: [1920], sizes: '100vw' }).src
-					: undefined}
+				poster={
+					hero.poster
+						? imageProps(hero.poster.image, { widths: [1920], sizes: '100vw' }).src
+						: undefined
+				}
 				muted
 				loop
 				playsinline
@@ -86,6 +89,10 @@ const overlayClass = {
 		</div>
 	)}
 	{overlayClass && (
-		<div aria-hidden="true" data-hero-overlay class={cn('pointer-events-none absolute inset-0', overlayClass)}></div>
+		<div
+			aria-hidden="true"
+			data-hero-overlay
+			class={cn('pointer-events-none absolute inset-0', overlayClass)}
+		></div>
 	)}
 </div>

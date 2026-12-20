@@ -107,7 +107,11 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 		case 'githubSection': {
 			// Without stats (no token, or the request failed) the section is left out entirely.
 			if (!ctx.github) return null;
-			return entry('Github', { ...base, stats: ctx.github, showLanguages: raw.showLanguages !== false });
+			return entry('Github', {
+				...base,
+				stats: ctx.github,
+				showLanguages: raw.showLanguages !== false,
+			});
 		}
 		default:
 			console.warn(`[sections] unknown section type "${raw._type}" (key ${raw._key}) — skipped`);

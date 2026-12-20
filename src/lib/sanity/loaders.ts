@@ -79,12 +79,16 @@ export function loadPostDetail(locale: Locale, slug: string): Promise<BlogPost |
  * Other-language versions of a post, from its translation.metadata. Empty when none is linked.
  * Unpublished or deleted targets come back as null and are dropped.
  */
-export async function loadPostTranslations(id: string): Promise<{ language: Locale; slug: string }[]> {
+export async function loadPostTranslations(
+	id: string,
+): Promise<{ language: Locale; slug: string }[]> {
 	const rows = await fetchQuery<({ language: Locale; slug: string | null } | null)[] | null>(
 		postTranslationsQuery,
 		{ id },
 	);
-	return (rows ?? []).flatMap((row) => (row?.slug ? [{ language: row.language, slug: row.slug }] : []));
+	return (rows ?? []).flatMap((row) =>
+		row?.slug ? [{ language: row.language, slug: row.slug }] : [],
+	);
 }
 
 export function loadAboutPage(): Promise<AboutPageData> {

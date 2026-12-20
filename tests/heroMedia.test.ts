@@ -18,7 +18,11 @@ describe('mapHeroMedia', () => {
 			overlay: 'strong',
 			image: null,
 			imageLight: null,
-			video: { mp4: 'https://cdn/hero.mp4', webm: 'https://cdn/hero.webm', poster: { alt, image: photo } },
+			video: {
+				mp4: 'https://cdn/hero.mp4',
+				webm: 'https://cdn/hero.webm',
+				poster: { alt, image: photo },
+			},
 		});
 		expect(media).toEqual({
 			kind: 'video',
@@ -31,14 +35,23 @@ describe('mapHeroMedia', () => {
 	});
 
 	it('falls back to the poster image, with a warning, when the video files are missing', () => {
-		const { media, warnings } = run({
-			type: 'video',
-			overlay: null,
-			image: null,
-			imageLight: null,
-			video: { mp4: null, webm: null, poster: { alt, image: photo } },
-		}, 'id');
-		expect(media).toEqual({ kind: 'image', overlay: 'light', alt: 'Foto studio', dark: photo, light: null });
+		const { media, warnings } = run(
+			{
+				type: 'video',
+				overlay: null,
+				image: null,
+				imageLight: null,
+				video: { mp4: null, webm: null, poster: { alt, image: photo } },
+			},
+			'id',
+		);
+		expect(media).toEqual({
+			kind: 'image',
+			overlay: 'light',
+			alt: 'Foto studio',
+			dark: photo,
+			light: null,
+		});
 		expect(warnings).toHaveLength(1);
 		expect(warnings[0]).toContain('video files are missing');
 	});
@@ -52,22 +65,39 @@ describe('mapHeroMedia', () => {
 			video: { mp4: null, webm: null, poster: null },
 		});
 		expect(media).toEqual({ kind: 'placeholder', overlay: 'none' });
-		expect(warnings).toEqual(['[hero] media type "video" selected but asset missing — using placeholder']);
+		expect(warnings).toEqual([
+			'[hero] media type "video" selected but asset missing — using placeholder',
+		]);
 	});
 
 	it('keeps an image with its light variant and warns only when the image is missing', () => {
 		const light: ImageSource = { asset: { _ref: 'image-light-jpg' } };
 		expect(
-			run({ type: 'image', overlay: 'light', image: { alt, image: photo }, imageLight: light, video: null }).media,
+			run({
+				type: 'image',
+				overlay: 'light',
+				image: { alt, image: photo },
+				imageLight: light,
+				video: null,
+			}).media,
 		).toEqual({ kind: 'image', overlay: 'light', alt: 'Studio shot', dark: photo, light });
 
-		const missing = run({ type: 'image', overlay: 'light', image: { alt, image: null }, imageLight: null, video: null });
+		const missing = run({
+			type: 'image',
+			overlay: 'light',
+			image: { alt, image: null },
+			imageLight: null,
+			video: null,
+		});
 		expect(missing.media).toEqual({ kind: 'placeholder', overlay: 'light' });
 		expect(missing.warnings).toHaveLength(1);
 	});
 
 	it('renders the placeholder silently for the placeholder type and for missing data', () => {
-		expect(run({ type: 'placeholder', overlay: 'light', image: null, imageLight: null, video: null }).warnings).toEqual([]);
+		expect(
+			run({ type: 'placeholder', overlay: 'light', image: null, imageLight: null, video: null })
+				.warnings,
+		).toEqual([]);
 		expect(run(null).media).toEqual({ kind: 'placeholder', overlay: 'light' });
 	});
 });

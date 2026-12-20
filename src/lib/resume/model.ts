@@ -199,9 +199,11 @@ export function buildResumeModel(data: ResumeData, locale: Locale, site?: URL): 
 
 function formatMonth(value: string | null, locale: Locale): string {
 	if (!value) return '';
-	return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
-		new Date(`${value}T00:00:00Z`),
-	);
+	return new Intl.DateTimeFormat(locale, {
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC',
+	}).format(new Date(`${value}T00:00:00Z`));
 }
 
 export function groupByYear(

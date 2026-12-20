@@ -50,9 +50,9 @@ test.describe('motion with reduced motion requested', () => {
 		await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
 		expect(await page.locator('canvas[data-trail]').count()).toBe(0);
 
-		const revealOpacities = await page.locator('[data-reveal]').evaluateAll((els) =>
-			els.map((el) => getComputedStyle(el).opacity),
-		);
+		const revealOpacities = await page
+			.locator('[data-reveal]')
+			.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
 		expect(revealOpacities.length).toBeGreaterThan(0);
 		expect(revealOpacities.every((o) => o === '1')).toBe(true);
 
@@ -78,7 +78,9 @@ test.describe('motion with a fine pointer and full motion', () => {
 			() => {
 				const canvas = document.querySelector<HTMLCanvasElement>('.cta-panel canvas[data-trail]');
 				if (!canvas || !canvas.width) return false;
-				const pixels = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+				const pixels = canvas
+					.getContext('2d')
+					?.getImageData(0, 0, canvas.width, canvas.height).data;
 				return !!pixels && pixels.some((value, index) => index % 4 === 3 && value > 0);
 			},
 			undefined,
@@ -86,7 +88,9 @@ test.describe('motion with a fine pointer and full motion', () => {
 		);
 	});
 
-	test('navigating away and back tears down and re-creates motion without leaking', async ({ page }) => {
+	test('navigating away and back tears down and re-creates motion without leaking', async ({
+		page,
+	}) => {
 		await page.goto('/?motion-debug');
 		await page.waitForFunction(() => '__motionStats' in window);
 		const stats = (): Promise<Stats> =>
@@ -116,7 +120,10 @@ test.describe('motion with a fine pointer and full motion', () => {
 
 		const dialog = page.locator('dialog[data-showreel-dialog]');
 		await expect(dialog).toHaveAttribute('open', '');
-		await expect(page.locator('iframe[data-showreel-frame]')).toHaveAttribute('src', /player\.vimeo\.com/);
+		await expect(page.locator('iframe[data-showreel-frame]')).toHaveAttribute(
+			'src',
+			/player\.vimeo\.com/,
+		);
 
 		await page.keyboard.press('Escape');
 		await expect(dialog).not.toHaveAttribute('open', '');
@@ -134,7 +141,9 @@ test.describe('motion with Save-Data requested', () => {
 		await withHeroVideo(page);
 		await page.goto('/');
 		await expect(page.locator('[data-hero-video]')).toHaveCount(1);
-		expect(await page.locator('[data-hero-video]').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+		expect(
+			await page.locator('[data-hero-video]').evaluate((v: HTMLVideoElement) => v.paused),
+		).toBe(true);
 		expect(await playCalls(page)).toBe(0);
 	});
 

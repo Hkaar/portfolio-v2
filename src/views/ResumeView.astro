@@ -14,8 +14,16 @@ const achievements = sections.achievements;
 
 <div class="no-print mb-8 flex flex-wrap items-center gap-3 border-b border-border pb-6">
 	<p class="mr-auto text-sm text-muted-foreground">{ui.resume.intro}</p>
-	<ButtonLink href={localePath('/resume.pdf', locale)} variant="outline">{ui.resume.download}</ButtonLink>
-	<button type="button" class="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm" data-print>{ui.resume.print}</button>
+	<ButtonLink href={localePath('/resume.pdf', locale)} variant="outline">
+		{ui.resume.download}
+	</ButtonLink>
+	<button
+		type="button"
+		class="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm"
+		data-print
+	>
+		{ui.resume.print}
+	</button>
 </div>
 
 <article class="resume mx-auto flex max-w-3xl flex-col gap-6 text-foreground">
@@ -25,113 +33,109 @@ const achievements = sections.achievements;
 		<p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
 			{model.location && <span>{model.location}</span>}
 			{model.email && <a href={`mailto:${model.email}`}>{model.email}</a>}
-			{model.links.map((link) => <a href={link.url} rel="me noopener">{link.label}</a>)}
+			{model.links.map((link) => (
+				<a href={link.url} rel="me noopener">
+					{link.label}
+				</a>
+			))}
 		</p>
 	</div>
 
-	{
-		sections.summary && (
-			<section class="resume-section">
-				<h2>{headings.summary}</h2>
-				<p>{sections.summary}</p>
-			</section>
-		)
-	}
+	{sections.summary && (
+		<section class="resume-section">
+			<h2>{headings.summary}</h2>
+			<p>{sections.summary}</p>
+		</section>
+	)}
 
-	{
-		sections.experience && (
-			<section class="resume-section">
-				<h2>{headings.experience}</h2>
-				{sections.experience.map((item) => (
-					<div class="resume-entry">
-						<p class="font-medium">
-							{item.role}
-							{item.company && <span> · {item.company}</span>}
-						</p>
-						<p class="text-sm text-muted-foreground">
-							{item.startLabel} – {item.endLabel}
-							{item.location && <span> · {item.location}</span>}
-						</p>
-						{item.bullets.length > 0 && (
-							<ul class="list-disc pl-5">
-								{item.bullets.map((bullet) => <li>{bullet}</li>)}
-							</ul>
-						)}
-					</div>
-				))}
-			</section>
-		)
-	}
-
-	{
-		sections.education && (
-			<section class="resume-section">
-				<h2>{headings.education}</h2>
-				{sections.education.map((item) => (
-					<div class="resume-entry">
-						<p class="font-medium">
-							{item.degree}
-							{item.institution && <span> · {item.institution}</span>}
-						</p>
-						<p class="text-sm text-muted-foreground">{item.period}</p>
-						{item.note && <p>{item.note}</p>}
-					</div>
-				))}
-			</section>
-		)
-	}
-
-	{
-		sections.skills && (
-			<section class="resume-section">
-				<h2>{headings.skills}</h2>
-				{sections.skills.map((group) => (
-					<p>
-						{group.title && <span class="font-medium">{group.title}: </span>}
-						{group.skills.join(', ')}
+	{sections.experience && (
+		<section class="resume-section">
+			<h2>{headings.experience}</h2>
+			{sections.experience.map((item) => (
+				<div class="resume-entry">
+					<p class="font-medium">
+						{item.role}
+						{item.company && <span> · {item.company}</span>}
 					</p>
-				))}
-			</section>
-		)
-	}
+					<p class="text-sm text-muted-foreground">
+						{item.startLabel} – {item.endLabel}
+						{item.location && <span> · {item.location}</span>}
+					</p>
+					{item.bullets.length > 0 && (
+						<ul class="list-disc pl-5">
+							{item.bullets.map((bullet) => (
+								<li>{bullet}</li>
+							))}
+						</ul>
+					)}
+				</div>
+			))}
+		</section>
+	)}
 
-	{
-		achievements && (
-			<section class="resume-section">
-				<h2>{headings.achievements}</h2>
-				{achievements.map((group) => (
-					<div class="resume-entry">
-						<p class="text-sm text-muted-foreground">{group.year}</p>
-						{group.items.map((item) => (
-							<p>
-								<span class="font-medium">{item.title}</span>
-								{item.issuer && <span> · {item.issuer}</span>}
-								{item.date && <span class="text-muted-foreground"> · {item.date}</span>}
-							</p>
-						))}
-					</div>
-				))}
-			</section>
-		)
-	}
+	{sections.education && (
+		<section class="resume-section">
+			<h2>{headings.education}</h2>
+			{sections.education.map((item) => (
+				<div class="resume-entry">
+					<p class="font-medium">
+						{item.degree}
+						{item.institution && <span> · {item.institution}</span>}
+					</p>
+					<p class="text-sm text-muted-foreground">{item.period}</p>
+					{item.note && <p>{item.note}</p>}
+				</div>
+			))}
+		</section>
+	)}
 
-	{
-		sections.projects && (
-			<section class="resume-section">
-				<h2>{headings.projects}</h2>
-				{sections.projects.map((project) => (
-					<div class="resume-entry">
-						<p class="font-medium">
-							{project.href ? <a href={project.href}>{project.title}</a> : project.title}
-							{project.year && <span class="text-muted-foreground"> · {project.year}</span>}
+	{sections.skills && (
+		<section class="resume-section">
+			<h2>{headings.skills}</h2>
+			{sections.skills.map((group) => (
+				<p>
+					{group.title && <span class="font-medium">{group.title}: </span>}
+					{group.skills.join(', ')}
+				</p>
+			))}
+		</section>
+	)}
+
+	{achievements && (
+		<section class="resume-section">
+			<h2>{headings.achievements}</h2>
+			{achievements.map((group) => (
+				<div class="resume-entry">
+					<p class="text-sm text-muted-foreground">{group.year}</p>
+					{group.items.map((item) => (
+						<p>
+							<span class="font-medium">{item.title}</span>
+							{item.issuer && <span> · {item.issuer}</span>}
+							{item.date && <span class="text-muted-foreground"> · {item.date}</span>}
 						</p>
-						<p>{project.summary}</p>
-						{project.stack.length > 0 && <p class="text-sm text-muted-foreground">{project.stack.join(', ')}</p>}
-					</div>
-				))}
-			</section>
-		)
-	}
+					))}
+				</div>
+			))}
+		</section>
+	)}
+
+	{sections.projects && (
+		<section class="resume-section">
+			<h2>{headings.projects}</h2>
+			{sections.projects.map((project) => (
+				<div class="resume-entry">
+					<p class="font-medium">
+						{project.href ? <a href={project.href}>{project.title}</a> : project.title}
+						{project.year && <span class="text-muted-foreground"> · {project.year}</span>}
+					</p>
+					<p>{project.summary}</p>
+					{project.stack.length > 0 && (
+						<p class="text-sm text-muted-foreground">{project.stack.join(', ')}</p>
+					)}
+				</div>
+			))}
+		</section>
+	)}
 </article>
 
 <script>

@@ -10,3 +10,7 @@ Added beyond PRD 6.1:
 ## shadcn/ui policy
 
 shadcn is React. It is used for **React islands** (contact form, project filter, dialogs) in `src/components/ui/*.tsx`, generated with `npx shadcn add`. shadcn token names (`--color-primary`, `--color-border`, ...) are mapped to CMS theme variables in `src/styles/global.css`. Static Astro primitives use the same token names and the same class recipes, in `src/components/ui/*.astro`, so both look identical. No hex values.
+
+## Build read token role
+
+The build token needs role `viewer` (not `viewer-published`): `translation.metadata` documents are invisible to `viewer-published`, which breaks blog language switching. The client sets `perspective: 'published'`, so drafts are never rendered.

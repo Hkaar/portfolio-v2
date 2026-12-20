@@ -20,31 +20,27 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
 		<div class="flex flex-col gap-4 border-t border-border pt-6">
 			<h2 class="text-sm font-medium text-muted-foreground">{ui.contact.direct}</h2>
-			{
-				email && (
-					<a class="text-lg text-foreground underline underline-offset-4" href={`mailto:${email}`}>
-						{email}
-					</a>
-				)
-			}
-			{
-				socials.length > 0 && (
-					<ul class="flex flex-wrap gap-4">
-						{socials.map((social) => (
-							<li>
-								<a
-									class="underline underline-offset-4"
-									href={social.url}
-									rel="noopener noreferrer me"
-									target="_blank"
-								>
-									{social.platform}
-								</a>
-							</li>
-						))}
-					</ul>
-				)
-			}
+			{email && (
+				<a class="text-lg text-foreground underline underline-offset-4" href={`mailto:${email}`}>
+					{email}
+				</a>
+			)}
+			{socials.length > 0 && (
+				<ul class="flex flex-wrap gap-4">
+					{socials.map((social) => (
+						<li>
+							<a
+								class="underline underline-offset-4"
+								href={social.url}
+								rel="noopener noreferrer me"
+								target="_blank"
+							>
+								{social.platform}
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
 		</div>
 	</header>
 
@@ -54,7 +50,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 		<noscript>
 			<p class="text-muted-foreground">
 				{ui.contact.noscript}
-				{email && <a class="underline underline-offset-4" href={`mailto:${email}`}>{email}</a>}
+				{email && (
+					<a class="underline underline-offset-4" href={`mailto:${email}`}>
+						{email}
+					</a>
+				)}
 			</p>
 		</noscript>
 	</div>

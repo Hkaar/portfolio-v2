@@ -102,8 +102,10 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 		};
 	}, [siteKey, labels.verify]);
 
-	const update = (key: keyof typeof values) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-		setValues((prev) => ({ ...prev, [key]: event.target.value }));
+	const update =
+		(key: keyof typeof values) =>
+		(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+			setValues((prev) => ({ ...prev, [key]: event.target.value }));
 
 	function resetWidget() {
 		// Turnstile tokens are single use.
@@ -160,12 +162,7 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 	const sending = status === 'sending';
 
 	return (
-		<form
-			noValidate
-			onSubmit={onSubmit}
-			className="flex flex-col gap-6"
-			aria-busy={sending}
-		>
+		<form noValidate onSubmit={onSubmit} className="flex flex-col gap-6" aria-busy={sending}>
 			<div className="grid gap-6 md:grid-cols-2">
 				<div className="flex flex-col gap-2">
 					<Label htmlFor={`${formId}-name`}>{labels.name}</Label>

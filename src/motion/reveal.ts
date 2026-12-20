@@ -37,7 +37,9 @@ export function initReveals(mm: gsap.MatchMedia): void {
 	mm.add({ full: MEDIA.full }, (c) => {
 		if (!c.conditions?.full || !motionAllowed()) return;
 
-		const blocks = document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal="words"])');
+		const blocks = document.querySelectorAll<HTMLElement>(
+			'[data-reveal]:not([data-reveal="words"])',
+		);
 		ScrollTrigger.batch(blocks, {
 			start: 'top 85%',
 			once: true,

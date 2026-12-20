@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createContactHandler, MAX_BODY_BYTES, type ContactDeps } from '../src/lib/contact/handler.ts';
+import {
+	createContactHandler,
+	MAX_BODY_BYTES,
+	type ContactDeps,
+} from '../src/lib/contact/handler.ts';
 
 const valid = {
 	name: 'Ada',
@@ -39,7 +43,12 @@ describe('contact endpoint', () => {
 		expect(deps.verifyTurnstile).toHaveBeenCalledWith('token-123', '203.0.113.7');
 		expect(deps.store).toHaveBeenCalledTimes(1);
 		expect(deps.store).toHaveBeenCalledWith(
-			expect.objectContaining({ name: 'Ada', locale: 'en', handled: false, createdAt: '2025-01-01T00:00:00.000Z' }),
+			expect.objectContaining({
+				name: 'Ada',
+				locale: 'en',
+				handled: false,
+				createdAt: '2025-01-01T00:00:00.000Z',
+			}),
 		);
 		expect(deps.mail).toHaveBeenCalledTimes(1);
 	});

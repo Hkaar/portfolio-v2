@@ -3,7 +3,14 @@ import { getResumePdf } from '../src/lib/resume/getResumePdf.ts';
 import type { ResumeData } from '../src/lib/resume/model.ts';
 
 const data: ResumeData = {
-	settings: { name: 'Hkaar', title: null, shortBio: { en: 'Hi', id: null }, location: null, email: null, socials: null },
+	settings: {
+		name: 'Hkaar',
+		title: null,
+		shortBio: { en: 'Hi', id: null },
+		location: null,
+		email: null,
+		socials: null,
+	},
 	resume: { useOverride: false, includeSections: ['summary'], overrideFile: null },
 	experience: [],
 	education: [],
@@ -27,7 +34,11 @@ describe('getResumePdf', () => {
 		const bytes = await getResumePdf('en', {
 			load: async () => ({
 				...data,
-				resume: { useOverride: true, includeSections: null, overrideFile: { en: 'https://cdn/en.pdf', id: null } },
+				resume: {
+					useOverride: true,
+					includeSections: null,
+					overrideFile: { en: 'https://cdn/en.pdf', id: null },
+				},
 			}),
 			fetch: fetchMock as unknown as typeof fetch,
 		});
@@ -40,7 +51,11 @@ describe('getResumePdf', () => {
 		await getResumePdf('id', {
 			load: async () => ({
 				...data,
-				resume: { useOverride: true, includeSections: null, overrideFile: { en: 'https://cdn/en.pdf', id: '' } },
+				resume: {
+					useOverride: true,
+					includeSections: null,
+					overrideFile: { en: 'https://cdn/en.pdf', id: '' },
+				},
 			}),
 			fetch: fetchMock as unknown as typeof fetch,
 		});
@@ -53,7 +68,11 @@ describe('getResumePdf', () => {
 			getResumePdf('en', {
 				load: async () => ({
 					...data,
-					resume: { useOverride: true, includeSections: null, overrideFile: { en: 'https://cdn/en.pdf', id: null } },
+					resume: {
+						useOverride: true,
+						includeSections: null,
+						overrideFile: { en: 'https://cdn/en.pdf', id: null },
+					},
 				}),
 				fetch: fetchMock as unknown as typeof fetch,
 			}),
