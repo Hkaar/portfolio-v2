@@ -14,7 +14,8 @@ if (!projectId) throw new Error('PUBLIC_SANITY_PROJECT_ID is required');
 export default defineConfig({
 	site: env.PUBLIC_SITE_URL,
 	output: 'static',
-	adapter: vercel(),
+	// Vercel sets VERCEL=1 on its builds. Local and e2e builds skip the insights script.
+	adapter: vercel({ webAnalytics: { enabled: process.env.VERCEL === '1' } }),
 	i18n: {
 		defaultLocale: 'en',
 		locales: ['en', 'id'],
