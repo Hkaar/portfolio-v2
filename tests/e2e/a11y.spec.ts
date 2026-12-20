@@ -48,7 +48,9 @@ test.describe('accessibility and runtime errors on every built page', () => {
 			const results = await new AxeBuilder({ page }).analyze();
 			const blocking = results.violations
 				.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-				.map((violation) => `${violation.id} (${violation.impact}): ${violation.nodes.length} node(s)`);
+				.map(
+					(violation) => `${violation.id} (${violation.impact}): ${violation.nodes.length} node(s)`,
+				);
 
 			expect(blocking).toEqual([]);
 			expect(problems).toEqual([]);

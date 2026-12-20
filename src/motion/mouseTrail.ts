@@ -1,5 +1,5 @@
-import gsap from 'gsap';
 import { MEDIA, motionAllowed } from './reduced.ts';
+import type { MotionMatchMedia } from './index.ts';
 
 const MAX_POINTS = 40;
 const LIFE_MS = 600;
@@ -9,7 +9,7 @@ const LIFE_MS = 600;
  * the last pointer positions, in the accent colour. The frame loop runs only while dots are alive,
  * the panel is on screen and the tab is visible, so an idle panel costs nothing per frame.
  */
-export function initMouseTrail(mm: gsap.MatchMedia): void {
+export function initMouseTrail(mm: MotionMatchMedia): void {
 	mm.add({ full: MEDIA.full, fine: MEDIA.fine }, (c) => {
 		if (!c.conditions?.full || !c.conditions?.fine || !motionAllowed()) return;
 		const detaches: (() => void)[] = [];

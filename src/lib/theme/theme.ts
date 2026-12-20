@@ -39,7 +39,7 @@ export function fontStack(key: unknown, fallback: keyof typeof FONT_STACKS): str
 		: FONT_STACKS[fallback];
 }
 
-function resolveColors(
+export function resolveColors(
 	input: Partial<ThemeColors> | null | undefined,
 	fallback: ThemeColors,
 ): ThemeColors {

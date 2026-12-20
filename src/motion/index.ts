@@ -9,6 +9,9 @@ import { initShowreel } from './showreel.ts';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** The matchMedia scope each motion module attaches its effects to. */
+export type MotionMatchMedia = gsap.MatchMedia;
+
 declare global {
 	interface Window {
 		__motionStats?: () => { triggers: number; canvases: number };
