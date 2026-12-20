@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectsView from '../../views/ProjectsView.astro';
+import { loadProjects } from '../../lib/sanity/loaders.ts';
+import { getUi } from '../../lib/i18n/index.ts';
+
+const locale = 'en';
+const ui = getUi(locale);
+const projects = await loadProjects();
+---
+
+<BaseLayout
+	locale={locale}
+	title={ui.projects.title}
+	description={ui.projects.intro}
+	path="/projects"
+>
+	<ProjectsView locale={locale} projects={projects} />
+</BaseLayout>

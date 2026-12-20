@@ -1,0 +1,169 @@
+---
+import PortableBody from '../components/portable/PortableBody.astro';
+import Img from '../components/media/Img.astro';
+import ButtonLink from '../components/ui/ButtonLink.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import Tag from '../components/ui/Tag.astro';
+import { getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
+import { imageProps } from '../lib/sanity/image.ts';
+import { prevNext, type ProjectDetail, type ProjectNavItem } from '../lib/projects/model.ts';
+
+type Props = { locale: Locale; project: ProjectDetail; nav: ProjectNavItem[] };
+const { locale, project, nav } = Astro.props;
+const ui = getUi(locale).projects;
+const typeName = project.type ? ((ui.types as Record<string, string>)[project.type] ?? null) : null;
+const { prev, next } = prevNext(nav, project.slug);
+
+const stack = project.skills.map((skill) => skill.name).join(', ');
+const facts = [
+	{ label: ui.role, value: project.role },
+	{ label: ui.company, value: project.company },
+	{ label: ui.year, value: project.year === null ? null : String(project.year) },
+	{ label: ui.stack, value: stack || null },
+].filter((fact): fact is { label: string; value: string } => fact.value !== null);
+
+const posterSrc = project.cover
+	? imageProps(project.cover.image, { widths: [1280], sizes: '100vw' }).src
+	: undefined;
+---
+
+<article class="mx-auto flex max-w-content flex-col gap-12 px-gutter py-section">
+	<a href={localePath('/projects', locale)} class="text-sm text-muted-foreground underline">
+		{ui.back}
+	</a>
+	<header class="flex flex-col gap-6">
+		<Eyebrow>{typeName ?? ui.caseStudy}</Eyebrow>
+		<h1 class="font-display text-h1 text-foreground">{project.title}</h1>
+		<p class="max-w-prose text-lg text-muted-foreground">{project.summary}</p>
+		{facts.length > 0 && (
+			<dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				{facts.map((fact) => (
+					<div class="flex flex-col gap-1">
+						<dt class="text-sm text-muted-foreground">{fact.label}</dt>
+						<dd class="text-foreground">{fact.value}</dd>
+					</div>
+				))}
+			</dl>
+		)}
+		{project.links.length > 0 && (
+			<ul class="flex flex-wrap gap-3" aria-label={ui.links}>
+				{project.links.map((link) => {
+					const external = /^https?:\/\//.test(link.url);
+					return (
+						<li>
+							<ButtonLink
+								href={link.url}
+								variant="outline"
+								size="sm"
+								target={external ? '_blank' : undefined}
+								rel={external ? 'noopener noreferrer' : undefined}
+							>
+								{link.label}
+							</ButtonLink>
+						</li>
+					);
+				})}
+			</ul>
+		)}
+	</header>
+
+	{project.heroVideo ? (
+		<video
+			src={project.heroVideo}
+			poster={posterSrc}
+			controls
+			muted
+			loop
+			playsinline
+			preload="metadata"
+			aria-label={ui.video}
+			class="w-full rounded-panel border border-border"
+		></video>
+	) : (
+		project.cover && (
+			<div>
+				<Img
+					image={project.cover.image}
+					alt={project.cover.alt}
+					widths={[960, 1280]}
+					sizes="(min-width: 1280px) 1280px, 100vw"
+					class="h-auto w-full rounded-panel border border-border"
+				/>
+			</div>
+		)
+	)}
+
+	{project.skills.length > 0 && (
+		<ul class="flex flex-wrap gap-2">
+			{project.skills.map((skill) => (
+				<li>
+					<Tag>{skill.name}</Tag>
+				</li>
+			))}
+		</ul>
+	)}
+
+	{project.metrics.length > 0 && (
+		<section class="flex flex-col gap-6" aria-labelledby="project-metrics">
+			<h2 id="project-metrics" class="font-display text-h2 text-foreground">
+				{ui.metrics}
+			</h2>
+			<dl class="grid gap-6 sm:grid-cols-3">
+				{project.metrics.map((metric) => (
+					<div class="rounded-panel border border-border bg-card p-6">
+						<dt class="text-sm text-muted-foreground">{metric.label}</dt>
+						<dd class="font-display text-h2 text-card-foreground">{metric.value}</dd>
+					</div>
+				))}
+			</dl>
+		</section>
+	)}
+
+	<PortableBody blocks={project.body} locale={locale} />
+
+	{project.gallery.length > 0 && (
+		<section class="flex flex-col gap-6" aria-labelledby="project-gallery">
+			<h2 id="project-gallery" class="font-display text-h2 text-foreground">
+				{ui.gallery}
+			</h2>
+			<div class="grid gap-4 sm:grid-cols-2" data-project-gallery>
+				{project.gallery.map((picture) => (
+					<div>
+						<Img
+							image={picture.image}
+							alt={picture.alt}
+							widths={[640, 960]}
+							sizes="(min-width: 640px) 50vw, 100vw"
+							class="h-auto w-full rounded-panel border border-border"
+						/>
+					</div>
+				))}
+			</div>
+		</section>
+	)}
+
+	<nav class="flex items-start justify-between gap-6 border-t border-border pt-8">
+		{prev ? (
+			<a
+				href={localePath(`/projects/${prev.slug}`, locale)}
+				class="flex flex-col gap-1 hover:underline"
+			>
+				<span class="text-sm text-muted-foreground">{ui.prev}</span>
+				<span class="font-display text-h3 text-foreground">{t(prev.title, locale)}</span>
+			</a>
+		) : (
+			<span></span>
+		)}
+		{next ? (
+			<a
+				href={localePath(`/projects/${next.slug}`, locale)}
+				class="flex flex-col items-end gap-1 text-right hover:underline"
+			>
+				<span class="text-sm text-muted-foreground">{ui.next}</span>
+				<span class="font-display text-h3 text-foreground">{t(next.title, locale)}</span>
+			</a>
+		) : (
+			<span></span>
+		)}
+	</nav>
+</article>

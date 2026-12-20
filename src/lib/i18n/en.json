@@ -104,5 +104,34 @@
 		"socials": "Social",
 		"email": "Email",
 		"rights": "© {year} {name}. All rights reserved."
+	},
+	"projects": {
+		"title": "Projects",
+		"intro": "Selected work: products, client builds, side experiments and school projects.",
+		"typeLabel": "Filter by type",
+		"skillLabel": "Filter by skill",
+		"all": "All",
+		"resultCount": "Showing {count} of {total} projects",
+		"empty": "No projects match these filters.",
+		"clear": "Clear filters",
+		"types": {
+			"product": "Product",
+			"client": "Client",
+			"side": "Side project",
+			"school": "School"
+		},
+		"caseStudy": "Case study",
+		"role": "Role",
+		"company": "Company",
+		"year": "Year",
+		"stack": "Stack",
+		"links": "Links",
+		"metrics": "Impact",
+		"gallery": "Gallery",
+		"video": "Project video",
+		"prev": "Previous project",
+		"next": "Next project",
+		"back": "All projects",
+		"beforeAfter": "Before and after comparison"
 	}
 }

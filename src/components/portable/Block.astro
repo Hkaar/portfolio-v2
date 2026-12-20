@@ -1,0 +1,28 @@
+---
+// Only `style` is read; the wide type is what astro-portabletext passes to every block component.
+type Props = { node: { style?: string | null }; index?: number; isInline?: boolean };
+
+const style = Astro.props.node.style ?? 'normal';
+---
+
+{style === 'h2' ? (
+	<h2 class="pt-6 font-display text-h2 text-foreground">
+		<slot />
+	</h2>
+) : style === 'h3' ? (
+	<h3 class="pt-4 font-display text-h3 text-foreground">
+		<slot />
+	</h3>
+) : style === 'h4' ? (
+	<h4 class="pt-2 font-label text-base font-semibold text-foreground">
+		<slot />
+	</h4>
+) : style === 'blockquote' ? (
+	<blockquote class="border-l-2 border-primary pl-5 text-lg text-muted-foreground">
+		<slot />
+	</blockquote>
+) : (
+	<p>
+		<slot />
+	</p>
+)}

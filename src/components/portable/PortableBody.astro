@@ -1,0 +1,38 @@
+---
+import { PortableText } from 'astro-portabletext';
+import type { Locale } from '../../lib/i18n/index.ts';
+import { localizeBlocks, type RawBodyBlock } from '../../lib/projects/model.ts';
+import Block from './Block.astro';
+import Link from './Link.astro';
+import Image from './Image.astro';
+import Gallery from './Gallery.astro';
+import Code from './Code.astro';
+import Callout from './Callout.astro';
+import MetricRow from './MetricRow.astro';
+import BeforeAfter from './BeforeAfter.astro';
+
+type Props = {
+	blocks: readonly RawBodyBlock[] | null | undefined;
+	locale: Locale;
+};
+
+const { blocks, locale } = Astro.props;
+const value = localizeBlocks(blocks, locale);
+
+const components = {
+	block: { normal: Block, h2: Block, h3: Block, h4: Block, blockquote: Block },
+	mark: { link: Link },
+	type: {
+		imageBlock: Image,
+		galleryBlock: Gallery,
+		codeBlock: Code,
+		calloutBlock: Callout,
+		metricRowBlock: MetricRow,
+		beforeAfterBlock: BeforeAfter,
+	},
+};
+---
+
+<div class="portable space-y-5 text-base leading-relaxed text-foreground">
+	<PortableText value={value} components={components} />
+</div>

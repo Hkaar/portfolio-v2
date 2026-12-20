@@ -1,0 +1,71 @@
+---
+import ProjectFilter, {
+	type FilterCard,
+	type FilterCover,
+	type FilterLabels,
+} from '../components/islands/ProjectFilter.tsx';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { getUi, type Locale } from '../lib/i18n/index.ts';
+import { imageProps } from '../lib/sanity/image.ts';
+import { toProjectListItem, type Picture, type RawProjectCard } from '../lib/projects/model.ts';
+
+type Props = { locale: Locale; projects: RawProjectCard[] };
+const { locale, projects } = Astro.props;
+const ui = getUi(locale);
+const typeNames: Record<string, string> = ui.projects.types;
+
+function toCover(picture: Picture | null): FilterCover | null {
+	if (!picture) return null;
+	const image = imageProps(picture.image, {
+		widths: [640, 960],
+		sizes: '(min-width: 768px) 50vw, 100vw',
+	});
+	return {
+		src: image.src,
+		srcSet: image.srcset,
+		sizes: image.sizes,
+		width: image.width,
+		height: image.height,
+		alt: picture.alt,
+		objectPosition: image.objectPosition,
+	};
+}
+
+const cards: FilterCard[] = projects.flatMap((raw) => {
+	const item = toProjectListItem(raw, locale);
+	if (!item) return [];
+	return [
+		{
+			id: item.id,
+			href: item.href,
+			title: item.title,
+			summary: item.summary,
+			type: item.type,
+			typeLabel: item.type ? (typeNames[item.type] ?? null) : null,
+			role: item.role,
+			year: item.year,
+			skills: item.skills,
+			cover: toCover(item.cover),
+		},
+	];
+});
+
+const labels: FilterLabels = {
+	typeLabel: ui.projects.typeLabel,
+	skillLabel: ui.projects.skillLabel,
+	all: ui.projects.all,
+	resultCount: ui.projects.resultCount,
+	empty: ui.projects.empty,
+	clear: ui.projects.clear,
+	types: typeNames,
+};
+---
+
+<section class="mx-auto flex max-w-content flex-col gap-10 px-gutter py-section">
+	<header class="flex flex-col gap-6">
+		<Eyebrow>{ui.nav.projects}</Eyebrow>
+		<h1 class="font-display text-h1 text-foreground">{ui.projects.title}</h1>
+		<p class="max-w-prose text-lg text-muted-foreground">{ui.projects.intro}</p>
+	</header>
+	<ProjectFilter client:visible projects={cards} labels={labels} />
+</section>

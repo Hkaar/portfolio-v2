@@ -1,0 +1,47 @@
+---
+import Img from '../media/Img.astro';
+import type { LocalBlock } from '../../lib/projects/model.ts';
+
+type Props = {
+	node: Extract<LocalBlock, { _type: 'beforeAfterBlock' }>;
+	index?: number;
+	isInline?: boolean;
+};
+
+const { node } = Astro.props;
+// Moves the divider by setting --pos on this figure; no script bundle, so it survives view transitions.
+const onInput = 'this.closest("[data-before-after]").style.setProperty("--pos", this.value + "%")';
+---
+
+<figure class="my-10" data-before-after style="--pos: 50%">
+	<div class="relative aspect-[4/3] overflow-hidden rounded-panel border border-border">
+		<Img
+			image={node.after.image}
+			alt={node.after.alt}
+			widths={[640, 960, 1280]}
+			sizes="(min-width: 768px) 720px, 100vw"
+			class="absolute inset-0 h-full w-full object-cover"
+		/>
+		<div class="absolute inset-0" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
+			<Img
+				image={node.before.image}
+				alt={node.before.alt}
+				widths={[640, 960, 1280]}
+				sizes="(min-width: 768px) 720px, 100vw"
+				class="h-full w-full object-cover"
+			/>
+		</div>
+	</div>
+	<input
+		type="range"
+		min="0"
+		max="100"
+		value="50"
+		aria-label={node.label}
+		oninput={onInput}
+		class="mt-3 w-full accent-primary"
+	/>
+	{node.caption && (
+		<figcaption class="mt-2 text-sm text-muted-foreground">{node.caption}</figcaption>
+	)}
+</figure>

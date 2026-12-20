@@ -1,0 +1,22 @@
+---
+import type { LocalBlock } from '../../lib/projects/model.ts';
+
+type Props = {
+	node: Extract<LocalBlock, { _type: 'calloutBlock' }>;
+	index?: number;
+	isInline?: boolean;
+};
+
+const { node } = Astro.props;
+---
+
+<aside
+	class:list={[
+		'my-8 rounded-panel border border-border border-l-4 bg-card p-5 text-base',
+		node.tone === 'warning' ? 'border-l-destructive' : 'border-l-primary',
+	]}
+	data-callout
+	data-tone={node.tone}
+>
+	<p>{node.text}</p>
+</aside>

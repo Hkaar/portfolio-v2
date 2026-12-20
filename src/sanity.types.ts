@@ -970,20 +970,65 @@ export type SiteSettingsQueryResult = {
 } | null;
 
 // Source: src/lib/sanity/queries.ts
-// Variable: statusQuery
-// Query: *[_type == "status"][0]{	availability, headline, currentlyBuilding, currentlyLearning, basedIn, updatedAt}
-export type StatusQueryResult = {
-	availability: 'busy' | 'freelance' | 'not-available' | 'open-to-work' | null;
-	headline: LocaleString | null;
-	currentlyBuilding: LocaleString | null;
-	currentlyLearning: LocaleString | null;
-	basedIn: string | null;
-	updatedAt: string | null;
+// Variable: postListQuery
+// Query: *[_type == "post" && language == $locale && defined(slug.current)] | order(publishedAt desc){	_id, "slug": slug.current, title, excerpt, publishedAt, tags,	"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }}
+export type PostListQueryResult = Array<{
+	_id: string;
+	slug: string;
+	title: string | null;
+	excerpt: string | null;
+	publishedAt: string | null;
+	tags: Array<string> | null;
+	cover: {
+		alt: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		image: {
+			asset: SanityImageAssetReference | null;
+			hotspot: SanityImageHotspot | null;
+			crop: SanityImageCrop | null;
+			dims: SanityImageDimensions | null;
+		} | null;
+	} | null;
+}>;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: postBySlugQuery
+// Query: *[_type == "post" && language == $locale && slug.current == $slug][0]{	_id, "slug": slug.current, title, excerpt, publishedAt, tags, body,	"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }}
+export type PostBySlugQueryResult = {
+	_id: string;
+	slug: string | null;
+	title: string | null;
+	excerpt: string | null;
+	publishedAt: string | null;
+	tags: Array<string> | null;
+	body: PortableText | null;
+	cover: {
+		alt: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		image: {
+			asset: SanityImageAssetReference | null;
+			hotspot: SanityImageHotspot | null;
+			crop: SanityImageCrop | null;
+			dims: SanityImageDimensions | null;
+		} | null;
+	} | null;
 } | null;
 
 // Source: src/lib/sanity/queries.ts
+// Variable: postTranslationsQuery
+// Query: *[_type == "translation.metadata" && references($id)][0].translations[].value->{ language, "slug": slug.current }
+export type PostTranslationsQueryResult = Array<{
+	language: string | null;
+	slug: string | null;
+} | null> | null;
+
+// Source: src/lib/sanity/queries.ts
 // Variable: homePageQuery
-// Query: *[_id == "homePage"][0]{	seo,	"status": *[_type == "status"][0]{		availability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt	},	"sections": sections[enabled != false]{		_key, _type, anchorId, "heading": heading{en, id},		_type == "heroSection" => {			"media": media{				type, overlay,				"image": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"imageLight": imageLight{asset, hotspot, crop, "dims": asset->metadata.dimensions},				"video": video{					"mp4": mp4.asset->url,					"webm": webm.asset->url,					"poster": poster{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }				}			},			"showreelUrl": showreelUrl,			"showreelFileUrl": showreelFile.asset->url		},		_type == "aboutSection" => {			"ctaLabel": ctaLabel{en, id}		},		_type == "featuredProjectsSection" => {			layout, limit,			"picked": projects[]->{				_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"stack": stack[]->{ _id, name, "slug": slug.current }			},			"featured": *[_type == "project" && featured == true] | order(orderRank) {				_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"stack": stack[]->{ _id, name, "slug": slug.current }			}		},		_type == "logosSection" => {			"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {				_id, name, url,				"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},				"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}			}		},		_type == "statsSection" => {			mode,			"metrics": metrics[]{ value, label{en, id} },			"computed": {				"shipped": count(*[_type == "project"]),				"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate			}		},		_type == "skillsSection" => {			onlyFeatured,			"groups": *[_type == "skillCategory"] | order(orderRank) {				_id, title{en, id},				"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {					_id, name, "slug": slug.current, featured, years, note{en, id}				}			}		},		_type == "experienceSection" => {			limit,			"items": *[_type == "experience"] | order(startDate desc) {				_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}			}		},		_type == "educationSection" => {			limit,			"items": *[_type == "education"] | order(startYear desc) {				_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}			}		},		_type == "achievementsSection" => {			limit,			"items": *[_type == "achievement"] | order(date desc) {				_id, title{en, id}, issuer, date, description{en, id},				"link": link{ "label": label{en, id}, url }			}		},		_type == "testimonialsSection" => {			"items": *[_type == "testimonial" && published == true] | order(_createdAt desc) {				_id, quote{en, id}, author, authorRole{en, id}, "organization": organization->{ name },				"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }			}		},		_type == "latestPostsSection" => {			limit,			"items": *[_type == "post" && language == $locale] | order(publishedAt desc) {				_id, "slug": slug.current, title, excerpt, publishedAt,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }			}		},		_type == "contactCtaSection" => {			"text": text{en, id},			"buttonLabel": buttonLabel{en, id}		}	}}
+// Query: *[_id == "homePage"][0]{	seo,	"status": *[_type == "status"][0]{		availability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt	},	"sections": sections[enabled != false]{		_key, _type, anchorId, "heading": heading{en, id},		_type == "heroSection" => {			"media": media{				type, overlay,				"image": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"imageLight": imageLight{asset, hotspot, crop, "dims": asset->metadata.dimensions},				"video": video{					"mp4": mp4.asset->url,					"webm": webm.asset->url,					"poster": poster{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }				}			},			"showreelUrl": showreelUrl,			"showreelFileUrl": showreelFile.asset->url		},		_type == "aboutSection" => {			"ctaLabel": ctaLabel{en, id}		},		_type == "featuredProjectsSection" => {			layout, limit,			"picked": projects[]->{				_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"stack": stack[]->{ _id, name, "slug": slug.current }			},			"featured": *[_type == "project" && featured == true] | order(orderRank) {				_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"stack": stack[]->{ _id, name, "slug": slug.current }			}		},		_type == "logosSection" => {			"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {				_id, name, url,				"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},				"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}			}		},		_type == "statsSection" => {			mode,			"metrics": metrics[]{ value, label{en, id} },			"computed": {				"shipped": count(*[_type == "project"]),				"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate			}		},		_type == "skillsSection" => {			onlyFeatured,			"groups": *[_type == "skillCategory"] | order(orderRank) {				_id, title{en, id},				"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {					_id, name, "slug": slug.current, featured, years, note{en, id}				}			}		},		_type == "experienceSection" => {			limit,			"items": *[_type == "experience"] | order(startDate desc) {				_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}			}		},		_type == "educationSection" => {			limit,			"items": *[_type == "education"] | order(startYear desc) {				_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}			}		},		_type == "achievementsSection" => {			limit,			"items": *[_type == "achievement"] | order(date desc) {				_id, title{en, id}, issuer, date, description{en, id},				"link": link{ "label": label{en, id}, url }			}		},		_type == "testimonialsSection" => {			"items": *[_type == "testimonial" && published == true] | order(_createdAt desc) {				_id, quote{en, id}, author, authorRole{en, id}, "organization": organization->{ name },				"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }			}		},		_type == "latestPostsSection" => {			limit,			"items": *[_type == "post" && language == $locale] | order(publishedAt desc) {				_id, "slug": slug.current, title, excerpt, publishedAt,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }			}		},		_type == "contactCtaSection" => {			"text": text{en, id},			"buttonLabel": buttonLabel{en, id}		},		_type == "githubSection" => {			"username": username,			"showLanguages": showLanguages		}	}}
 export type HomePageQueryResult =
 	| {
 			seo: null;
@@ -1251,6 +1296,8 @@ export type HomePageQueryResult =
 							en: string | null;
 							id: string | null;
 						} | null;
+						username: string | null;
+						showLanguages: boolean | null;
 				  }
 				| {
 						_key: string;
@@ -1454,12 +1501,639 @@ export type HomePageQueryResult =
 	  }
 	| null;
 
+// Source: src/lib/sanity/queries.ts
+// Variable: aboutPageQuery
+// Query: *[_type == "siteSettings"][0]{	name, title{en, id}, tagline{en, id}, shortBio{en, id}, location, email, socials,	longBio{en, id},	"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },	"experience": *[_type == "experience"] | order(startDate desc) {	_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}},	"education": *[_type == "education"] | order(startYear desc) {	_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}},	"achievements": *[_type == "achievement"] | order(date desc) {	_id, title{en, id}, issuer, date, description{en, id},	"link": link{ "label": label{en, id}, url }},	"skillGroups": *[_type == "skillCategory"] | order(orderRank) {	_id, title{en, id},	"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {		_id, name, "slug": slug.current, featured, years, note{en, id}	}}}
+export type AboutPageQueryResult = {
+	name: string | null;
+	title: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	tagline: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	shortBio: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	location: string | null;
+	email: string | null;
+	socials: Array<{
+		platform?: 'dribbble' | 'github' | 'instagram' | 'linkedin' | 'other' | 'x' | 'youtube';
+		url?: string;
+		_type: 'social';
+		_key: string;
+	}> | null;
+	longBio: {
+		en: PortableText | null;
+		id: PortableText | null;
+	} | null;
+	avatar: {
+		alt: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		image: {
+			asset: SanityImageAssetReference | null;
+			hotspot: SanityImageHotspot | null;
+			crop: SanityImageCrop | null;
+			dims: SanityImageDimensions | null;
+		} | null;
+	} | null;
+	experience: Array<{
+		_id: string;
+		role: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		company: {
+			name: string | null;
+		} | null;
+		location: string | null;
+		startDate: string | null;
+		endDate: string | null;
+		bullets: Array<{
+			en: string | null;
+			id: string | null;
+		}> | null;
+	}>;
+	education: Array<{
+		_id: string;
+		degree: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		institution: {
+			name: string | null;
+		} | null;
+		startYear: number | null;
+		endYear: number | null;
+		note: {
+			en: string | null;
+			id: string | null;
+		} | null;
+	}>;
+	achievements: Array<{
+		_id: string;
+		title: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		issuer: string | null;
+		date: string | null;
+		description: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		link: {
+			label: {
+				en: string | null;
+				id: string | null;
+			} | null;
+			url: string | null;
+		} | null;
+	}>;
+	skillGroups: Array<{
+		_id: string;
+		title: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		skills: Array<{
+			_id: string;
+			name: string | null;
+			slug: string | null;
+			featured: boolean | null;
+			years: number | null;
+			note: {
+				en: string | null;
+				id: string | null;
+			} | null;
+		}>;
+	}>;
+} | null;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: resumeQuery
+// Query: {	"settings": *[_type == "siteSettings"][0]{		name, title{en, id}, shortBio{en, id}, location, email, socials	},	"resume": *[_type == "resume"][0]{		useOverride, includeSections,		"overrideFile": overrideFile{ "en": en.asset->url, "id": id.asset->url }	},	"experience": *[_type == "experience"] | order(startDate desc) {	_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}},	"education": *[_type == "education"] | order(startYear desc) {	_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}},	"achievements": *[_type == "achievement"] | order(date desc) {	_id, title{en, id}, issuer, date, description{en, id},	"link": link{ "label": label{en, id}, url }},	"skills": *[_type == "skillCategory"] | order(orderRank) {	_id, title{en, id},	"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {		_id, name, "slug": slug.current, featured, years, note{en, id}	}},	"projects": *[_type == "project"] | order(orderRank) {		_id, "slug": slug.current, title{en, id}, summary{en, id}, role{en, id}, year,		"stack": stack[]->{ _id, name, "slug": slug.current }	}}
+export type ResumeQueryResult = {
+	settings: {
+		name: string | null;
+		title: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		shortBio: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		location: string | null;
+		email: string | null;
+		socials: Array<{
+			platform?: 'dribbble' | 'github' | 'instagram' | 'linkedin' | 'other' | 'x' | 'youtube';
+			url?: string;
+			_type: 'social';
+			_key: string;
+		}> | null;
+	} | null;
+	resume: {
+		useOverride: boolean | null;
+		includeSections: Array<
+			'achievements' | 'education' | 'experience' | 'projects' | 'skills' | 'summary'
+		> | null;
+		overrideFile: {
+			en: string | null;
+			id: string | null;
+		} | null;
+	} | null;
+	experience: Array<{
+		_id: string;
+		role: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		company: {
+			name: string | null;
+		} | null;
+		location: string | null;
+		startDate: string | null;
+		endDate: string | null;
+		bullets: Array<{
+			en: string | null;
+			id: string | null;
+		}> | null;
+	}>;
+	education: Array<{
+		_id: string;
+		degree: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		institution: {
+			name: string | null;
+		} | null;
+		startYear: number | null;
+		endYear: number | null;
+		note: {
+			en: string | null;
+			id: string | null;
+		} | null;
+	}>;
+	achievements: Array<{
+		_id: string;
+		title: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		issuer: string | null;
+		date: string | null;
+		description: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		link: {
+			label: {
+				en: string | null;
+				id: string | null;
+			} | null;
+			url: string | null;
+		} | null;
+	}>;
+	skills: Array<{
+		_id: string;
+		title: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		skills: Array<{
+			_id: string;
+			name: string | null;
+			slug: string | null;
+			featured: boolean | null;
+			years: number | null;
+			note: {
+				en: string | null;
+				id: string | null;
+			} | null;
+		}>;
+	}>;
+	projects: Array<{
+		_id: string;
+		slug: string | null;
+		title: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		summary: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		role: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		year: number | null;
+		stack: Array<{
+			_id: string;
+			name: string | null;
+			slug: string | null;
+		}> | null;
+	}>;
+};
+
+// Source: src/lib/sanity/queries.ts
+// Variable: projectsQuery
+// Query: *[_type == "project" && defined(slug.current)] | order(orderRank){	_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,	"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },	"stack": stack[]->{ _id, name, "slug": slug.current }}
+export type ProjectsQueryResult = Array<{
+	_id: string;
+	slug: string;
+	title: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	summary: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	type: 'client' | 'product' | 'school' | 'side' | null;
+	role: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	year: number | null;
+	featured: boolean | null;
+	cover: {
+		alt: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		image: {
+			asset: SanityImageAssetReference | null;
+			hotspot: SanityImageHotspot | null;
+			crop: SanityImageCrop | null;
+			dims: SanityImageDimensions | null;
+		} | null;
+	} | null;
+	stack: Array<{
+		_id: string;
+		name: string | null;
+		slug: string | null;
+	}> | null;
+}>;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: projectBySlugQuery
+// Query: *[_type == "project" && slug.current == $slug][0]{	_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,	"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },	"stack": stack[]->{ _id, name, "slug": slug.current },	"company": company->{ name },	"heroVideo": heroVideo.asset->url,	"gallery": gallery[]{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },	"links": links[]{ "label": label{en, id}, url, kind },	"metrics": metrics[]{ value, label{en, id} },	"body": body{ "en": en[]{	...,	_type == "imageBlock" => { "caption": caption{en, id}, "picture": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },	_type == "galleryBlock" => { "pictures": images[]{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },	_type == "beforeAfterBlock" => { "caption": caption{en, id}, "beforePicture": before{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }, "afterPicture": after{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },	_type == "metricRowBlock" => { "items": metrics[]{ value, label{en, id} } }}, "id": id[]{	...,	_type == "imageBlock" => { "caption": caption{en, id}, "picture": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },	_type == "galleryBlock" => { "pictures": images[]{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },	_type == "beforeAfterBlock" => { "caption": caption{en, id}, "beforePicture": before{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }, "afterPicture": after{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },	_type == "metricRowBlock" => { "items": metrics[]{ value, label{en, id} } }} },	"seo": seo{ title, description }}
+export type ProjectBySlugQueryResult = {
+	_id: string;
+	slug: string | null;
+	title: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	summary: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	type: 'client' | 'product' | 'school' | 'side' | null;
+	role: {
+		en: string | null;
+		id: string | null;
+	} | null;
+	year: number | null;
+	featured: boolean | null;
+	cover: {
+		alt: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		image: {
+			asset: SanityImageAssetReference | null;
+			hotspot: SanityImageHotspot | null;
+			crop: SanityImageCrop | null;
+			dims: SanityImageDimensions | null;
+		} | null;
+	} | null;
+	stack: Array<{
+		_id: string;
+		name: string | null;
+		slug: string | null;
+	}> | null;
+	company: {
+		name: string | null;
+	} | null;
+	heroVideo: string | null;
+	gallery: Array<{
+		alt: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		image: {
+			asset: SanityImageAssetReference | null;
+			hotspot: SanityImageHotspot | null;
+			crop: SanityImageCrop | null;
+			dims: SanityImageDimensions | null;
+		} | null;
+	}> | null;
+	links: Array<{
+		label: {
+			en: string | null;
+			id: string | null;
+		} | null;
+		url: string | null;
+		kind: 'case' | 'live' | 'other' | 'repo' | null;
+	}> | null;
+	metrics: Array<{
+		value: string | null;
+		label: {
+			en: string | null;
+			id: string | null;
+		} | null;
+	}> | null;
+	body: {
+		en: Array<
+			| {
+					_key: string;
+					_type: 'beforeAfterBlock';
+					before?: ImageWithAlt;
+					after?: ImageWithAlt;
+					caption: {
+						en: string | null;
+						id: string | null;
+					} | null;
+					beforePicture: {
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					} | null;
+					afterPicture: {
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					} | null;
+			  }
+			| {
+					children?: Array<{
+						marks?: Array<string>;
+						text?: string;
+						_type: 'span';
+						_key: string;
+					}>;
+					style?: 'blockquote' | 'h2' | 'h3' | 'h4' | 'normal';
+					listItem?: 'bullet' | 'number';
+					markDefs?: Array<{
+						href?: string;
+						_type: 'link';
+						_key: string;
+					}>;
+					level?: number;
+					_type: 'block';
+					_key: string;
+			  }
+			| {
+					_key: string;
+					_type: 'calloutBlock';
+					tone?: 'info' | 'tip' | 'warning';
+					text?: string;
+			  }
+			| {
+					_key: string;
+					_type: 'codeBlock';
+					language?: string;
+					filename?: string;
+					code?: string;
+			  }
+			| {
+					_key: string;
+					_type: 'galleryBlock';
+					images?: Array<
+						{
+							_key: string;
+						} & ImageWithAlt
+					>;
+					pictures: Array<{
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					}> | null;
+			  }
+			| {
+					_key: string;
+					_type: 'imageBlock';
+					image?: ImageWithAlt;
+					caption: {
+						en: string | null;
+						id: string | null;
+					} | null;
+					picture: {
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					} | null;
+			  }
+			| {
+					_key: string;
+					_type: 'metricRowBlock';
+					metrics?: Array<
+						{
+							_key: string;
+						} & Metric
+					>;
+					items: Array<{
+						value: string | null;
+						label: {
+							en: string | null;
+							id: string | null;
+						} | null;
+					}> | null;
+			  }
+		> | null;
+		id: Array<
+			| {
+					_key: string;
+					_type: 'beforeAfterBlock';
+					before?: ImageWithAlt;
+					after?: ImageWithAlt;
+					caption: {
+						en: string | null;
+						id: string | null;
+					} | null;
+					beforePicture: {
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					} | null;
+					afterPicture: {
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					} | null;
+			  }
+			| {
+					children?: Array<{
+						marks?: Array<string>;
+						text?: string;
+						_type: 'span';
+						_key: string;
+					}>;
+					style?: 'blockquote' | 'h2' | 'h3' | 'h4' | 'normal';
+					listItem?: 'bullet' | 'number';
+					markDefs?: Array<{
+						href?: string;
+						_type: 'link';
+						_key: string;
+					}>;
+					level?: number;
+					_type: 'block';
+					_key: string;
+			  }
+			| {
+					_key: string;
+					_type: 'calloutBlock';
+					tone?: 'info' | 'tip' | 'warning';
+					text?: string;
+			  }
+			| {
+					_key: string;
+					_type: 'codeBlock';
+					language?: string;
+					filename?: string;
+					code?: string;
+			  }
+			| {
+					_key: string;
+					_type: 'galleryBlock';
+					images?: Array<
+						{
+							_key: string;
+						} & ImageWithAlt
+					>;
+					pictures: Array<{
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					}> | null;
+			  }
+			| {
+					_key: string;
+					_type: 'imageBlock';
+					image?: ImageWithAlt;
+					caption: {
+						en: string | null;
+						id: string | null;
+					} | null;
+					picture: {
+						alt: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						image: {
+							asset: SanityImageAssetReference | null;
+							hotspot: SanityImageHotspot | null;
+							crop: SanityImageCrop | null;
+							dims: SanityImageDimensions | null;
+						} | null;
+					} | null;
+			  }
+			| {
+					_key: string;
+					_type: 'metricRowBlock';
+					metrics?: Array<
+						{
+							_key: string;
+						} & Metric
+					>;
+					items: Array<{
+						value: string | null;
+						label: {
+							en: string | null;
+							id: string | null;
+						} | null;
+					}> | null;
+			  }
+		> | null;
+	} | null;
+	seo: {
+		title: string | null;
+		description: string | null;
+	} | null;
+} | null;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: projectNavQuery
+// Query: *[_type == "project" && defined(slug.current)] | order(orderRank){	"slug": slug.current, title{en, id}}
+export type ProjectNavQueryResult = Array<{
+	slug: string;
+	title: {
+		en: string | null;
+		id: string | null;
+	} | null;
+}>;
+
 // Query TypeMap
 declare global {
 	interface SanityQueries {
 		'*[_type == "siteSettings"][0]{\n\tname, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme\n}': SiteSettingsQueryResult;
-		'*[_type == "status"][0]{\n\tavailability, headline, currentlyBuilding, currentlyLearning, basedIn, updatedAt\n}': StatusQueryResult;
-		'*[_id == "homePage"][0]{\n\tseo,\n\t"status": *[_type == "status"][0]{\n\t\tavailability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt\n\t},\n\t"sections": sections[enabled != false]{\n\t\t_key, _type, anchorId, "heading": heading{en, id},\n\t\t_type == "heroSection" => {\n\t\t\t"media": media{\n\t\t\t\ttype, overlay,\n\t\t\t\t"image": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"imageLight": imageLight{asset, hotspot, crop, "dims": asset->metadata.dimensions},\n\t\t\t\t"video": video{\n\t\t\t\t\t"mp4": mp4.asset->url,\n\t\t\t\t\t"webm": webm.asset->url,\n\t\t\t\t\t"poster": poster{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t\t}\n\t\t\t},\n\t\t\t"showreelUrl": showreelUrl,\n\t\t\t"showreelFileUrl": showreelFile.asset->url\n\t\t},\n\t\t_type == "aboutSection" => {\n\t\t\t"ctaLabel": ctaLabel{en, id}\n\t\t},\n\t\t_type == "featuredProjectsSection" => {\n\t\t\tlayout, limit,\n\t\t\t"picked": projects[]->{\n\t\t\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t\t\t},\n\t\t\t"featured": *[_type == "project" && featured == true] | order(orderRank) {\n\t\t\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t\t\t}\n\t\t},\n\t\t_type == "logosSection" => {\n\t\t\t"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {\n\t\t\t\t_id, name, url,\n\t\t\t\t"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},\n\t\t\t\t"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}\n\t\t\t}\n\t\t},\n\t\t_type == "statsSection" => {\n\t\t\tmode,\n\t\t\t"metrics": metrics[]{ value, label{en, id} },\n\t\t\t"computed": {\n\t\t\t\t"shipped": count(*[_type == "project"]),\n\t\t\t\t"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate\n\t\t\t}\n\t\t},\n\t\t_type == "skillsSection" => {\n\t\t\tonlyFeatured,\n\t\t\t"groups": *[_type == "skillCategory"] | order(orderRank) {\n\t\t\t\t_id, title{en, id},\n\t\t\t\t"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {\n\t\t\t\t\t_id, name, "slug": slug.current, featured, years, note{en, id}\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "experienceSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "experience"] | order(startDate desc) {\n\t\t\t\t_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}\n\t\t\t}\n\t\t},\n\t\t_type == "educationSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "education"] | order(startYear desc) {\n\t\t\t\t_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}\n\t\t\t}\n\t\t},\n\t\t_type == "achievementsSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "achievement"] | order(date desc) {\n\t\t\t\t_id, title{en, id}, issuer, date, description{en, id},\n\t\t\t\t"link": link{ "label": label{en, id}, url }\n\t\t\t}\n\t\t},\n\t\t_type == "testimonialsSection" => {\n\t\t\t"items": *[_type == "testimonial" && published == true] | order(_createdAt desc) {\n\t\t\t\t_id, quote{en, id}, author, authorRole{en, id}, "organization": organization->{ name },\n\t\t\t\t"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t}\n\t\t},\n\t\t_type == "latestPostsSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "post" && language == $locale] | order(publishedAt desc) {\n\t\t\t\t_id, "slug": slug.current, title, excerpt, publishedAt,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t}\n\t\t},\n\t\t_type == "contactCtaSection" => {\n\t\t\t"text": text{en, id},\n\t\t\t"buttonLabel": buttonLabel{en, id}\n\t\t}\n\t}\n}': HomePageQueryResult;
+		'*[_type == "post" && language == $locale && defined(slug.current)] | order(publishedAt desc){\n\t_id, "slug": slug.current, title, excerpt, publishedAt, tags,\n\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n}': PostListQueryResult;
+		'*[_type == "post" && language == $locale && slug.current == $slug][0]{\n\t_id, "slug": slug.current, title, excerpt, publishedAt, tags, body,\n\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n}': PostBySlugQueryResult;
+		'*[_type == "translation.metadata" && references($id)][0].translations[].value->{ language, "slug": slug.current }': PostTranslationsQueryResult;
+		'*[_id == "homePage"][0]{\n\tseo,\n\t"status": *[_type == "status"][0]{\n\t\tavailability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt\n\t},\n\t"sections": sections[enabled != false]{\n\t\t_key, _type, anchorId, "heading": heading{en, id},\n\t\t_type == "heroSection" => {\n\t\t\t"media": media{\n\t\t\t\ttype, overlay,\n\t\t\t\t"image": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"imageLight": imageLight{asset, hotspot, crop, "dims": asset->metadata.dimensions},\n\t\t\t\t"video": video{\n\t\t\t\t\t"mp4": mp4.asset->url,\n\t\t\t\t\t"webm": webm.asset->url,\n\t\t\t\t\t"poster": poster{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t\t}\n\t\t\t},\n\t\t\t"showreelUrl": showreelUrl,\n\t\t\t"showreelFileUrl": showreelFile.asset->url\n\t\t},\n\t\t_type == "aboutSection" => {\n\t\t\t"ctaLabel": ctaLabel{en, id}\n\t\t},\n\t\t_type == "featuredProjectsSection" => {\n\t\t\tlayout, limit,\n\t\t\t"picked": projects[]->{\n\t\t\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t\t\t},\n\t\t\t"featured": *[_type == "project" && featured == true] | order(orderRank) {\n\t\t\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t\t\t}\n\t\t},\n\t\t_type == "logosSection" => {\n\t\t\t"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {\n\t\t\t\t_id, name, url,\n\t\t\t\t"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},\n\t\t\t\t"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}\n\t\t\t}\n\t\t},\n\t\t_type == "statsSection" => {\n\t\t\tmode,\n\t\t\t"metrics": metrics[]{ value, label{en, id} },\n\t\t\t"computed": {\n\t\t\t\t"shipped": count(*[_type == "project"]),\n\t\t\t\t"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate\n\t\t\t}\n\t\t},\n\t\t_type == "skillsSection" => {\n\t\t\tonlyFeatured,\n\t\t\t"groups": *[_type == "skillCategory"] | order(orderRank) {\n\t\t\t\t_id, title{en, id},\n\t\t\t\t"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {\n\t\t\t\t\t_id, name, "slug": slug.current, featured, years, note{en, id}\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "experienceSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "experience"] | order(startDate desc) {\n\t\t\t\t_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}\n\t\t\t}\n\t\t},\n\t\t_type == "educationSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "education"] | order(startYear desc) {\n\t\t\t\t_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}\n\t\t\t}\n\t\t},\n\t\t_type == "achievementsSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "achievement"] | order(date desc) {\n\t\t\t\t_id, title{en, id}, issuer, date, description{en, id},\n\t\t\t\t"link": link{ "label": label{en, id}, url }\n\t\t\t}\n\t\t},\n\t\t_type == "testimonialsSection" => {\n\t\t\t"items": *[_type == "testimonial" && published == true] | order(_createdAt desc) {\n\t\t\t\t_id, quote{en, id}, author, authorRole{en, id}, "organization": organization->{ name },\n\t\t\t\t"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t}\n\t\t},\n\t\t_type == "latestPostsSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "post" && language == $locale] | order(publishedAt desc) {\n\t\t\t\t_id, "slug": slug.current, title, excerpt, publishedAt,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t}\n\t\t},\n\t\t_type == "contactCtaSection" => {\n\t\t\t"text": text{en, id},\n\t\t\t"buttonLabel": buttonLabel{en, id}\n\t\t},\n\t\t_type == "githubSection" => {\n\t\t\t"username": username,\n\t\t\t"showLanguages": showLanguages\n\t\t}\n\t}\n}': HomePageQueryResult;
+		'*[_type == "siteSettings"][0]{\n\tname, title{en, id}, tagline{en, id}, shortBio{en, id}, location, email, socials,\n\tlongBio{en, id},\n\t"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t"experience": *[_type == "experience"] | order(startDate desc) {\n\t_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}\n},\n\t"education": *[_type == "education"] | order(startYear desc) {\n\t_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}\n},\n\t"achievements": *[_type == "achievement"] | order(date desc) {\n\t_id, title{en, id}, issuer, date, description{en, id},\n\t"link": link{ "label": label{en, id}, url }\n},\n\t"skillGroups": *[_type == "skillCategory"] | order(orderRank) {\n\t_id, title{en, id},\n\t"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {\n\t\t_id, name, "slug": slug.current, featured, years, note{en, id}\n\t}\n}\n}': AboutPageQueryResult;
+		'{\n\t"settings": *[_type == "siteSettings"][0]{\n\t\tname, title{en, id}, shortBio{en, id}, location, email, socials\n\t},\n\t"resume": *[_type == "resume"][0]{\n\t\tuseOverride, includeSections,\n\t\t"overrideFile": overrideFile{ "en": en.asset->url, "id": id.asset->url }\n\t},\n\t"experience": *[_type == "experience"] | order(startDate desc) {\n\t_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}\n},\n\t"education": *[_type == "education"] | order(startYear desc) {\n\t_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}\n},\n\t"achievements": *[_type == "achievement"] | order(date desc) {\n\t_id, title{en, id}, issuer, date, description{en, id},\n\t"link": link{ "label": label{en, id}, url }\n},\n\t"skills": *[_type == "skillCategory"] | order(orderRank) {\n\t_id, title{en, id},\n\t"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {\n\t\t_id, name, "slug": slug.current, featured, years, note{en, id}\n\t}\n},\n\t"projects": *[_type == "project"] | order(orderRank) {\n\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, role{en, id}, year,\n\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t}\n}': ResumeQueryResult;
+		'*[_type == "project" && defined(slug.current)] | order(orderRank){\n\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t"stack": stack[]->{ _id, name, "slug": slug.current }\n}': ProjectsQueryResult;
+		'*[_type == "project" && slug.current == $slug][0]{\n\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t"stack": stack[]->{ _id, name, "slug": slug.current },\n\t"company": company->{ name },\n\t"heroVideo": heroVideo.asset->url,\n\t"gallery": gallery[]{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t"links": links[]{ "label": label{en, id}, url, kind },\n\t"metrics": metrics[]{ value, label{en, id} },\n\t"body": body{ "en": en[]{\n\t...,\n\t_type == "imageBlock" => { "caption": caption{en, id}, "picture": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },\n\t_type == "galleryBlock" => { "pictures": images[]{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },\n\t_type == "beforeAfterBlock" => { "caption": caption{en, id}, "beforePicture": before{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }, "afterPicture": after{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },\n\t_type == "metricRowBlock" => { "items": metrics[]{ value, label{en, id} } }\n}, "id": id[]{\n\t...,\n\t_type == "imageBlock" => { "caption": caption{en, id}, "picture": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },\n\t_type == "galleryBlock" => { "pictures": images[]{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },\n\t_type == "beforeAfterBlock" => { "caption": caption{en, id}, "beforePicture": before{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }, "afterPicture": after{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} } },\n\t_type == "metricRowBlock" => { "items": metrics[]{ value, label{en, id} } }\n} },\n\t"seo": seo{ title, description }\n}': ProjectBySlugQueryResult;
+		'*[_type == "project" && defined(slug.current)] | order(orderRank){\n\t"slug": slug.current, title{en, id}\n}': ProjectNavQueryResult;
 	}
 }
 // Lets @sanity/client releases that predate the global registry read it too

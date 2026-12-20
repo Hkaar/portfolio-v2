@@ -1,0 +1,25 @@
+---
+import Img from '../media/Img.astro';
+import type { LocalBlock } from '../../lib/projects/model.ts';
+
+type Props = {
+	node: Extract<LocalBlock, { _type: 'imageBlock' }>;
+	index?: number;
+	isInline?: boolean;
+};
+
+const { node } = Astro.props;
+---
+
+<figure class="my-10" data-figure>
+	<Img
+		image={node.picture.image}
+		alt={node.picture.alt}
+		widths={[640, 960, 1280]}
+		sizes="(min-width: 768px) 720px, 100vw"
+		class="h-auto w-full rounded-panel border border-border"
+	/>
+	{node.caption && (
+		<figcaption class="mt-3 text-sm text-muted-foreground">{node.caption}</figcaption>
+	)}
+</figure>

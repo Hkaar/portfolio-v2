@@ -1,0 +1,19 @@
+---
+type Props = {
+	node: { markDef?: { href?: string | null } | null };
+	index?: number;
+	isInline?: boolean;
+};
+
+const href = Astro.props.node.markDef?.href ?? '#';
+const external = /^https?:\/\//.test(href);
+---
+
+<a
+	href={href}
+	class="underline decoration-primary underline-offset-4 hover:text-primary"
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
+>
+	<slot />
+</a>

@@ -161,3 +161,49 @@ export const resumeQuery = defineQuery(`{
 		"stack": stack[]->{ _id, name, "slug": slug.current }
 	}
 }`);
+
+/** A localized image with alt text; `dims` lets `imageProps` build srcsets without a ratio. */
+const PICTURE = `{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }`;
+
+/** Card fields shared by the project list and the case-study header. */
+const PROJECT_CARD = `_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,
+	"cover": cover${PICTURE},
+	"stack": stack[]->{ _id, name, "slug": slug.current }`;
+
+/** Portable Text per locale, with the images and captions of custom blocks resolved. */
+const PROJECT_BODY_BLOCKS = `[]{
+	...,
+	_type == "imageBlock" => { "caption": caption{en, id}, "picture": image${PICTURE} },
+	_type == "galleryBlock" => { "pictures": images[]${PICTURE} },
+	_type == "beforeAfterBlock" => { "caption": caption{en, id}, "beforePicture": before${PICTURE}, "afterPicture": after${PICTURE} },
+	_type == "metricRowBlock" => { "items": metrics[]{ value, label{en, id} } }
+}`;
+
+/** One post with its full body. Shares the project body projection so image blocks resolve. */
+export const postDetailQuery = defineQuery(`*[_type == "post" && language == $locale && slug.current == $slug][0]{
+	_id, "slug": slug.current, title, excerpt, publishedAt, tags,
+	"cover": cover${PICTURE},
+	"body": body${PROJECT_BODY_BLOCKS}
+}`);
+
+/** Every project in curated order, for `/projects` and its type and skill filters. */
+export const projectsQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank){
+	${PROJECT_CARD}
+}`);
+
+/** One case study by slug, with its full body, gallery, links and metrics. */
+export const projectBySlugQuery = defineQuery(`*[_type == "project" && slug.current == $slug][0]{
+	${PROJECT_CARD},
+	"company": company->{ name },
+	"heroVideo": heroVideo.asset->url,
+	"gallery": gallery[]${PICTURE},
+	"links": links[]{ "label": label{en, id}, url, kind },
+	"metrics": metrics[]{ value, label{en, id} },
+	"body": body{ "en": en${PROJECT_BODY_BLOCKS}, "id": id${PROJECT_BODY_BLOCKS} },
+	"seo": seo{ title, description }
+}`);
+
+/** Slug and title of every project in order: previous/next links and static paths. */
+export const projectNavQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank){
+	"slug": slug.current, title{en, id}
+}`);

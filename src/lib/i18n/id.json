@@ -104,5 +104,34 @@
 		"socials": "Media sosial",
 		"email": "Email",
 		"rights": "© {year} {name}. Hak cipta dilindungi."
+	},
+	"projects": {
+		"title": "Proyek",
+		"intro": "Karya pilihan: produk, proyek klien, eksperimen sampingan, dan proyek sekolah.",
+		"typeLabel": "Filter berdasarkan jenis",
+		"skillLabel": "Filter berdasarkan keahlian",
+		"all": "Semua",
+		"resultCount": "Menampilkan {count} dari {total} proyek",
+		"empty": "Tidak ada proyek yang cocok dengan filter ini.",
+		"clear": "Hapus filter",
+		"types": {
+			"product": "Produk",
+			"client": "Klien",
+			"side": "Proyek sampingan",
+			"school": "Sekolah"
+		},
+		"caseStudy": "Studi kasus",
+		"role": "Peran",
+		"company": "Perusahaan",
+		"year": "Tahun",
+		"stack": "Teknologi",
+		"links": "Tautan",
+		"metrics": "Dampak",
+		"gallery": "Galeri",
+		"video": "Video proyek",
+		"prev": "Proyek sebelumnya",
+		"next": "Proyek berikutnya",
+		"back": "Semua proyek",
+		"beforeAfter": "Perbandingan sebelum dan sesudah"
 	}
 }

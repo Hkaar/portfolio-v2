@@ -1,7 +1,22 @@
 import type { HomePageQueryResult, SiteSettings } from '../../sanity.types.ts';
 import type { Locale } from '../i18n/index.ts';
 import { sanityClient, SANITY_CONFIG } from './client.ts';
-import { homePageQuery, siteSettingsQuery } from './queries.ts';
+import {
+	aboutPageQuery,
+	homePageQuery,
+	postDetailQuery,
+	postListQuery,
+	postTranslationsQuery,
+	projectBySlugQuery,
+	projectNavQuery,
+	projectsQuery,
+	resumeQuery,
+	siteSettingsQuery,
+} from './queries.ts';
+import type { BlogPost } from '../blog/model.ts';
+import type { AboutPageData } from '../about/model.ts';
+import type { ResumeData } from '../resume/model.ts';
+import type { ProjectNavItem, RawProjectCard, RawProjectDetail } from '../projects/model.ts';
 import { fetchGithubStats, type GithubStats } from '../github.ts';
 
 const githubCache = new Map<string, Promise<GithubStats | null>>();
@@ -57,4 +72,17 @@ export function loadAboutPage(): Promise<AboutPageData> {
 
 export function loadResume(): Promise<ResumeData> {
 	return requireDocument<ResumeData>('resume', resumeQuery);
+}
+
+export function loadProjects(): Promise<RawProjectCard[]> {
+	return fetchQuery<RawProjectCard[]>(projectsQuery);
+}
+
+/** Null when no project has the slug. The detail page turns that into a 404. */
+export function loadProject(slug: string): Promise<RawProjectDetail | null> {
+	return fetchQuery<RawProjectDetail | null>(projectBySlugQuery, { slug });
+}
+
+export function loadProjectNav(): Promise<ProjectNavItem[]> {
+	return fetchQuery<ProjectNavItem[]>(projectNavQuery);
 }

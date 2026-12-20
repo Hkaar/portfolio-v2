@@ -1,0 +1,31 @@
+---
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+import type { LocalBlock } from '../../lib/projects/model.ts';
+
+// The language is free text from the CMS (schema default `ts`); Shiki throws at build time on
+// an unknown name, which surfaces the typo instead of silently rendering plain text.
+type CodeLang = NonNullable<ComponentProps<typeof Code>['lang']>;
+
+type Props = {
+	node: Extract<LocalBlock, { _type: 'codeBlock' }>;
+	index?: number;
+	isInline?: boolean;
+};
+
+const { node } = Astro.props;
+---
+
+<figure class="my-10 overflow-hidden rounded-panel border border-border bg-card" data-code>
+	{node.filename && (
+		<figcaption class="border-b border-border px-4 py-2 font-mono text-xs text-muted-foreground">
+			{node.filename}
+		</figcaption>
+	)}
+	<Code
+		code={node.code}
+		lang={node.language as CodeLang}
+		theme="github-dark"
+		class="overflow-x-auto p-4 text-sm"
+	/>
+</figure>
