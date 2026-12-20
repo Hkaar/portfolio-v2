@@ -14,7 +14,7 @@
 		"typecheck": "astro check && tsc --noEmit",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
-		"typegen": "sanity schema extract --path schema.json && sanity typegen generate",
+		"typegen": "sanity schema extract --path schema.json --force && sanity typegen generate",
 		"seed": "node scripts/seed.ts"
 	},
 	"dependencies": {
