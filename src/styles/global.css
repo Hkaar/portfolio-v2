@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* shadcn dark: variants follow the data-theme toggle, not the OS setting. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* shadcn token names, mapped to CMS theme variables (see src/lib/theme). */
 @theme inline {
 	--color-background: var(--bg);
