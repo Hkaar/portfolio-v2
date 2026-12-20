@@ -1,6 +1,7 @@
-import type { HomePage, SiteSettings, Status } from '../../sanity.types.ts';
+import type { HomePageQueryResult, SiteSettings } from '../../sanity.types.ts';
+import type { Locale } from '../i18n/index.ts';
 import { sanityClient, SANITY_CONFIG } from './client.ts';
-import { homePageQuery, siteSettingsQuery, statusQuery } from './queries.ts';
+import { homePageQuery, siteSettingsQuery } from './queries.ts';
 
 // One request per query+params per build; the cache is dropped on failure so a retry can succeed.
 const cache = new Map<string, Promise<unknown>>();
@@ -15,8 +16,12 @@ export function fetchQuery<T>(query: string, params: Record<string, unknown> = {
 	return pending;
 }
 
-async function requireDocument<T>(type: string, query: string): Promise<T> {
-	const doc = await fetchQuery<T | null>(query);
+async function requireDocument<T>(
+	type: string,
+	query: string,
+	params: Record<string, unknown> = {},
+): Promise<T> {
+	const doc = await fetchQuery<T | null>(query, params);
 	if (!doc) {
 		throw new Error(
 			`Missing required document "${type}" in dataset "${SANITY_CONFIG.dataset}". Run the seed script or create it in the Studio.`,
@@ -29,11 +34,6 @@ export function loadSiteSettings(): Promise<SiteSettings> {
 	return requireDocument<SiteSettings>('siteSettings', siteSettingsQuery);
 }
 
-export function loadHomePage(): Promise<HomePage> {
-	return requireDocument<HomePage>('homePage', homePageQuery);
-}
-
-/** Optional: a dataset may have no status document yet. */
-export function loadStatus(): Promise<Status | null> {
-	return fetchQuery<Status | null>(statusQuery);
+export function loadHomePage(locale: Locale): Promise<HomePageQueryResult> {
+	return requireDocument<HomePageQueryResult>('homePage', homePageQuery, { locale });
 }

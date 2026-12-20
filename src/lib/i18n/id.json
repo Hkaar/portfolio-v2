@@ -17,9 +17,24 @@
 		"menuClose": "Tutup menu",
 		"darkMode": "Mode gelap",
 		"language": "Bahasa",
-		"updatedAgo": "Diperbarui {time} yang lalu",
+		"updatedAgo": "Diperbarui {time}",
 		"updatedJustNow": "Diperbarui baru saja",
-		"keepScrolling": "Terus gulir"
+		"keepScrolling": "Terus gulir",
+		"present": "Sekarang",
+		"years": "thn"
+	},
+	"stats": {
+		"shipped": "Proyek dirilis",
+		"years": "Tahun pengalaman"
+	},
+	"status": {
+		"open-to-work": "Terbuka untuk bekerja",
+		"freelance": "Tersedia untuk freelance",
+		"busy": "Sedang sibuk",
+		"not-available": "Tidak tersedia",
+		"building": "Sedang dibangun",
+		"learning": "Sedang dipelajari",
+		"basedIn": "Berbasis di"
 	},
 	"form": {
 		"name": "Nama",

@@ -946,3 +946,523 @@ export type AllSanitySchemaTypes =
 	| SanityAssetSourceData
 	| SanityImageAsset
 	| Geopoint;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: siteSettingsQuery
+// Query: *[_type == "siteSettings"][0]{	name, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme}
+export type SiteSettingsQueryResult = {
+	name: string | null;
+	title: LocaleString | null;
+	tagline: LocaleString | null;
+	shortBio: LocaleText | null;
+	avatar: ImageWithAlt | null;
+	location: string | null;
+	timezone: string | null;
+	email: string | null;
+	socials: Array<{
+		platform?: 'dribbble' | 'github' | 'instagram' | 'linkedin' | 'other' | 'x' | 'youtube';
+		url?: string;
+		_type: 'social';
+		_key: string;
+	}> | null;
+	defaultSeo: Seo | null;
+	theme: Theme | null;
+} | null;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: statusQuery
+// Query: *[_type == "status"][0]{	availability, headline, currentlyBuilding, currentlyLearning, basedIn, updatedAt}
+export type StatusQueryResult = {
+	availability: 'busy' | 'freelance' | 'not-available' | 'open-to-work' | null;
+	headline: LocaleString | null;
+	currentlyBuilding: LocaleString | null;
+	currentlyLearning: LocaleString | null;
+	basedIn: string | null;
+	updatedAt: string | null;
+} | null;
+
+// Source: src/lib/sanity/queries.ts
+// Variable: homePageQuery
+// Query: *[_id == "homePage"][0]{	seo,	"status": *[_type == "status"][0]{		availability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt	},	"sections": sections[enabled != false]{		_key, _type, anchorId, "heading": heading{en, id},		_type == "heroSection" => {			"media": media{				type, overlay,				"image": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"imageLight": imageLight{asset, hotspot, crop, "dims": asset->metadata.dimensions},				"video": video{					"mp4": mp4.asset->url,					"webm": webm.asset->url,					"poster": poster{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }				}			},			"showreelUrl": showreelUrl,			"showreelFileUrl": showreelFile.asset->url		},		_type == "aboutSection" => {			"ctaLabel": ctaLabel{en, id}		},		_type == "featuredProjectsSection" => {			layout, limit,			"picked": projects[]->{				_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"stack": stack[]->{ _id, name, "slug": slug.current }			},			"featured": *[_type == "project" && featured == true] | order(orderRank) {				_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },				"stack": stack[]->{ _id, name, "slug": slug.current }			}		},		_type == "logosSection" => {			"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {				_id, name, url,				"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},				"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}			}		},		_type == "statsSection" => {			mode,			"metrics": metrics[]{ value, label{en, id} },			"computed": {				"shipped": count(*[_type == "project"]),				"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate			}		},		_type == "skillsSection" => {			onlyFeatured,			"groups": *[_type == "skillCategory"] | order(orderRank) {				_id, title{en, id},				"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {					_id, name, "slug": slug.current, featured, years, note{en, id}				}			}		},		_type == "experienceSection" => {			limit,			"items": *[_type == "experience"] | order(startDate desc) {				_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}			}		},		_type == "educationSection" => {			limit,			"items": *[_type == "education"] | order(startYear desc) {				_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}			}		},		_type == "achievementsSection" => {			limit,			"items": *[_type == "achievement"] | order(date desc) {				_id, title{en, id}, issuer, date, description{en, id},				"link": link{ "label": label{en, id}, url }			}		},		_type == "testimonialsSection" => {			"items": *[_type == "testimonial" && published == true] | order(_createdAt desc) {				_id, quote{en, id}, author, authorRole{en, id}, "organization": organization->{ name },				"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }			}		},		_type == "latestPostsSection" => {			limit,			"items": *[_type == "post" && language == $locale] | order(publishedAt desc) {				_id, "slug": slug.current, title, excerpt, publishedAt,				"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }			}		},		_type == "contactCtaSection" => {			"text": text{en, id},			"buttonLabel": buttonLabel{en, id}		}	}}
+export type HomePageQueryResult =
+	| {
+			seo: null;
+			status: {
+				availability: 'busy' | 'freelance' | 'not-available' | 'open-to-work' | null;
+				headline: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				currentlyBuilding: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				currentlyLearning: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				basedIn: string | null;
+				updatedAt: string | null;
+			} | null;
+			sections: null;
+	  }
+	| {
+			seo: Seo | null;
+			status: {
+				availability: 'busy' | 'freelance' | 'not-available' | 'open-to-work' | null;
+				headline: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				currentlyBuilding: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				currentlyLearning: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				basedIn: string | null;
+				updatedAt: string | null;
+			} | null;
+			sections: null;
+	  }
+	| {
+			seo: Seo | null;
+			status: {
+				availability: 'busy' | 'freelance' | 'not-available' | 'open-to-work' | null;
+				headline: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				currentlyBuilding: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				currentlyLearning: {
+					en: string | null;
+					id: string | null;
+				} | null;
+				basedIn: string | null;
+				updatedAt: string | null;
+			} | null;
+			sections: Array<
+				| {
+						_key: string;
+						_type: 'aboutSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						ctaLabel: {
+							en: string | null;
+							id: string | null;
+						} | null;
+				  }
+				| {
+						_key: string;
+						_type: 'achievementsSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						limit: number | null;
+						items: Array<{
+							_id: string;
+							title: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							issuer: string | null;
+							date: string | null;
+							description: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							link: {
+								label: {
+									en: string | null;
+									id: string | null;
+								} | null;
+								url: string | null;
+							} | null;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'contactCtaSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						text: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						buttonLabel: {
+							en: string | null;
+							id: string | null;
+						} | null;
+				  }
+				| {
+						_key: string;
+						_type: 'educationSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						limit: number | null;
+						items: Array<{
+							_id: string;
+							degree: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							institution: {
+								name: string | null;
+							} | null;
+							startYear: number | null;
+							endYear: number | null;
+							note: {
+								en: string | null;
+								id: string | null;
+							} | null;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'experienceSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						limit: number | null;
+						items: Array<{
+							_id: string;
+							role: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							company: {
+								name: string | null;
+							} | null;
+							location: string | null;
+							startDate: string | null;
+							endDate: string | null;
+							bullets: Array<{
+								en: string | null;
+								id: string | null;
+							}> | null;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'featuredProjectsSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						layout: 'grid' | 'stack' | null;
+						limit: number | null;
+						picked: Array<{
+							_id: string;
+							slug: string | null;
+							title: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							summary: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							type: 'client' | 'product' | 'school' | 'side' | null;
+							role: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							year: number | null;
+							featured: boolean | null;
+							cover: {
+								alt: {
+									en: string | null;
+									id: string | null;
+								} | null;
+								image: {
+									asset: SanityImageAssetReference | null;
+									hotspot: SanityImageHotspot | null;
+									crop: SanityImageCrop | null;
+									dims: SanityImageDimensions | null;
+								} | null;
+							} | null;
+							stack: Array<{
+								_id: string;
+								name: string | null;
+								slug: string | null;
+							}> | null;
+						}> | null;
+						featured: Array<{
+							_id: string;
+							slug: string | null;
+							title: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							summary: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							type: 'client' | 'product' | 'school' | 'side' | null;
+							role: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							year: number | null;
+							featured: true;
+							cover: {
+								alt: {
+									en: string | null;
+									id: string | null;
+								} | null;
+								image: {
+									asset: SanityImageAssetReference | null;
+									hotspot: SanityImageHotspot | null;
+									crop: SanityImageCrop | null;
+									dims: SanityImageDimensions | null;
+								} | null;
+							} | null;
+							stack: Array<{
+								_id: string;
+								name: string | null;
+								slug: string | null;
+							}> | null;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'githubSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+				  }
+				| {
+						_key: string;
+						_type: 'heroSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						media: {
+							type: 'image' | 'placeholder' | 'video' | null;
+							overlay: 'light' | 'none' | 'strong' | null;
+							image: {
+								alt: {
+									en: string | null;
+									id: string | null;
+								} | null;
+								image: {
+									asset: SanityImageAssetReference | null;
+									hotspot: SanityImageHotspot | null;
+									crop: SanityImageCrop | null;
+									dims: SanityImageDimensions | null;
+								} | null;
+							} | null;
+							imageLight: {
+								asset: SanityImageAssetReference | null;
+								hotspot: SanityImageHotspot | null;
+								crop: SanityImageCrop | null;
+								dims: SanityImageDimensions | null;
+							} | null;
+							video: {
+								mp4: string | null;
+								webm: string | null;
+								poster: {
+									alt: {
+										en: string | null;
+										id: string | null;
+									} | null;
+									image: {
+										asset: SanityImageAssetReference | null;
+										hotspot: SanityImageHotspot | null;
+										crop: SanityImageCrop | null;
+										dims: SanityImageDimensions | null;
+									} | null;
+								} | null;
+							} | null;
+						} | null;
+						showreelUrl: string | null;
+						showreelFileUrl: string | null;
+				  }
+				| {
+						_key: string;
+						_type: 'latestPostsSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						limit: number | null;
+						items: Array<{
+							_id: string;
+							slug: string | null;
+							title: string | null;
+							excerpt: string | null;
+							publishedAt: string | null;
+							cover: {
+								alt: {
+									en: string | null;
+									id: string | null;
+								} | null;
+								image: {
+									asset: SanityImageAssetReference | null;
+									hotspot: SanityImageHotspot | null;
+									crop: SanityImageCrop | null;
+									dims: SanityImageDimensions | null;
+								} | null;
+							} | null;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'logosSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						items: Array<{
+							_id: string;
+							name: string | null;
+							url: string | null;
+							light: {
+								asset: SanityImageAssetReference | null;
+								hotspot: SanityImageHotspot | null;
+								crop: SanityImageCrop | null;
+								dims: SanityImageDimensions | null;
+							} | null;
+							dark: {
+								asset: SanityImageAssetReference | null;
+								hotspot: SanityImageHotspot | null;
+								crop: SanityImageCrop | null;
+								dims: SanityImageDimensions | null;
+							} | null;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'skillsSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						onlyFeatured: boolean | null;
+						groups: Array<{
+							_id: string;
+							title: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							skills: Array<{
+								_id: string;
+								name: string | null;
+								slug: string | null;
+								featured: boolean | null;
+								years: number | null;
+								note: {
+									en: string | null;
+									id: string | null;
+								} | null;
+							}>;
+						}>;
+				  }
+				| {
+						_key: string;
+						_type: 'statsSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						mode: 'computed' | 'manual' | null;
+						metrics: Array<{
+							value: string | null;
+							label: {
+								en: string | null;
+								id: string | null;
+							} | null;
+						}> | null;
+						computed: {
+							shipped: number;
+							firstStart: string | null;
+						};
+				  }
+				| {
+						_key: string;
+						_type: 'statusSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+				  }
+				| {
+						_key: string;
+						_type: 'testimonialsSection';
+						anchorId: string | null;
+						heading: {
+							en: string | null;
+							id: string | null;
+						} | null;
+						items: Array<{
+							_id: string;
+							quote: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							author: string | null;
+							authorRole: {
+								en: string | null;
+								id: string | null;
+							} | null;
+							organization: {
+								name: string | null;
+							} | null;
+							avatar: {
+								alt: {
+									en: string | null;
+									id: string | null;
+								} | null;
+								image: {
+									asset: SanityImageAssetReference | null;
+									hotspot: SanityImageHotspot | null;
+									crop: SanityImageCrop | null;
+									dims: SanityImageDimensions | null;
+								} | null;
+							} | null;
+						}>;
+				  }
+			> | null;
+	  }
+	| null;
+
+// Query TypeMap
+declare global {
+	interface SanityQueries {
+		'*[_type == "siteSettings"][0]{\n\tname, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme\n}': SiteSettingsQueryResult;
+		'*[_type == "status"][0]{\n\tavailability, headline, currentlyBuilding, currentlyLearning, basedIn, updatedAt\n}': StatusQueryResult;
+		'*[_id == "homePage"][0]{\n\tseo,\n\t"status": *[_type == "status"][0]{\n\t\tavailability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt\n\t},\n\t"sections": sections[enabled != false]{\n\t\t_key, _type, anchorId, "heading": heading{en, id},\n\t\t_type == "heroSection" => {\n\t\t\t"media": media{\n\t\t\t\ttype, overlay,\n\t\t\t\t"image": image{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"imageLight": imageLight{asset, hotspot, crop, "dims": asset->metadata.dimensions},\n\t\t\t\t"video": video{\n\t\t\t\t\t"mp4": mp4.asset->url,\n\t\t\t\t\t"webm": webm.asset->url,\n\t\t\t\t\t"poster": poster{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t\t}\n\t\t\t},\n\t\t\t"showreelUrl": showreelUrl,\n\t\t\t"showreelFileUrl": showreelFile.asset->url\n\t\t},\n\t\t_type == "aboutSection" => {\n\t\t\t"ctaLabel": ctaLabel{en, id}\n\t\t},\n\t\t_type == "featuredProjectsSection" => {\n\t\t\tlayout, limit,\n\t\t\t"picked": projects[]->{\n\t\t\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t\t\t},\n\t\t\t"featured": *[_type == "project" && featured == true] | order(orderRank) {\n\t\t\t\t_id, "slug": slug.current, title{en, id}, summary{en, id}, type, role{en, id}, year, featured,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },\n\t\t\t\t"stack": stack[]->{ _id, name, "slug": slug.current }\n\t\t\t}\n\t\t},\n\t\t_type == "logosSection" => {\n\t\t\t"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {\n\t\t\t\t_id, name, url,\n\t\t\t\t"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},\n\t\t\t\t"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}\n\t\t\t}\n\t\t},\n\t\t_type == "statsSection" => {\n\t\t\tmode,\n\t\t\t"metrics": metrics[]{ value, label{en, id} },\n\t\t\t"computed": {\n\t\t\t\t"shipped": count(*[_type == "project"]),\n\t\t\t\t"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate\n\t\t\t}\n\t\t},\n\t\t_type == "skillsSection" => {\n\t\t\tonlyFeatured,\n\t\t\t"groups": *[_type == "skillCategory"] | order(orderRank) {\n\t\t\t\t_id, title{en, id},\n\t\t\t\t"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {\n\t\t\t\t\t_id, name, "slug": slug.current, featured, years, note{en, id}\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "experienceSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "experience"] | order(startDate desc) {\n\t\t\t\t_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}\n\t\t\t}\n\t\t},\n\t\t_type == "educationSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "education"] | order(startYear desc) {\n\t\t\t\t_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}\n\t\t\t}\n\t\t},\n\t\t_type == "achievementsSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "achievement"] | order(date desc) {\n\t\t\t\t_id, title{en, id}, issuer, date, description{en, id},\n\t\t\t\t"link": link{ "label": label{en, id}, url }\n\t\t\t}\n\t\t},\n\t\t_type == "testimonialsSection" => {\n\t\t\t"items": *[_type == "testimonial" && published == true] | order(_createdAt desc) {\n\t\t\t\t_id, quote{en, id}, author, authorRole{en, id}, "organization": organization->{ name },\n\t\t\t\t"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t}\n\t\t},\n\t\t_type == "latestPostsSection" => {\n\t\t\tlimit,\n\t\t\t"items": *[_type == "post" && language == $locale] | order(publishedAt desc) {\n\t\t\t\t_id, "slug": slug.current, title, excerpt, publishedAt,\n\t\t\t\t"cover": cover{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} }\n\t\t\t}\n\t\t},\n\t\t_type == "contactCtaSection" => {\n\t\t\t"text": text{en, id},\n\t\t\t"buttonLabel": buttonLabel{en, id}\n\t\t}\n\t}\n}': HomePageQueryResult;
+	}
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module '@sanity/client' {
+	interface SanityQueries extends globalThis.SanityQueries {}
+}

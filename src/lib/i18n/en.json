@@ -17,9 +17,24 @@
 		"menuClose": "Close menu",
 		"darkMode": "Dark mode",
 		"language": "Language",
-		"updatedAgo": "Updated {time} ago",
+		"updatedAgo": "Updated {time}",
 		"updatedJustNow": "Updated just now",
-		"keepScrolling": "Keep scrolling"
+		"keepScrolling": "Keep scrolling",
+		"present": "Present",
+		"years": "yrs"
+	},
+	"stats": {
+		"shipped": "Projects shipped",
+		"years": "Years of experience"
+	},
+	"status": {
+		"open-to-work": "Open to work",
+		"freelance": "Available for freelance",
+		"busy": "Busy right now",
+		"not-available": "Not available",
+		"building": "Currently building",
+		"learning": "Currently learning",
+		"basedIn": "Based in"
 	},
 	"form": {
 		"name": "Name",
