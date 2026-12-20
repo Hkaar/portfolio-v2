@@ -4,18 +4,36 @@ import ButtonLink from '../components/ui/ButtonLink.astro';
 import Eyebrow from '../components/ui/Eyebrow.astro';
 import { getUi } from '../lib/i18n/index.ts';
 
-const ui = getUi('en');
+// Vercel serves this one page for every unknown path, so both locales ship here. Without script,
+// the English block shows; a script shows the Indonesian block on `/id/` paths.
+const blocks = (['en', 'id'] as const).map((lang) => ({ lang, ui: getUi(lang) }));
 ---
 
-<BaseLayout locale="en" title={ui.notFound.title} path="/404" noindex>
-	<section class="mx-auto flex max-w-content flex-col gap-6 px-gutter py-section">
-		<Eyebrow>404</Eyebrow>
-		<h1 class="font-display text-h1 text-foreground">{ui.notFound.heading}</h1>
-		<p class="max-w-prose text-muted-foreground">{ui.notFound.body}</p>
-		<div>
-			<ButtonLink href="/" dot>
-				{ui.notFound.back}
-			</ButtonLink>
-		</div>
-	</section>
+<BaseLayout locale="en" title={getUi('en').notFound.title} path="/404" noindex>
+	{blocks.map(({ lang, ui }) => (
+		<section
+			lang={lang}
+			data-not-found-locale={lang}
+			hidden={lang !== 'en'}
+			class="mx-auto flex max-w-content flex-col gap-6 px-gutter py-section"
+		>
+			<Eyebrow>404</Eyebrow>
+			<h1 class="font-display text-h1 text-foreground">{ui.notFound.heading}</h1>
+			<p class="max-w-prose text-muted-foreground">{ui.notFound.body}</p>
+			<div>
+				<ButtonLink href={lang === 'id' ? '/id/' : '/'} dot>
+					{ui.notFound.back}
+				</ButtonLink>
+			</div>
+		</section>
+	))}
 </BaseLayout>
+
+<script>
+	if (location.pathname.startsWith('/id/')) {
+		document.documentElement.lang = 'id';
+		for (const el of document.querySelectorAll<HTMLElement>('[data-not-found-locale]')) {
+			el.hidden = el.dataset.notFoundLocale !== 'id';
+		}
+	}
+</script>

@@ -2,7 +2,14 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BlogPostView from '../../../views/BlogPostView.astro';
 import PortableBody from '../../../components/portable/PortableBody.astro';
-import { loadPostDetail, loadPostTranslations, loadPosts } from '../../../lib/sanity/loaders.ts';
+import { localePath } from '../../../lib/i18n/index.ts';
+import { blogPostingLd } from '../../../lib/seo/jsonld.ts';
+import {
+	loadPostDetail,
+	loadPostTranslations,
+	loadPosts,
+	loadSiteSettings,
+} from '../../../lib/sanity/loaders.ts';
 
 const locale = 'id';
 
@@ -17,14 +24,29 @@ if (!post) throw new Error(`Post "${slug}" has no ${locale} version.`);
 const translations = await loadPostTranslations(post._id);
 const otherSlug = translations.find((row) => row.language !== locale)?.slug;
 const alternatePath = otherSlug ? `/blog/${otherSlug}` : '/blog';
+const settings = await loadSiteSettings();
+
+const path = `/blog/${slug}`;
+const ogImage = `/og/${locale}${path}.png`;
+const jsonLd = blogPostingLd({
+	title: post.title,
+	description: post.excerpt,
+	url: new URL(localePath(path, locale), Astro.site).href,
+	image: new URL(ogImage, Astro.site).href,
+	author: settings.name ?? '',
+	locale,
+	datePublished: post.publishedAt,
+});
 ---
 
 <BaseLayout
 	locale={locale}
 	title={post.title}
 	description={post.excerpt ?? undefined}
-	path={`/blog/${slug}`}
+	path={path}
 	alternatePath={alternatePath}
+	ogImage={ogImage}
+	jsonLd={jsonLd}
 >
 	<BlogPostView locale={locale} post={post}>
 		<PortableBody blocks={post.body} locale={locale} />
