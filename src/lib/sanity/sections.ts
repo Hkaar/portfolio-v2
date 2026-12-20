@@ -1,4 +1,5 @@
 import { getUi, t, type Locale, type LocalizedField, type Ui } from '../i18n/index.ts';
+import type { GithubStats } from '../github.ts';
 import {
 	mapAchievements,
 	mapContactCta,
@@ -21,6 +22,7 @@ export type SectionContext = {
 	name: string;
 	tagline: string | null;
 	bio: string | null;
+	github: GithubStats | null;
 };
 
 export type SectionEntry = { component: string; props: Record<string, unknown> };
@@ -100,6 +102,11 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 		case 'contactCtaSection': {
 			const cta = mapContactCta(raw as With<Parameters<typeof mapContactCta>[0]>, ctx.locale);
 			return entry('ContactCta', { ...base, ...cta });
+		}
+		case 'githubSection': {
+			// Without stats (no token, or the request failed) the section is left out entirely.
+			if (!ctx.github) return null;
+			return entry('Github', { ...base, stats: ctx.github, showLanguages: raw.showLanguages !== false });
 		}
 		default:
 			console.warn(`[sections] unknown section type "${raw._type}" (key ${raw._key}) — skipped`);

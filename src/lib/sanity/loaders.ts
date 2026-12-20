@@ -2,6 +2,19 @@ import type { HomePageQueryResult, SiteSettings } from '../../sanity.types.ts';
 import type { Locale } from '../i18n/index.ts';
 import { sanityClient, SANITY_CONFIG } from './client.ts';
 import { homePageQuery, siteSettingsQuery } from './queries.ts';
+import { fetchGithubStats, type GithubStats } from '../github.ts';
+
+const githubCache = new Map<string, Promise<GithubStats | null>>();
+
+/** One GitHub request per username per build. Null means the section should not render. */
+export function loadGithubStats(username: string): Promise<GithubStats | null> {
+	let pending = githubCache.get(username);
+	if (!pending) {
+		pending = fetchGithubStats(username);
+		githubCache.set(username, pending);
+	}
+	return pending;
+}
 
 // One request per query+params per build; the cache is dropped on failure so a retry can succeed.
 const cache = new Map<string, Promise<unknown>>();

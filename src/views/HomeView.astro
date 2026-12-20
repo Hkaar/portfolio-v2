@@ -1,6 +1,6 @@
 ---
 import SectionRenderer from '../components/sections/SectionRenderer.astro';
-import { loadHomePage, loadSiteSettings } from '../lib/sanity/loaders.ts';
+import { loadGithubStats, loadHomePage, loadSiteSettings } from '../lib/sanity/loaders.ts';
 import { buildSection, type SectionContext, type SectionEntry } from '../lib/sanity/sections.ts';
 import { t, type Locale } from '../lib/i18n/index.ts';
 import type { RawHomePage, RawSection } from '../lib/sanity/mappers.ts';
@@ -11,12 +11,15 @@ const { locale } = Astro.props;
 const [page, settings] = await Promise.all([loadHomePage(locale), loadSiteSettings()]);
 const raw = page as unknown as RawHomePage;
 
+const githubSection = raw.sections?.find((section: RawSection) => section._type === 'githubSection');
+const githubUser = githubSection?.username;
 const ctx: SectionContext = {
 	locale,
 	status: raw.status,
 	name: settings.name ?? '',
 	tagline: t(settings.tagline, locale).trim() || null,
 	bio: t(settings.shortBio, locale).trim() || null,
+	github: typeof githubUser === 'string' && githubUser ? await loadGithubStats(githubUser) : null,
 };
 
 const entries = (raw.sections ?? [])

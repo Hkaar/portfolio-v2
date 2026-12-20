@@ -1,0 +1,61 @@
+---
+import ContactForm from '../components/islands/ContactForm.tsx';
+import { getUi, type Locale } from '../lib/i18n/index.ts';
+import { loadSiteSettings } from '../lib/sanity/loaders.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+
+const ui = getUi(locale);
+const settings = await loadSiteSettings();
+const email = settings.email ?? '';
+const socials = settings.socials ?? [];
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<section class="grid gap-12 py-16 md:grid-cols-[1fr_1.4fr]">
+	<header class="flex flex-col gap-6">
+		<h1 class="font-display text-display text-foreground">{ui.contact.title}</h1>
+		<p class="text-lg text-muted-foreground">{ui.contact.intro}</p>
+
+		<div class="flex flex-col gap-4 border-t border-border pt-6">
+			<h2 class="text-sm font-medium text-muted-foreground">{ui.contact.direct}</h2>
+			{
+				email && (
+					<a class="text-lg text-foreground underline underline-offset-4" href={`mailto:${email}`}>
+						{email}
+					</a>
+				)
+			}
+			{
+				socials.length > 0 && (
+					<ul class="flex flex-wrap gap-4">
+						{socials.map((social) => (
+							<li>
+								<a
+									class="underline underline-offset-4"
+									href={social.url}
+									rel="noopener noreferrer me"
+									target="_blank"
+								>
+									{social.platform}
+								</a>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</div>
+	</header>
+
+	<div class="flex flex-col gap-6">
+		<h2 class="font-display text-2xl text-foreground">{ui.contact.formTitle}</h2>
+		<ContactForm client:visible labels={ui.form} locale={locale} siteKey={siteKey} />
+		<noscript>
+			<p class="text-muted-foreground">
+				{ui.contact.noscript}
+				{email && <a class="underline underline-offset-4" href={`mailto:${email}`}>{email}</a>}
+			</p>
+		</noscript>
+	</div>
+</section>

@@ -45,7 +45,26 @@
 		"success": "Terima kasih, pesan Anda sudah terkirim.",
 		"error": "Terjadi kesalahan. Coba lagi atau kirim email langsung ke kami.",
 		"fallbackEmail": "Atau kirim email ke {email}",
-		"submit": "Kirim pesan"
+		"submit": "Kirim pesan",
+		"messageShort": "Tulis minimal 10 karakter.",
+		"tooLong": "Kolom ini terlalu panjang.",
+		"verify": "Selesaikan verifikasi, lalu kirim lagi.",
+		"sending": "Mengirim…"
+	},
+	"contact": {
+		"title": "Kontak",
+		"intro": "Ceritakan tentang proyek, peran, atau pertanyaan Anda. Saya membalas dalam beberapa hari.",
+		"direct": "Langsung",
+		"email": "Email",
+		"socials": "Sosial",
+		"formTitle": "Kirim pesan",
+		"noscript": "Skrip tidak aktif. Gunakan tautan email di atas."
+	},
+	"github": {
+		"contributions": "{count} kontribusi dalam setahun terakhir",
+		"languages": "Bahasa teratas",
+		"less": "Sedikit",
+		"more": "Banyak"
 	},
 	"sections": {
 		"hero": "Portofolio",

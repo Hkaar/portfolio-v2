@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactView from '../../views/ContactView.astro';
+import { getUi } from '../../lib/i18n/index.ts';
+
+const ui = getUi('id');
+---
+
+<BaseLayout locale="id" title={ui.contact.title} path="/contact">
+	<ContactView locale="id" />
+</BaseLayout>

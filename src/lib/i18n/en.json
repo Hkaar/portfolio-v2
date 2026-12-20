@@ -45,7 +45,26 @@
 		"success": "Thanks, your message is on its way.",
 		"error": "Something went wrong. Try again or email us directly.",
 		"fallbackEmail": "Or email {email}",
-		"submit": "Send message"
+		"submit": "Send message",
+		"messageShort": "Write at least 10 characters.",
+		"tooLong": "This field is too long.",
+		"verify": "Complete the verification, then send again.",
+		"sending": "Sending…"
+	},
+	"contact": {
+		"title": "Contact",
+		"intro": "Tell me about a project, a role or a question. I reply within a few days.",
+		"direct": "Direct",
+		"email": "Email",
+		"socials": "Social",
+		"formTitle": "Send a message",
+		"noscript": "Scripts are off. Use the email link above instead."
+	},
+	"github": {
+		"contributions": "{count} contributions in the last year",
+		"languages": "Top languages",
+		"less": "Less",
+		"more": "More"
 	},
 	"sections": {
 		"hero": "Portfolio",

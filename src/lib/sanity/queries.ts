@@ -104,6 +104,10 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 		_type == "contactCtaSection" => {
 			"text": text{en, id},
 			"buttonLabel": buttonLabel{en, id}
+		},
+		_type == "githubSection" => {
+			"username": username,
+			"showLanguages": showLanguages
 		}
 	}
 }`);
