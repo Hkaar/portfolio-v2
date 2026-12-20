@@ -1,4 +1,5 @@
 import { t, tBlock, type Locale, type LocalizedField } from '../i18n/index.ts';
+import type { RawBodyBlock } from '../projects/model.ts';
 import {
 	mapAchievements,
 	mapEducation,
@@ -16,7 +17,7 @@ export type AboutPageData = {
 	location: string | null;
 	email: string | null;
 	socials: { platform: string | null; url: string | null }[] | null;
-	longBio: { en?: readonly unknown[] | null; id?: readonly unknown[] | null } | null;
+	longBio: { en?: readonly RawBodyBlock[] | null; id?: readonly RawBodyBlock[] | null } | null;
 	avatar: RawAltImage;
 	experience: Parameters<typeof mapExperience>[0]['items'];
 	education: Parameters<typeof mapEducation>[0]['items'];
@@ -30,7 +31,7 @@ export type AboutPage = {
 	title: string | null;
 	tagline: string | null;
 	bio: string | null;
-	longBio: readonly unknown[];
+	longBio: readonly RawBodyBlock[] | null;
 	location: string | null;
 	email: string | null;
 	socials: { platform: string; url: string }[];

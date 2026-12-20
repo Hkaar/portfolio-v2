@@ -1,5 +1,6 @@
 ---
 import Img from '../components/media/Img.astro';
+import PortableBody from '../components/portable/PortableBody.astro';
 import Experience from '../components/sections/Experience.astro';
 import Education from '../components/sections/Education.astro';
 import Skills from '../components/sections/Skills.astro';
@@ -47,6 +48,8 @@ const avatarAlt = t(page.avatar?.alt, locale);
 		</div>
 	</div>
 </SectionShell>
+
+{page.longBio?.length ? <PortableBody blocks={page.longBio} locale={locale} /> : null}
 
 {
 	page.experience && (
