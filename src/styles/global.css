@@ -1,9 +1,32 @@
 @import 'tailwindcss';
+@import '@fontsource/inter-tight/latin-500.css';
+@import '@fontsource/inter-tight/latin-600.css';
+@import '@fontsource/inter-tight/latin-700.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/dm-sans/latin-400.css';
+@import '@fontsource/dm-sans/latin-500.css';
+@import '@fontsource/dm-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
 
 /* shadcn dark: variants follow the data-theme toggle, not the OS setting. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* shadcn token names, mapped to CMS theme variables (see src/lib/theme). */
+/*
+ * Token names, mapped to the CSS variables that src/lib/theme/theme.ts writes into <head>.
+ * Components use these utilities or var(--...); never hex values.
+ */
 @theme inline {
 	--color-background: var(--bg);
 	--color-foreground: var(--fg);
@@ -11,8 +34,8 @@
 	--color-card-foreground: var(--fg);
 	--color-popover: var(--surface);
 	--color-popover-foreground: var(--fg);
-	--color-primary: var(--accent);
-	--color-primary-foreground: var(--accent-contrast);
+	--color-primary: var(--fg);
+	--color-primary-foreground: var(--bg);
 	--color-secondary: var(--surface);
 	--color-secondary-foreground: var(--fg);
 	--color-muted: var(--surface);
@@ -26,20 +49,66 @@
 	--radius-lg: var(--radius);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-sm: calc(var(--radius) - 4px);
+	--radius-panel: calc(var(--radius) * 1.5);
+	--text-display: clamp(4.5rem, 17vw, 18rem);
+	--text-display--line-height: 0.9;
+	--text-display--letter-spacing: -0.04em;
+	--text-h1: clamp(3rem, 9vw, 9rem);
+	--text-h1--line-height: 0.9;
+	--text-h1--letter-spacing: -0.04em;
+	--text-h2: clamp(2rem, 4.5vw, 4.5rem);
+	--text-h2--line-height: 0.95;
+	--text-h2--letter-spacing: -0.03em;
+	--text-h3: clamp(1.25rem, 2vw, 2rem);
+	--text-h3--line-height: 1.1;
+	--text-label: 0.75rem;
+	--text-label--line-height: 1;
+	--text-label--letter-spacing: 0.08em;
+	--spacing-section: clamp(5rem, 12vw, 12rem);
+	--spacing-gutter: clamp(1rem, 2vw, 2rem);
+	--container-content: 1600px;
+	--font-display: var(--font-display);
+	--font-body: var(--font-body);
+	--font-sans: var(--font-body);
+	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-:root {
-	--bg: #0a0a0a;
-	--surface: #161616;
-	--fg: #f5f4ef;
-	--muted: #a3a29b;
-	--accent: #ff5a3c;
-	--accent-contrast: #0a0a0a;
-	--border: #2a2a28;
-	--radius: 16px;
-}
+@layer base {
+	html {
+		background: var(--bg);
+		color: var(--fg);
+		font-family: var(--font-body);
+	}
 
-body {
-	background: var(--bg);
-	color: var(--fg);
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: var(--accent);
+		color: var(--accent-contrast);
+	}
+
+	/* Light/dark logo pairs: BaseLayout renders both, CSS shows the one for the active theme. */
+	.theme-dark-only {
+		display: none;
+	}
+	:root[data-theme='dark'] .theme-dark-only {
+		display: inline-block;
+	}
+	:root[data-theme='dark'] .theme-light-only {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
 }

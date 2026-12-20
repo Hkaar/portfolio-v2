@@ -1,0 +1,63 @@
+{
+	"nav": {
+		"home": "Beranda",
+		"projects": "Proyek",
+		"about": "Tentang",
+		"blog": "Blog",
+		"contact": "Kontak",
+		"resume": "Resume"
+	},
+	"common": {
+		"viewAll": "Lihat semua",
+		"readMore": "Baca selengkapnya",
+		"play": "Putar showreel",
+		"close": "Tutup",
+		"skipToContent": "Lewati ke konten",
+		"menu": "Menu",
+		"menuClose": "Tutup menu",
+		"darkMode": "Mode gelap",
+		"language": "Bahasa",
+		"updatedAgo": "Diperbarui {time} yang lalu",
+		"updatedJustNow": "Diperbarui baru saja",
+		"keepScrolling": "Terus gulir"
+	},
+	"form": {
+		"name": "Nama",
+		"email": "Email",
+		"message": "Pesan",
+		"required": "Kolom ini wajib diisi.",
+		"invalidEmail": "Masukkan alamat email yang valid.",
+		"success": "Terima kasih, pesan Anda sudah terkirim.",
+		"error": "Terjadi kesalahan. Coba lagi atau kirim email langsung ke kami.",
+		"fallbackEmail": "Atau kirim email ke {email}",
+		"submit": "Kirim pesan"
+	},
+	"sections": {
+		"hero": "Portofolio",
+		"status": "Status",
+		"about": "Tentang",
+		"featuredProjects": "Karya pilihan",
+		"logos": "Mitra",
+		"stats": "Dalam angka",
+		"skills": "Keahlian",
+		"experience": "Pengalaman",
+		"education": "Pendidikan",
+		"achievements": "Pencapaian",
+		"testimonials": "Testimoni",
+		"github": "Open source",
+		"latestPosts": "Artikel terbaru",
+		"contactCta": "Mulai sebuah proyek"
+	},
+	"notFound": {
+		"title": "Halaman tidak ditemukan",
+		"heading": "Halaman ini sudah dipindahkan atau tidak pernah ada.",
+		"body": "Periksa alamatnya atau kembali ke beranda.",
+		"back": "Kembali ke beranda"
+	},
+	"footer": {
+		"pages": "Halaman",
+		"socials": "Media sosial",
+		"email": "Email",
+		"rights": "© {year} {name}. Hak cipta dilindungi."
+	}
+}

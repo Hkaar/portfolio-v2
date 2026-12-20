@@ -1,0 +1,39 @@
+<button
+	type="button"
+	data-theme-toggle
+	aria-pressed="false"
+	aria-label={Astro.props.label}
+	class="inline-flex items-center rounded-full border border-border p-1 hover:bg-card"
+>
+	<span aria-hidden="true" class="relative inline-flex h-5 w-9 rounded-full bg-border">
+		<span
+			class="absolute top-1 left-1 size-3 rounded-full bg-foreground transition-transform duration-300 aria-pressed:translate-x-4"
+		></span>
+	</span>
+</button>
+
+<script>
+	const isDark = () => document.documentElement.dataset.theme === 'dark';
+
+	function syncToggles() {
+		for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+			button.setAttribute('aria-pressed', String(isDark()));
+		}
+	}
+
+	document.addEventListener('click', (event) => {
+		const target = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
+		if (!target) return;
+		const next = isDark() ? 'light' : 'dark';
+		document.documentElement.dataset.theme = next;
+		try {
+			localStorage.setItem('theme', next);
+		} catch {
+			// Storage can be blocked; the choice still applies for this page view.
+		}
+		syncToggles();
+	});
+
+	document.addEventListener('astro:page-load', syncToggles);
+	syncToggles();
+</script>

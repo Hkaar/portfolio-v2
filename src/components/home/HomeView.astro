@@ -1,0 +1,32 @@
+---
+import ButtonLink from '../ui/ButtonLink.astro';
+import HeroPlaceholder from '../hero/HeroPlaceholder.astro';
+import Pill from '../ui/Pill.astro';
+import { loadSiteSettings } from '../../lib/sanity/loaders.ts';
+import { getUi, localePath, t, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+
+const settings = await loadSiteSettings();
+const ui = getUi(locale);
+const name = settings.name ?? '';
+const [first = '', ...rest] = name.split(' ');
+const tagline = t(settings.tagline, locale);
+---
+
+<section class="mx-auto max-w-content px-gutter pt-6 pb-section">
+	<h1 class="flex justify-between gap-[0.2em] font-display text-display text-foreground">
+		<span>{first}</span>
+		{rest.length > 0 && <span>{rest.join(' ')}</span>}
+	</h1>
+	<div class="relative mt-8 min-h-[50vh] overflow-hidden rounded-panel border border-border">
+		<HeroPlaceholder />
+	</div>
+	<div class="mt-8 flex flex-wrap items-center justify-between gap-6">
+		{tagline && <Pill dot>{tagline}</Pill>}
+		<ButtonLink href={localePath('/contact', locale)} dot>
+			{ui.nav.contact}
+		</ButtonLink>
+	</div>
+</section>

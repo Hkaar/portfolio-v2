@@ -1,13 +1,11 @@
 ---
-import '../styles/global.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeView from '../components/home/HomeView.astro';
+import { getUi } from '../lib/i18n/index.ts';
+
+const ui = getUi('en');
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<title>Hkaar</title>
-	</head>
-	<body>
-		<h1>Hkaar</h1>
-	</body>
-</html>
+<BaseLayout locale="en" title={ui.nav.home} path="/">
+	<HomeView locale="en" />
+</BaseLayout>

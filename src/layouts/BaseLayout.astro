@@ -1,0 +1,134 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import { loadSiteSettings } from '../lib/sanity/loaders.ts';
+import { DEFAULT_THEME } from '../lib/theme/defaults.ts';
+import { themeToCss } from '../lib/theme/theme.ts';
+import { alternates, getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
+
+type Props = {
+	locale: Locale;
+	title: string;
+	description?: string;
+	/** Locale-free path, e.g. "/projects". */
+	path: string;
+	/** Locale-free path of the other locale's version, when a localized slug differs. */
+	alternatePath?: string;
+	ogImage?: string;
+	jsonLd?: Record<string, unknown>;
+	noindex?: boolean;
+};
+const {
+	locale,
+	title,
+	description: descriptionProp,
+	path,
+	alternatePath,
+	ogImage,
+	jsonLd,
+	noindex = false,
+} = Astro.props;
+
+const settings = await loadSiteSettings();
+const site = Astro.site;
+if (!site) throw new Error('PUBLIC_SITE_URL must be set so canonical and hreflang URLs resolve.');
+
+const ui = getUi(locale);
+const siteName = settings.name ?? '';
+const pageTitle = siteName ? `${title} · ${siteName}` : title;
+const description =
+	descriptionProp ?? settings.defaultSeo?.description ?? t(settings.shortBio, locale);
+const theme = settings.theme;
+const defaultMode = theme?.defaultMode ?? DEFAULT_THEME.defaultMode;
+const motion = theme?.motionIntensity ?? DEFAULT_THEME.motionIntensity;
+const themeCss = themeToCss(theme);
+
+const paths = {
+	en: locale === 'en' ? path : (alternatePath ?? path),
+	id: locale === 'id' ? path : (alternatePath ?? path),
+};
+const links = alternates(paths, site);
+const canonical = new URL(localePath(paths[locale], locale), site).href;
+const hrefs = { en: localePath(paths.en, 'en'), id: localePath(paths.id, 'id') };
+
+// Runs before first paint. Resolves the theme from storage, then the CMS default, then the OS.
+// Re-runs on each ClientRouter navigation (data-astro-rerun) and carries the current theme over.
+const bootScript = `(function () {
+	var root = document.documentElement;
+	root.classList.add('js');
+	var mode = null;
+	try { mode = localStorage.getItem('theme'); } catch (e) {}
+	if (mode !== 'light' && mode !== 'dark') {
+		mode = root.dataset.defaultMode;
+		if (mode !== 'light' && mode !== 'dark') {
+			mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		}
+	}
+	root.dataset.theme = mode;
+	if (!window.__themeSwapBound) {
+		window.__themeSwapBound = true;
+		document.addEventListener('astro:before-swap', function (event) {
+			event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+		});
+	}
+})();`;
+---
+
+<!doctype html>
+<html
+	lang={locale}
+	data-default-mode={defaultMode}
+	data-motion={motion}
+>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		{description && <meta name="description" content={description} />}
+		{noindex && <meta name="robots" content="noindex" />}
+		<link rel="canonical" href={canonical} />
+		{links.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+		<meta property="og:title" content={title} />
+		{description && <meta property="og:description" content={description} />}
+		<meta property="og:url" content={canonical} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={siteName} />
+		<meta property="og:locale" content={locale === 'id' ? 'id_ID' : 'en_US'} />
+		{ogImage && <meta property="og:image" content={ogImage} />}
+		<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+		<script is:inline data-astro-rerun set:html={bootScript} />
+		<style is:inline set:html={themeCss} />
+		<ClientRouter />
+		{jsonLd && (
+			<script
+				type="application/ld+json"
+				set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+			/>
+		)}
+		<script>
+			import '../motion/index.ts';
+		</script>
+	</head>
+	<body class="min-h-dvh bg-background font-body text-foreground antialiased">
+		<a
+			href="#main"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
+		>
+			{ui.common.skipToContent}
+		</a>
+		<Header name={siteName} locale={locale} ui={ui} currentPath={path} hrefs={hrefs} />
+		<main id="main">
+			<slot />
+		</main>
+		<Footer
+			name={siteName}
+			email={settings.email}
+			socials={settings.socials ?? []}
+			locale={locale}
+			ui={ui}
+			currentPath={path}
+		/>
+	</body>
+</html>

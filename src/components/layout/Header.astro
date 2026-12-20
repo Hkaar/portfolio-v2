@@ -1,0 +1,49 @@
+---
+import LanguageSwitch from './LanguageSwitch.astro';
+import MobileMenu from './MobileMenu.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { navLinks } from '../../lib/nav.ts';
+import type { Locale, Ui } from '../../lib/i18n/index.ts';
+import { cn } from '../../lib/utils.ts';
+
+type Props = {
+	name: string;
+	locale: Locale;
+	ui: Ui;
+	currentPath: string;
+	hrefs: Record<Locale, string>;
+};
+const { name, locale, ui, currentPath, hrefs } = Astro.props;
+const links = navLinks(locale, ui, currentPath);
+const home = links[0];
+const pageLinks = links.slice(1);
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
+	<div class="mx-auto flex h-16 max-w-content items-center justify-between gap-4 px-gutter">
+		<a href={home.href} class="font-display text-lg font-semibold tracking-tight text-foreground">
+			{name}
+		</a>
+		<nav aria-label={ui.nav.home} class="hidden items-center gap-6 text-sm md:flex">
+			{
+				pageLinks.map((link) => (
+					<a
+						href={link.href}
+						aria-current={link.current ? 'page' : undefined}
+						class={cn(
+							'text-foreground hover:text-muted-foreground',
+							link.current && 'underline underline-offset-4',
+						)}
+					>
+						{link.label}
+					</a>
+				))
+			}
+		</nav>
+		<div class="flex items-center gap-2">
+			<LanguageSwitch locale={locale} hrefs={hrefs} label={ui.common.language} />
+			<ThemeToggle label={ui.common.darkMode} />
+			<MobileMenu items={pageLinks} label={ui.common.menu} closeLabel={ui.common.menuClose} />
+		</div>
+	</div>
+</header>

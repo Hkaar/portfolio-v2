@@ -1,0 +1,33 @@
+<div class="absolute inset-0 overflow-hidden bg-background" aria-hidden="true">
+	<div
+		class="aurora-blob absolute -top-1/4 -left-1/5 size-[70%] rounded-full bg-accent opacity-70 blur-3xl"
+	></div>
+	<div
+		class="aurora-blob absolute top-[10%] -right-[10%] size-[60%] rounded-full bg-foreground/15 blur-3xl [animation-delay:-6s]"
+	></div>
+	<div
+		class="aurora-blob absolute -bottom-1/5 left-1/4 size-[55%] rounded-full bg-card blur-3xl [animation-delay:-12s]"
+	></div>
+</div>
+
+<style>
+	.aurora-blob {
+		animation: drift 24s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+
+	@keyframes drift {
+		from {
+			transform: translate3d(0, 0, 0) scale(1);
+		}
+		to {
+			transform: translate3d(6%, -4%, 0) scale(1.08);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.aurora-blob {
+			animation: none;
+		}
+	}
+</style>

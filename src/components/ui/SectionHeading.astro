@@ -1,0 +1,14 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import { cn } from '../../lib/utils.ts';
+
+type Props = { eyebrow?: string; class?: string };
+const { eyebrow, class: className } = Astro.props;
+---
+
+<div class={cn('flex flex-col gap-6', className)}>
+	{eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+	<h2 class="font-display text-h2 text-foreground">
+		<slot />
+	</h2>
+</div>

@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { buttonVariants } from './button.tsx';
+import { cn } from '../../lib/utils.ts';
+
+type Props = HTMLAttributes<'a'> & {
+	href?: string;
+	variant?: 'default' | 'outline' | 'secondary' | 'ghost';
+	size?: 'default' | 'sm' | 'lg';
+	/** Trailing accent dot, the brand's button mark. */
+	dot?: boolean;
+};
+
+const { href, variant = 'default', size = 'default', dot = false, class: className, ...rest } =
+	Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+	href={href}
+	type={href ? undefined : 'button'}
+	data-slot="button"
+	class={cn(buttonVariants({ variant, size }), className)}
+	{...rest}
+>
+	<slot />
+	{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
+</Tag>

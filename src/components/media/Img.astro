@@ -1,0 +1,39 @@
+---
+import { imageProps, type ImageSource } from '../../lib/sanity/image.ts';
+
+type Props = {
+	image: ImageSource;
+	alt: string;
+	widths: number[];
+	sizes: string;
+	ratio?: number;
+	loading?: 'eager' | 'lazy';
+	fetchpriority?: 'high' | 'low' | 'auto';
+	class?: string;
+};
+const {
+	image,
+	alt,
+	widths,
+	sizes,
+	ratio,
+	loading = 'lazy',
+	fetchpriority = 'auto',
+	class: className,
+} = Astro.props;
+const props = imageProps(image, { widths, sizes, ratio });
+---
+
+<img
+	src={props.src}
+	srcset={props.srcset}
+	sizes={props.sizes}
+	width={props.width}
+	height={props.height}
+	alt={alt}
+	loading={loading}
+	fetchpriority={fetchpriority}
+	decoding="async"
+	class={className}
+	style={`object-position: ${props.objectPosition}`}
+/>

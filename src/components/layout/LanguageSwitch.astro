@@ -1,0 +1,31 @@
+---
+import { LOCALES, type Locale } from '../../lib/i18n/index.ts';
+import { cn } from '../../lib/utils.ts';
+
+type Props = { locale: Locale; hrefs: Record<Locale, string>; label: string };
+const { locale, hrefs, label } = Astro.props;
+---
+
+<nav
+	aria-label={label}
+	class="flex items-center rounded-full border border-border p-0.5 font-mono text-label uppercase"
+>
+	{
+		LOCALES.map((code) => (
+			<a
+				href={hrefs[code]}
+				hreflang={code}
+				lang={code}
+				aria-current={code === locale ? 'page' : undefined}
+				class={cn(
+					'rounded-full px-2.5 py-1 transition-colors',
+					code === locale
+						? 'bg-foreground text-background'
+						: 'text-muted-foreground hover:text-foreground',
+				)}
+			>
+				{code}
+			</a>
+		))
+	}
+</nav>

@@ -1,0 +1,63 @@
+{
+	"nav": {
+		"home": "Home",
+		"projects": "Projects",
+		"about": "About",
+		"blog": "Blog",
+		"contact": "Contact",
+		"resume": "Resume"
+	},
+	"common": {
+		"viewAll": "View all",
+		"readMore": "Read more",
+		"play": "Play showreel",
+		"close": "Close",
+		"skipToContent": "Skip to content",
+		"menu": "Menu",
+		"menuClose": "Close menu",
+		"darkMode": "Dark mode",
+		"language": "Language",
+		"updatedAgo": "Updated {time} ago",
+		"updatedJustNow": "Updated just now",
+		"keepScrolling": "Keep scrolling"
+	},
+	"form": {
+		"name": "Name",
+		"email": "Email",
+		"message": "Message",
+		"required": "This field is required.",
+		"invalidEmail": "Enter a valid email address.",
+		"success": "Thanks, your message is on its way.",
+		"error": "Something went wrong. Try again or email us directly.",
+		"fallbackEmail": "Or email {email}",
+		"submit": "Send message"
+	},
+	"sections": {
+		"hero": "Portfolio",
+		"status": "Status",
+		"about": "About",
+		"featuredProjects": "Selected work",
+		"logos": "Partners",
+		"stats": "By the numbers",
+		"skills": "Skills",
+		"experience": "Experience",
+		"education": "Education",
+		"achievements": "Achievements",
+		"testimonials": "Testimonials",
+		"github": "Open source",
+		"latestPosts": "Latest articles",
+		"contactCta": "Start a project"
+	},
+	"notFound": {
+		"title": "Page not found",
+		"heading": "This page moved or never existed.",
+		"body": "Check the address or head back to the home page.",
+		"back": "Back home"
+	},
+	"footer": {
+		"pages": "Pages",
+		"socials": "Social",
+		"email": "Email",
+		"rights": "© {year} {name}. All rights reserved."
+	}
+}

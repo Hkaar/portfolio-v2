@@ -1,0 +1,16 @@
+---
+import { cn } from '../../lib/utils.ts';
+
+type Props = { dot?: boolean; class?: string };
+const { dot = false, class: className } = Astro.props;
+---
+
+<span
+	class={cn(
+		'inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm text-foreground',
+		className,
+	)}
+>
+	{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
+	<slot />
+</span>

@@ -1,0 +1,11 @@
+---
+import { badgeVariants } from './badge.tsx';
+import { cn } from '../../lib/utils.ts';
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<span class={cn(badgeVariants({ variant: 'outline' }), 'px-2.5 py-1 text-sm', className)}>
+	<slot />
+</span>

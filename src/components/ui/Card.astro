@@ -1,0 +1,16 @@
+---
+import { cn } from '../../lib/utils.ts';
+
+type Props = { inverse?: boolean; class?: string };
+const { inverse = false, class: className } = Astro.props;
+---
+
+<div
+	class={cn(
+		'rounded-panel p-6 md:p-10',
+		inverse ? 'bg-foreground text-background' : 'border border-border bg-card text-card-foreground',
+		className,
+	)}
+>
+	<slot />
+</div>
