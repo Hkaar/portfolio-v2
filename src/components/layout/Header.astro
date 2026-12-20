@@ -25,20 +25,18 @@ const pageLinks = links.slice(1);
 			{name}
 		</a>
 		<nav aria-label={ui.nav.home} class="hidden items-center gap-6 text-sm md:flex">
-			{
-				pageLinks.map((link) => (
-					<a
-						href={link.href}
-						aria-current={link.current ? 'page' : undefined}
-						class={cn(
-							'text-foreground hover:text-muted-foreground',
-							link.current && 'underline underline-offset-4',
-						)}
-					>
-						{link.label}
-					</a>
-				))
-			}
+			{pageLinks.map((link) => (
+				<a
+					href={link.href}
+					aria-current={link.current ? 'page' : undefined}
+					class={cn(
+						'text-foreground hover:text-muted-foreground',
+						link.current && 'underline underline-offset-4',
+					)}
+				>
+					{link.label}
+				</a>
+			))}
 		</nav>
 		<div class="flex items-center gap-2">
 			<LanguageSwitch locale={locale} hrefs={hrefs} label={ui.common.language} />

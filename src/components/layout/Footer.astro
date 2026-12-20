@@ -21,39 +21,36 @@ const rights = interpolate(ui.footer.rights, { year, name });
 		<div class="grid gap-10 md:grid-cols-3">
 			<nav aria-label={ui.footer.pages}>
 				<ul class="flex flex-col gap-2">
-					{
-						pages.map((link) => (
-							<li>
-								<a href={link.href} class="hover:underline">
-									{link.label}
-								</a>
-							</li>
-						))
-					}
+					{pages.map((link) => (
+						<li>
+							<a href={link.href} class="hover:underline">
+								{link.label}
+							</a>
+						</li>
+					))}
 				</ul>
 			</nav>
 			<nav aria-label={ui.footer.socials}>
 				<ul class="flex flex-col gap-2 capitalize">
-					{
-						socials
-							.filter((social) => social.url)
-							.map((social) => (
-								<li>
-									<a href={social.url} rel="me noopener" class="hover:underline">
-										{social.platform}
-									</a>
-								</li>
-							))
-					}
+					{socials
+						.filter((social) => social.url)
+						.map((social) => (
+							<li>
+								<a href={social.url} rel="me noopener" class="hover:underline">
+									{social.platform}
+								</a>
+							</li>
+						))}
 				</ul>
 			</nav>
-			{
-				email && (
-					<a href={`mailto:${email}`} class="self-start font-mono text-label uppercase hover:underline">
-						{ui.footer.email}: {email}
-					</a>
-				)
-			}
+			{email && (
+				<a
+					href={`mailto:${email}`}
+					class="self-start font-mono text-label uppercase hover:underline"
+				>
+					{ui.footer.email}: {email}
+				</a>
+			)}
 		</div>
 		<p aria-hidden="true" class="mt-16 font-display text-display break-words text-background">
 			{name}

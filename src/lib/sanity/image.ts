@@ -33,8 +33,7 @@ export function imageProps(image: ImageSource, options: ImageOptions): ImageProp
 	if (ratio === undefined) {
 		throw new Error(`Image ${image.asset._ref} needs a ratio or projected dims.`);
 	}
-	const url = (width: number) =>
-		builder.image(image).width(width).auto('format').fit('max').url();
+	const url = (width: number) => builder.image(image).width(width).auto('format').fit('max').url();
 	const widest = Math.max(...options.widths);
 	const hotspot = image.hotspot ?? { x: 0.5, y: 0.5 };
 	return {

@@ -6,15 +6,15 @@ Status: **provisional**. Tokens and rhythm come from the M2 plan's slice summary
 
 Source of truth: `src/lib/theme/defaults.ts`. The CMS `theme` document overrides any token whose value is a valid `#rrggbb`; invalid values fall back to these defaults. Both palettes must pass the AA contrast check in `src/lib/theme/contrast.ts` (`tests/contrast.test.ts`).
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| background (`--bg`) | `#f9f8f5` | `#0a0a0a` |
-| surface (`--surface`) | `#ffffff` | `#161616` |
-| text (`--fg`) | `#0a0a0a` | `#f5f4ef` |
-| mutedText (`--muted`) | `#5c5c57` | `#a3a29b` |
-| accent (`--accent`) | `#ff3d1f` | `#ff5a3c` |
+| Token                                | Light     | Dark      |
+| ------------------------------------ | --------- | --------- |
+| background (`--bg`)                  | `#f9f8f5` | `#0a0a0a` |
+| surface (`--surface`)                | `#ffffff` | `#161616` |
+| text (`--fg`)                        | `#0a0a0a` | `#f5f4ef` |
+| mutedText (`--muted`)                | `#5c5c57` | `#a3a29b` |
+| accent (`--accent`)                  | `#ff3d1f` | `#ff5a3c` |
 | accentContrast (`--accent-contrast`) | `#0a0a0a` | `#0a0a0a` |
-| border (`--border`) | `#e3e1da` | `#2a2a28` |
+| border (`--border`)                  | `#e3e1da` | `#2a2a28` |
 
 Tailwind utilities map to these through `@theme inline` in `src/styles/global.css`: `bg-background`, `bg-surface`, `text-foreground`, `text-muted-foreground`, `bg-accent`, `border-border`, plus the shadcn names (`bg-primary` = fg, `text-primary-foreground` = bg, `bg-card` = surface).
 

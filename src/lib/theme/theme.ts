@@ -1,9 +1,4 @@
-import {
-	DARK_COLORS,
-	DEFAULT_THEME,
-	LIGHT_COLORS,
-	type ThemeColors,
-} from './defaults.ts';
+import { DARK_COLORS, DEFAULT_THEME, LIGHT_COLORS, type ThemeColors } from './defaults.ts';
 
 /** The CMS `theme` object; every field may be missing, so invalid input falls back to defaults. */
 export type ThemeInput = {

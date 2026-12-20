@@ -6,9 +6,7 @@
 	class="inline-flex items-center rounded-full border border-border p-1 hover:bg-card"
 >
 	<span aria-hidden="true" class="relative inline-flex h-5 w-9 rounded-full bg-border">
-		<span
-			class="absolute top-1 left-1 size-3 rounded-full bg-foreground transition-transform duration-300 aria-pressed:translate-x-4"
-		></span>
+		<span class="absolute top-1 left-1 size-3 rounded-full bg-foreground transition-transform duration-300 aria-pressed:translate-x-4"></span>
 	</span>
 </button>
 
@@ -22,7 +20,8 @@
 	}
 
 	document.addEventListener('click', (event) => {
-		const target = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
+		const target =
+			event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
 		if (!target) return;
 		const next = isDark() ? 'light' : 'dark';
 		document.documentElement.dataset.theme = next;

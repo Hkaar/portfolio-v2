@@ -4,7 +4,11 @@ import PlaceholderGrid from './PlaceholderGrid.astro';
 import PlaceholderMesh from './PlaceholderMesh.astro';
 import { HERO_PLACEHOLDER } from '../../lib/heroPlaceholder.ts';
 
-const variants = { aurora: PlaceholderAurora, grid: PlaceholderGrid, mesh: PlaceholderMesh } as const;
+const variants = {
+	aurora: PlaceholderAurora,
+	grid: PlaceholderGrid,
+	mesh: PlaceholderMesh,
+} as const;
 const Variant = variants[HERO_PLACEHOLDER];
 ---
 

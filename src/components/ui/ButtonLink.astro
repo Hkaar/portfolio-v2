@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'astro/types';
 import { buttonVariants } from './button.tsx';
 import { cn } from '../../lib/utils.ts';
 
-type Props = HTMLAttributes<'a'> & {
+type Props = Omit<HTMLAttributes<'a'>, 'type'> & {
 	href?: string;
 	variant?: 'default' | 'outline' | 'secondary' | 'ghost';
 	size?: 'default' | 'sm' | 'lg';
@@ -11,18 +11,25 @@ type Props = HTMLAttributes<'a'> & {
 	dot?: boolean;
 };
 
-const { href, variant = 'default', size = 'default', dot = false, class: className, ...rest } =
-	Astro.props;
-const Tag = href ? 'a' : 'button';
+const {
+	href,
+	variant = 'default',
+	size = 'default',
+	dot = false,
+	class: className,
+	...rest
+} = Astro.props;
+const classes = cn(buttonVariants({ variant, size }), className);
 ---
 
-<Tag
-	href={href}
-	type={href ? undefined : 'button'}
-	data-slot="button"
-	class={cn(buttonVariants({ variant, size }), className)}
-	{...rest}
->
-	<slot />
-	{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
-</Tag>
+{href ? (
+	<a href={href} data-slot="button" class={classes} {...rest}>
+		<slot />
+		{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
+	</a>
+) : (
+	<button type="button" data-slot="button" class={classes} {...rest}>
+		<slot />
+		{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
+	</button>
+)}
