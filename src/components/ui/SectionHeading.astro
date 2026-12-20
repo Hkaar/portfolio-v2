@@ -8,7 +8,7 @@ const { eyebrow, class: className } = Astro.props;
 
 <div class={cn('flex flex-col gap-6', className)}>
 	{eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-	<h2 class="font-display text-h2 text-foreground">
+	<h2 class="font-display text-h2 text-foreground" data-reveal="words">
 		<slot />
 	</h2>
 </div>

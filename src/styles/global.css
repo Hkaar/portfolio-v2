@@ -116,6 +116,31 @@
 	}
 }
 
+:root {
+	--header-h: 4rem;
+}
+
+/* Stacked project cards pin under the header one after another. Pinning is motion, so it is
+   gated like the scrub and skipped when the CMS or the OS asks for reduced motion. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+	:root:not([data-motion='reduced']) [data-stack] > li {
+		position: sticky;
+		top: calc(var(--header-h) + 1rem * var(--i, 0));
+	}
+}
+
+/* Route changes cross-fade the page; reduced motion gets an instant swap. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 150ms;
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+}
+
 /* Theme-specific media: follow data-theme when set, otherwise the OS preference. */
 :root[data-theme='light'] .theme-dark-only,
 :root[data-theme='dark'] .theme-light-only {

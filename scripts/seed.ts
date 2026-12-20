@@ -418,6 +418,7 @@ function buildDocuments(): Doc[] {
 				enabled: true,
 				anchorId: 'top',
 				media: { _type: 'heroMedia', type: 'placeholder', overlay: 'light' },
+				showreelUrl: 'https://vimeo.com/76979871',
 			},
 			{ _key: nextKey(), _type: 'statusSection', enabled: true, anchorId: 'status' },
 			{ _key: nextKey(), _type: 'aboutSection', enabled: true, anchorId: 'about' },

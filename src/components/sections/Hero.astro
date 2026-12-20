@@ -1,9 +1,11 @@
 ---
 import ButtonLink from '../ui/ButtonLink.astro';
 import Pill from '../ui/Pill.astro';
+import ShowreelDialog from '../hero/ShowreelDialog.astro';
 import HeroMedia, { type HeroMediaRaw } from './HeroMedia.astro';
 import SectionShell from './SectionShell.astro';
 import { getUi, localePath, type Locale } from '../../lib/i18n/index.ts';
+import { parseShowreel } from '../../lib/showreel.ts';
 
 type Props = {
 	anchorId?: string | null;
@@ -11,12 +13,16 @@ type Props = {
 	tagline: string | null;
 	availability: 'open-to-work' | 'freelance' | 'busy' | 'not-available' | null;
 	media: HeroMediaRaw;
-	showreel: string | null;
+	showreelUrl: string | null;
+	showreelFile: string | null;
 	locale: Locale;
 };
-const { anchorId, name, tagline, availability, media, showreel, locale } = Astro.props;
+const { anchorId, name, tagline, availability, media, showreelUrl, showreelFile, locale } =
+	Astro.props;
 
 const ui = getUi(locale);
+const embed = parseShowreel(showreelUrl);
+const hasShowreel = embed !== null || showreelFile !== null;
 const [first = '', ...rest] = name.split(' ');
 ---
 
@@ -32,8 +38,13 @@ const [first = '', ...rest] = name.split(' ');
 			{availability && <Pill>{ui.status[availability]}</Pill>}
 		</div>
 		<div class="flex flex-wrap gap-3">
-			{showreel && (
-				<ButtonLink href={showreel} variant="outline" target="_blank" rel="noopener">
+			{hasShowreel && (
+				<ButtonLink
+					variant="outline"
+					data-showreel
+					aria-haspopup="dialog"
+					aria-controls="showreel-dialog"
+				>
 					{ui.common.play}
 				</ButtonLink>
 			)}
@@ -42,4 +53,12 @@ const [first = '', ...rest] = name.split(' ');
 			</ButtonLink>
 		</div>
 	</div>
+	{hasShowreel && (
+		<ShowreelDialog
+			embed={embed}
+			file={showreelFile}
+			title={ui.common.play}
+			closeLabel={ui.common.close}
+		/>
+	)}
 </SectionShell>

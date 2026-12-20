@@ -1,19 +1,59 @@
 import gsap from 'gsap';
-import { motionReduced } from './reduced.ts';
+import ScrollTrigger from 'gsap/ScrollTrigger';
+import { MEDIA, motionAllowed } from './reduced.ts';
 
 /**
- * Fades `[data-reveal]` elements in as they enter the viewport. Call inside a gsap.context so
- * teardown reverts the tweens. Skipped entirely under reduced motion, so content stays visible.
+ * Splits a heading's text nodes into inline-block word spans so it can stagger word by word.
+ * Whitespace stays as text, so the accessible text is unchanged.
  */
-export function initReveals(root: ParentNode = document): void {
-	if (motionReduced()) return;
-	for (const el of root.querySelectorAll<HTMLElement>('[data-reveal]')) {
-		gsap.from(el, {
-			opacity: 0,
-			y: 24,
-			duration: 0.8,
-			ease: 'power2.out',
-			scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-		});
+function splitWords(el: HTMLElement): HTMLElement[] {
+	const words: HTMLElement[] = [];
+	for (const node of [...el.childNodes]) {
+		if (node.nodeType !== Node.TEXT_NODE) continue;
+		const fragment = document.createDocumentFragment();
+		for (const part of (node.textContent ?? '').split(/(\s+)/)) {
+			if (!part) continue;
+			if (/^\s+$/.test(part)) {
+				fragment.append(part);
+				continue;
+			}
+			const span = document.createElement('span');
+			span.className = 'inline-block';
+			span.textContent = part;
+			words.push(span);
+			fragment.append(span);
+		}
+		node.replaceWith(fragment);
 	}
+	return words;
+}
+
+/**
+ * Fades `[data-reveal]` blocks in as they reach the viewport. GSAP's `from()` writes the hidden
+ * start state, so content stays visible without JS and under reduced motion (no tweens are made).
+ * `ScrollTrigger.batch` groups blocks that enter together into one staggered tween.
+ */
+export function initReveals(mm: gsap.MatchMedia): void {
+	mm.add({ full: MEDIA.full }, (c) => {
+		if (!c.conditions?.full || !motionAllowed()) return;
+
+		const blocks = document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal="words"])');
+		ScrollTrigger.batch(blocks, {
+			start: 'top 85%',
+			once: true,
+			onEnter: (batch) =>
+				gsap.from(batch, { opacity: 0, y: 24, duration: 0.8, ease: 'power2.out', stagger: 0.08 }),
+		});
+
+		for (const heading of document.querySelectorAll<HTMLElement>('[data-reveal="words"]')) {
+			gsap.from(splitWords(heading), {
+				opacity: 0,
+				yPercent: 60,
+				duration: 0.6,
+				ease: 'power2.out',
+				stagger: 0.04,
+				scrollTrigger: { trigger: heading, start: 'top 85%', once: true },
+			});
+		}
+	});
 }

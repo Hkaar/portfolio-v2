@@ -1,36 +1,66 @@
 ---
 import Img from '../media/Img.astro';
 import HeroPlaceholder from '../hero/HeroPlaceholder.astro';
-import { t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
-import type { ImageSource } from '../../lib/sanity/image.ts';
+import { imageProps } from '../../lib/sanity/image.ts';
+import { mapHeroMedia, type HeroMediaRaw } from '../../lib/sanity/heroMedia.ts';
+import type { Locale } from '../../lib/i18n/index.ts';
+import { cn } from '../../lib/utils.ts';
 
-export type HeroMediaRaw = {
-	type: string | null;
-	image: { alt: LocalizedField; image: ImageSource | null } | null;
-	imageLight: ImageSource | null;
-	video: { mp4: string | null; webm: string | null } | null;
-} | null;
+export type { HeroMediaRaw } from '../../lib/sanity/heroMedia.ts';
 
 type Props = { media: HeroMediaRaw; name: string; locale: Locale };
 const { media, name, locale } = Astro.props;
 
-const dark = media?.image?.image ?? null;
-const light = media?.imageLight ?? null;
-const alt = t(media?.image?.alt ?? null, locale).trim() || name;
-const video = media?.type === 'video' ? media.video : null;
+const hero = mapHeroMedia(media, locale);
+const alt = (hero.kind === 'image' ? hero.alt : hero.kind === 'video' ? hero.poster?.alt : null) ?? name;
+// Overlay sits above the media so titles stay legible on bright footage or photos.
+const overlayClass = {
+	none: null,
+	light: 'bg-gradient-to-t from-background/70 via-background/10 to-transparent',
+	strong: 'bg-gradient-to-t from-background via-background/50 to-background/10',
+}[hero.overlay];
 ---
 
-<div class="relative mt-8 min-h-[50vh] overflow-hidden rounded-panel border border-border">
-	{video?.mp4 ? (
-		<video class="h-full w-full object-cover" autoplay muted loop playsinline>
-			<source src={video.mp4} type="video/mp4" />
-			{video.webm && <source src={video.webm} type="video/webm" />}
-		</video>
-	) : dark ? (
+<div
+	data-hero-media
+	data-trail
+	class="relative mt-8 min-h-[50vh] overflow-hidden rounded-panel border border-border"
+>
+	{hero.kind === 'video' && (
 		<>
-			{light && (
+			{hero.poster && (
 				<Img
-					image={light}
+					image={hero.poster.image}
+					alt={alt}
+					widths={[960, 1440, 1920]}
+					sizes="100vw"
+					loading="eager"
+					fetchpriority="high"
+					class="absolute inset-0 h-full w-full object-cover"
+				/>
+			)}
+			<video
+				data-hero-video
+				class="absolute inset-0 h-full w-full object-cover"
+				poster={hero.poster
+					? imageProps(hero.poster.image, { widths: [1920], sizes: '100vw' }).src
+					: undefined}
+				muted
+				loop
+				playsinline
+				preload="none"
+				aria-hidden="true"
+			>
+				{hero.webm && <source src={hero.webm} type="video/webm" />}
+				{hero.mp4 && <source src={hero.mp4} type="video/mp4" />}
+			</video>
+		</>
+	)}
+	{hero.kind === 'image' && (
+		<div data-hero-image class="h-full w-full">
+			{hero.light && (
+				<Img
+					image={hero.light}
 					alt={alt}
 					widths={[960, 1440, 1920]}
 					sizes="100vw"
@@ -40,16 +70,22 @@ const video = media?.type === 'video' ? media.video : null;
 				/>
 			)}
 			<Img
-				image={dark}
+				image={hero.dark}
 				alt={alt}
 				widths={[960, 1440, 1920]}
 				sizes="100vw"
 				loading="eager"
 				fetchpriority="high"
-				class={light ? 'theme-dark-only h-full w-full object-cover' : 'h-full w-full object-cover'}
+				class={cn('h-full w-full object-cover', hero.light && 'theme-dark-only')}
 			/>
-		</>
-	) : (
-		<HeroPlaceholder />
+		</div>
+	)}
+	{hero.kind === 'placeholder' && (
+		<div data-hero-placeholder class="h-full w-full">
+			<HeroPlaceholder />
+		</div>
+	)}
+	{overlayClass && (
+		<div aria-hidden="true" data-hero-overlay class={cn('pointer-events-none absolute inset-0', overlayClass)}></div>
 	)}
 </div>

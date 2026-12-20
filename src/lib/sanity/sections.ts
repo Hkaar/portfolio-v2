@@ -48,7 +48,8 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 				tagline: ctx.tagline,
 				availability: ctx.status?.availability ?? null,
 				media: r.media,
-				showreel: r.showreelUrl ?? r.showreelFileUrl ?? null,
+				showreelUrl: r.showreelUrl,
+				showreelFile: r.showreelFileUrl,
 			});
 		}
 		case 'statusSection': {

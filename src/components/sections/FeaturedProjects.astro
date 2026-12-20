@@ -16,11 +16,14 @@ const { anchorId, heading, locale, layout, projects } = Astro.props;
 ---
 
 <SectionShell anchorId={anchorId} type="featuredProjectsSection" heading={heading}>
-	<ul class={layout === 'grid' ? 'grid gap-6 md:grid-cols-2' : 'flex flex-col gap-6'}>
-		{projects.map((project) => {
+	<ul
+		data-stack={layout === 'stack' ? '' : undefined}
+		class={layout === 'grid' ? 'grid gap-6 md:grid-cols-2' : 'flex flex-col gap-6'}
+	>
+		{projects.map((project, i) => {
 			const meta = [project.type, project.role, project.year].filter(Boolean).join(' · ');
 			return (
-				<li>
+				<li style={layout === 'stack' ? `--i: ${i}` : undefined}>
 					<article class="flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
 						{project.cover?.image && (
 							<Img
