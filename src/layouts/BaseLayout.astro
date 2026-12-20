@@ -58,8 +58,13 @@ const hrefs = { en: localePath(paths.en, 'en'), id: localePath(paths.id, 'id') }
 const bootScript = `(function () {
 	var root = document.documentElement;
 	root.classList.add('js');
-	var mode = null;
-	try { mode = localStorage.getItem('theme'); } catch (e) {}
+	var mode = root.dataset.theme;
+	if (mode === 'light' || mode === 'dark') {
+		// Carried over from the previous document by astro:before-swap.
+	} else {
+		mode = null;
+		try { mode = localStorage.getItem('theme'); } catch (e) {}
+	}
 	if (mode !== 'light' && mode !== 'dark') {
 		mode = root.dataset.defaultMode;
 		if (mode !== 'light' && mode !== 'dark') {

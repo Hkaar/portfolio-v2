@@ -40,8 +40,8 @@
 	--color-secondary-foreground: var(--fg);
 	--color-muted: var(--surface);
 	--color-muted-foreground: var(--muted);
-	--color-accent: var(--surface);
-	--color-accent-foreground: var(--fg);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-contrast);
 	--color-destructive: var(--accent);
 	--color-border: var(--border);
 	--color-input: var(--border);
@@ -67,10 +67,13 @@
 	--spacing-section: clamp(5rem, 12vw, 12rem);
 	--spacing-gutter: clamp(1rem, 2vw, 2rem);
 	--container-content: 1600px;
-	--font-display: var(--font-display);
-	--font-body: var(--font-body);
 	--font-sans: var(--font-body);
 	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Runtime font stacks come from theme.ts on :root; a token named --font-display here would cycle. */
+@utility font-display {
+	font-family: var(--font-display);
 }
 
 @layer base {
@@ -110,5 +113,21 @@
 			transition-duration: 0.01ms !important;
 			scroll-behavior: auto !important;
 		}
+	}
+}
+
+/* Theme-specific media: follow data-theme when set, otherwise the OS preference. */
+:root[data-theme='light'] .theme-dark-only,
+:root[data-theme='dark'] .theme-light-only {
+	display: none;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .theme-light-only {
+		display: none;
+	}
+}
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) .theme-dark-only {
+		display: none;
 	}
 }
