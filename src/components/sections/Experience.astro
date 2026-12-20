@@ -1,0 +1,52 @@
+---
+import SectionShell from './SectionShell.astro';
+import { getUi, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	items: {
+		id: string;
+		role: string | null;
+		company: string | null;
+		location: string | null;
+		startDate: string | null;
+		endDate: string | null;
+		bullets: string[];
+	}[];
+};
+const { anchorId, heading, locale, items } = Astro.props;
+const ui = getUi(locale);
+const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const formatMonth = (value: string) => month.format(new Date(`${value}T00:00:00Z`));
+---
+
+<SectionShell anchorId={anchorId} type="experienceSection" heading={heading}>
+	<ol class="flex flex-col gap-10">
+		{items.map((item) => (
+			<li class="grid gap-4 border-t border-border pt-6 md:grid-cols-[1fr_2fr]">
+				<div class="flex flex-col gap-1">
+					<p class="text-sm text-muted-foreground">
+						{item.startDate && formatMonth(item.startDate)} –{' '}
+						{item.endDate ? formatMonth(item.endDate) : ui.common.present}
+					</p>
+					{item.location && <p class="text-sm text-muted-foreground">{item.location}</p>}
+				</div>
+				<div class="flex flex-col gap-3">
+					<h3 class="font-display text-h3 text-foreground">
+						{item.role}
+						{item.company && <span class="text-muted-foreground"> · {item.company}</span>}
+					</h3>
+					{item.bullets.length > 0 && (
+						<ul class="flex list-disc flex-col gap-2 pl-5 text-muted-foreground">
+							{item.bullets.map((bullet) => (
+								<li>{bullet}</li>
+							))}
+						</ul>
+					)}
+				</div>
+			</li>
+		))}
+	</ol>
+</SectionShell>

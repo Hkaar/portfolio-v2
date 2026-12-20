@@ -1,0 +1,27 @@
+---
+import SectionRenderer from '../components/sections/SectionRenderer.astro';
+import { loadHomePage, loadSiteSettings } from '../lib/sanity/loaders.ts';
+import { buildSection, type SectionContext, type SectionEntry } from '../lib/sanity/sections.ts';
+import { t, type Locale } from '../lib/i18n/index.ts';
+import type { RawHomePage, RawSection } from '../lib/sanity/mappers.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+
+const [page, settings] = await Promise.all([loadHomePage(locale), loadSiteSettings()]);
+const raw = page as unknown as RawHomePage;
+
+const ctx: SectionContext = {
+	locale,
+	status: raw.status,
+	name: settings.name ?? '',
+	tagline: t(settings.tagline, locale).trim() || null,
+	bio: t(settings.shortBio, locale).trim() || null,
+};
+
+const entries = (raw.sections ?? [])
+	.map((section: RawSection) => buildSection(section, ctx))
+	.filter((entry): entry is SectionEntry => entry !== null);
+---
+
+<SectionRenderer entries={entries} />

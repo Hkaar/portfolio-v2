@@ -1,0 +1,24 @@
+---
+import ButtonLink from '../ui/ButtonLink.astro';
+import Card from '../ui/Card.astro';
+import SectionShell from './SectionShell.astro';
+import { localePath, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	text: string | null;
+	buttonLabel: string;
+};
+const { anchorId, heading, locale, text, buttonLabel } = Astro.props;
+---
+
+<SectionShell anchorId={anchorId} type="contactCtaSection" heading={heading}>
+	<Card inverse class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+		{text && <p class="max-w-prose font-display text-h2">{text}</p>}
+		<ButtonLink href={localePath('/contact', locale)} variant="secondary" dot>
+			{buttonLabel}
+		</ButtonLink>
+	</Card>
+</SectionShell>

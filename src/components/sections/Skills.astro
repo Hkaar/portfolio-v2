@@ -1,0 +1,38 @@
+---
+import Tag from '../ui/Tag.astro';
+import SectionShell from './SectionShell.astro';
+import { getUi, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	groups: {
+		id: string;
+		title: string | null;
+		skills: { id: string; name: string | null; years: number | null }[];
+	}[];
+};
+const { anchorId, heading, locale, groups } = Astro.props;
+const ui = getUi(locale);
+---
+
+<SectionShell anchorId={anchorId} type="skillsSection" heading={heading}>
+	<div class="grid gap-8 md:grid-cols-2">
+		{groups.map((group) => (
+			<div class="flex flex-col gap-4">
+				{group.title && <h3 class="font-display text-h3 text-foreground">{group.title}</h3>}
+				<ul class="flex flex-wrap gap-2">
+					{group.skills.map((skill) => (
+						<li>
+							<Tag>
+								{skill.name}
+								{skill.years ? ` · ${skill.years}${ui.common.years}` : ''}
+							</Tag>
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
+	</div>
+</SectionShell>

@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('home', () => {
+	test('English home renders the hero and the seeded sections', async ({ page }) => {
+		const response = await page.goto('/');
+		expect(response?.status()).toBe(200);
+		await expect(page.locator('h1')).toContainText('Hkaar');
+		// Seed has 14 enabled sections; githubSection is not rendered until M7.
+		await expect(page.locator('[data-section]')).toHaveCount(13);
+	});
+
+	test('Indonesian home renders under /id/', async ({ page }) => {
+		const response = await page.goto('/id/');
+		expect(response?.status()).toBe(200);
+		await expect(page.locator('h1')).toContainText('Hkaar');
+		await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+	});
+
+	test('every rendered section has a unique anchor id', async ({ page }) => {
+		await page.goto('/');
+		const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((el) => el.id));
+		expect(ids.every((id) => id.length > 0)).toBe(true);
+		expect(new Set(ids).size).toBe(ids.length);
+	});
+
+	test('home has one h1 and every image has alt text', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('h1')).toHaveCount(1);
+		const missingAlt = await page.locator('img:not([alt])').count();
+		expect(missingAlt).toBe(0);
+	});
+
+	test('smooth scroll (Lenis) boots on the home page', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('html.lenis')).toHaveCount(1);
+	});
+});

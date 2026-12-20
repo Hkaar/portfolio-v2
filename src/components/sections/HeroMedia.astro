@@ -1,0 +1,55 @@
+---
+import Img from '../media/Img.astro';
+import HeroPlaceholder from '../hero/HeroPlaceholder.astro';
+import { t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
+import type { ImageSource } from '../../lib/sanity/image.ts';
+
+export type HeroMediaRaw = {
+	type: string | null;
+	image: { alt: LocalizedField; image: ImageSource | null } | null;
+	imageLight: ImageSource | null;
+	video: { mp4: string | null; webm: string | null } | null;
+} | null;
+
+type Props = { media: HeroMediaRaw; name: string; locale: Locale };
+const { media, name, locale } = Astro.props;
+
+const dark = media?.image?.image ?? null;
+const light = media?.imageLight ?? null;
+const alt = t(media?.image?.alt ?? null, locale).trim() || name;
+const video = media?.type === 'video' ? media.video : null;
+---
+
+<div class="relative mt-8 min-h-[50vh] overflow-hidden rounded-panel border border-border">
+	{video?.mp4 ? (
+		<video class="h-full w-full object-cover" autoplay muted loop playsinline>
+			<source src={video.mp4} type="video/mp4" />
+			{video.webm && <source src={video.webm} type="video/webm" />}
+		</video>
+	) : dark ? (
+		<>
+			{light && (
+				<Img
+					image={light}
+					alt={alt}
+					widths={[960, 1440, 1920]}
+					sizes="100vw"
+					loading="eager"
+					fetchpriority="high"
+					class="theme-light-only h-full w-full object-cover"
+				/>
+			)}
+			<Img
+				image={dark}
+				alt={alt}
+				widths={[960, 1440, 1920]}
+				sizes="100vw"
+				loading="eager"
+				fetchpriority="high"
+				class={light ? 'theme-dark-only h-full w-full object-cover' : 'h-full w-full object-cover'}
+			/>
+		</>
+	) : (
+		<HeroPlaceholder />
+	)}
+</div>

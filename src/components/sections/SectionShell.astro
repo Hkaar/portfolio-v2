@@ -1,0 +1,25 @@
+---
+import SectionHeading from '../ui/SectionHeading.astro';
+import { cn } from '../../lib/utils.ts';
+
+type Props = {
+	/** Section `anchorId` from the CMS; falls back to the section type without "Section". */
+	anchorId?: string | null;
+	type: string;
+	heading?: string | null;
+	class?: string;
+};
+const { anchorId, type, heading, class: className } = Astro.props;
+const id = anchorId || type.replace(/Section$/, '');
+---
+
+<section
+	id={id}
+	data-section={type}
+	class={cn('mx-auto max-w-content px-gutter py-section', className)}
+>
+	<div class="flex flex-col gap-10">
+		{heading && <SectionHeading>{heading}</SectionHeading>}
+		<slot />
+	</div>
+</section>

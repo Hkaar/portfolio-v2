@@ -1,0 +1,96 @@
+---
+import Card from '../ui/Card.astro';
+import Pill from '../ui/Pill.astro';
+import SectionShell from './SectionShell.astro';
+import { getUi, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	status: {
+		availability: 'open-to-work' | 'freelance' | 'busy' | 'not-available' | null;
+		headline: string | null;
+		building: string | null;
+		learning: string | null;
+		basedIn: string | null;
+		updatedAt: string | null;
+	};
+};
+const { anchorId, heading, locale, status } = Astro.props;
+
+const ui = getUi(locale);
+const updated = status.updatedAt ? new Date(status.updatedAt) : null;
+const updatedAbsolute = updated
+	? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(updated)
+	: null;
+---
+
+<SectionShell anchorId={anchorId} type="statusSection" heading={heading}>
+	<Card class="flex flex-col gap-6">
+		<div class="flex flex-wrap items-center gap-3">
+			{status.availability && <Pill dot>{ui.status[status.availability]}</Pill>}
+			{updated && (
+				<time
+					datetime={updated.toISOString()}
+					data-relative
+					data-locale={locale}
+					data-ago={ui.common.updatedAgo}
+					data-just-now={ui.common.updatedJustNow}
+					class="text-sm text-muted-foreground"
+				>
+					{updatedAbsolute}
+				</time>
+			)}
+		</div>
+		{status.headline && <p class="font-display text-h2 text-foreground">{status.headline}</p>}
+		<dl class="grid gap-6 sm:grid-cols-3">
+			{status.building && (
+				<div>
+					<dt class="text-sm text-muted-foreground">{ui.status.building}</dt>
+					<dd class="text-foreground">{status.building}</dd>
+				</div>
+			)}
+			{status.learning && (
+				<div>
+					<dt class="text-sm text-muted-foreground">{ui.status.learning}</dt>
+					<dd class="text-foreground">{status.learning}</dd>
+				</div>
+			)}
+			{status.basedIn && (
+				<div>
+					<dt class="text-sm text-muted-foreground">{ui.status.basedIn}</dt>
+					<dd class="text-foreground">{status.basedIn}</dd>
+				</div>
+			)}
+		</dl>
+	</Card>
+</SectionShell>
+
+<script>
+	const RANGES: [Intl.RelativeTimeFormatUnit, number][] = [
+		['day', 86_400_000],
+		['hour', 3_600_000],
+		['minute', 60_000],
+	];
+
+	function refreshRelativeTimes() {
+		for (const el of document.querySelectorAll<HTMLTimeElement>('time[data-relative]')) {
+			const diff = Date.parse(el.dateTime) - Date.now();
+			if (Number.isNaN(diff)) continue;
+			if (Math.abs(diff) < 60_000) {
+				el.textContent = el.dataset.justNow ?? '';
+				continue;
+			}
+			const [unit, size] = RANGES.find(([, ms]) => Math.abs(diff) >= ms) ?? RANGES[2];
+			const rtf = new Intl.RelativeTimeFormat(el.dataset.locale, { numeric: 'auto' });
+			el.textContent = (el.dataset.ago ?? '').replace(
+				'{time}',
+				rtf.format(Math.round(diff / size), unit),
+			);
+		}
+	}
+
+	refreshRelativeTimes();
+	document.addEventListener('astro:page-load', refreshRelativeTimes);
+</script>

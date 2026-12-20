@@ -1,0 +1,54 @@
+---
+import Img from '../media/Img.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import SectionShell from './SectionShell.astro';
+import { getUi, localePath, t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
+import type { ImageSource } from '../../lib/sanity/image.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	items: {
+		id: string;
+		href: string | null;
+		title: string | null;
+		excerpt: string | null;
+		publishedAt: string | null;
+		cover: { alt: LocalizedField; image: ImageSource | null } | null;
+	}[];
+};
+const { anchorId, heading, locale, items } = Astro.props;
+const ui = getUi(locale);
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+---
+
+<SectionShell anchorId={anchorId} type="latestPostsSection" heading={heading}>
+	<ul class="grid gap-6 md:grid-cols-2">
+		{items.map((post) => (
+			<li>
+				<article class="flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
+					{post.cover?.image && (
+						<Img
+							image={post.cover.image}
+							alt={t(post.cover.alt, locale)}
+							widths={[640, 960]}
+							sizes="(min-width: 768px) 50vw, 100vw"
+							class="w-full rounded-lg object-cover"
+						/>
+					)}
+					{post.publishedAt && (
+						<time datetime={post.publishedAt} class="text-sm text-muted-foreground">
+							{dateFormat.format(new Date(post.publishedAt))}
+						</time>
+					)}
+					<h3 class="font-display text-h3 text-card-foreground">{post.title}</h3>
+					{post.excerpt && <p class="text-muted-foreground">{post.excerpt}</p>}
+					{post.href && (
+						<LinkArrow href={localePath(post.href, locale)}>{ui.common.readMore}</LinkArrow>
+					)}
+				</article>
+			</li>
+		))}
+	</ul>
+</SectionShell>

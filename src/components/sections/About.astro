@@ -1,0 +1,19 @@
+---
+import LinkArrow from '../ui/LinkArrow.astro';
+import SectionShell from './SectionShell.astro';
+import { localePath, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	bio: string;
+	ctaLabel: string | null;
+};
+const { anchorId, heading, locale, bio, ctaLabel } = Astro.props;
+---
+
+<SectionShell anchorId={anchorId} type="aboutSection" heading={heading}>
+	<p class="max-w-prose text-lg text-foreground">{bio}</p>
+	{ctaLabel && <LinkArrow href={localePath('/about', locale)}>{ctaLabel}</LinkArrow>}
+</SectionShell>

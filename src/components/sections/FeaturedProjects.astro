@@ -1,0 +1,61 @@
+---
+import Img from '../media/Img.astro';
+import Tag from '../ui/Tag.astro';
+import SectionShell from './SectionShell.astro';
+import { localePath, t, type Locale } from '../../lib/i18n/index.ts';
+import type { ProjectCard, RawAltImage } from '../../lib/sanity/mappers.ts';
+
+type Props = {
+	anchorId?: string | null;
+	heading?: string | null;
+	locale: Locale;
+	layout: 'stack' | 'grid';
+	projects: (ProjectCard & { cover: RawAltImage })[];
+};
+const { anchorId, heading, locale, layout, projects } = Astro.props;
+---
+
+<SectionShell anchorId={anchorId} type="featuredProjectsSection" heading={heading}>
+	<ul class={layout === 'grid' ? 'grid gap-6 md:grid-cols-2' : 'flex flex-col gap-6'}>
+		{projects.map((project) => {
+			const meta = [project.type, project.role, project.year].filter(Boolean).join(' · ');
+			return (
+				<li>
+					<article class="flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
+						{project.cover?.image && (
+							<Img
+								image={project.cover.image}
+								alt={t(project.cover.alt, locale)}
+								widths={[640, 960]}
+								sizes="(min-width: 768px) 50vw, 100vw"
+								class="w-full rounded-lg object-cover"
+							/>
+						)}
+						<div class="flex flex-col gap-3">
+							{meta && <p class="text-sm text-muted-foreground">{meta}</p>}
+							<h3 class="font-display text-h3 text-card-foreground">
+								{project.href ? (
+									<a href={localePath(project.href, locale)} class="hover:underline">
+										{project.title}
+									</a>
+								) : (
+									project.title
+								)}
+							</h3>
+							{project.summary && <p class="text-muted-foreground">{project.summary}</p>}
+						</div>
+						{project.stack.length > 0 && (
+							<ul class="flex flex-wrap gap-2">
+								{project.stack.map((name) => (
+									<li>
+										<Tag>{name}</Tag>
+									</li>
+								))}
+							</ul>
+						)}
+					</article>
+				</li>
+			);
+		})}
+	</ul>
+</SectionShell>

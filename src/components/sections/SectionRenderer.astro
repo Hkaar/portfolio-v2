@@ -1,0 +1,42 @@
+---
+import Hero from './Hero.astro';
+import Status from './Status.astro';
+import About from './About.astro';
+import FeaturedProjects from './FeaturedProjects.astro';
+import Logos from './Logos.astro';
+import Stats from './Stats.astro';
+import Skills from './Skills.astro';
+import Experience from './Experience.astro';
+import Education from './Education.astro';
+import Achievements from './Achievements.astro';
+import Testimonials from './Testimonials.astro';
+import LatestPosts from './LatestPosts.astro';
+import ContactCta from './ContactCta.astro';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import type { SectionEntry } from '../../lib/sanity/sections.ts';
+
+type Props = { entries: SectionEntry[] };
+const { entries } = Astro.props;
+
+const COMPONENTS = {
+	Hero,
+	Status,
+	About,
+	FeaturedProjects,
+	Logos,
+	Stats,
+	Skills,
+	Experience,
+	Education,
+	Achievements,
+	Testimonials,
+	LatestPosts,
+	ContactCta,
+};
+---
+
+{entries.map((entry) => {
+	// Each section validates its own props; the registry is dispatched by name.
+	const Component: AstroComponentFactory = COMPONENTS[entry.component as keyof typeof COMPONENTS];
+	return <Component {...entry.props} />;
+})}
