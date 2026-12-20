@@ -66,6 +66,27 @@ export function loadHomePage(locale: Locale): Promise<HomePageQueryResult> {
 	return requireDocument<HomePageQueryResult>('homePage', homePageQuery, { locale });
 }
 
+export function loadPosts(locale: Locale): Promise<BlogPost[]> {
+	return fetchQuery<BlogPost[]>(postListQuery, { locale });
+}
+
+/** One post with its body. Null when no post in this locale has the slug. */
+export function loadPostDetail(locale: Locale, slug: string): Promise<BlogPost | null> {
+	return fetchQuery<BlogPost | null>(postDetailQuery, { locale, slug });
+}
+
+/**
+ * Other-language versions of a post, from its translation.metadata. Empty when none is linked.
+ * Unpublished or deleted targets come back as null and are dropped.
+ */
+export async function loadPostTranslations(id: string): Promise<{ language: Locale; slug: string }[]> {
+	const rows = await fetchQuery<({ language: Locale; slug: string | null } | null)[] | null>(
+		postTranslationsQuery,
+		{ id },
+	);
+	return (rows ?? []).flatMap((row) => (row?.slug ? [{ language: row.language, slug: row.slug }] : []));
+}
+
 export function loadAboutPage(): Promise<AboutPageData> {
 	return requireDocument<AboutPageData>('siteSettings', aboutPageQuery);
 }
