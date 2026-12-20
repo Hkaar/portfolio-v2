@@ -1,0 +1,17 @@
+dist
+.vercel
+.astro
+src/sanity.types.ts
+schema.json
+docs/inspo
+package-lock.json
+.agents
+.claude
+.commandcode
+skills-lock.json
+HKAAR_PORTFOLIO_PLAN.md
+playwright-report
+test-results
+.vscode
+docs/PRD.md
+AGENTS.md

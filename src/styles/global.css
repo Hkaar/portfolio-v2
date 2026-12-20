@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/* shadcn token names, mapped to CMS theme variables (see src/lib/theme). */
+@theme inline {
+	--color-background: var(--bg);
+	--color-foreground: var(--fg);
+	--color-card: var(--surface);
+	--color-card-foreground: var(--fg);
+	--color-popover: var(--surface);
+	--color-popover-foreground: var(--fg);
+	--color-primary: var(--accent);
+	--color-primary-foreground: var(--accent-contrast);
+	--color-secondary: var(--surface);
+	--color-secondary-foreground: var(--fg);
+	--color-muted: var(--surface);
+	--color-muted-foreground: var(--muted);
+	--color-accent: var(--surface);
+	--color-accent-foreground: var(--fg);
+	--color-destructive: var(--accent);
+	--color-border: var(--border);
+	--color-input: var(--border);
+	--color-ring: var(--accent);
+	--radius-lg: var(--radius);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-sm: calc(var(--radius) - 4px);
+}
+
+:root {
+	--bg: #0a0a0a;
+	--surface: #161616;
+	--fg: #f5f4ef;
+	--muted: #a3a29b;
+	--accent: #ff5a3c;
+	--accent-contrast: #0a0a0a;
+	--border: #2a2a28;
+	--radius: 16px;
+}
+
+body {
+	background: var(--bg);
+	color: var(--fg);
+}

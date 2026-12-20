@@ -1,5 +1,19 @@
 {
-  "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+	"extends": "astro/tsconfigs/strict",
+	"include": [
+		".astro/types.d.ts",
+		"src/**/*",
+		"sanity/**/*",
+		"tests/**/*",
+		"scripts/**/*",
+		"sanity.config.ts",
+		"sanity.cli.ts"
+	],
+	"exclude": ["dist", ".vercel"],
+	"compilerOptions": {
+		"jsx": "react-jsx",
+		"jsxImportSource": "react",
+		"allowImportingTsExtensions": true,
+		"paths": { "@/*": ["./src/*"] }
+	}
 }
