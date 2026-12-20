@@ -111,3 +111,53 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 		}
 	}
 }`);
+
+const EXPERIENCE_ITEMS = `*[_type == "experience"] | order(startDate desc) {
+	_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}
+}`;
+
+const EDUCATION_ITEMS = `*[_type == "education"] | order(startYear desc) {
+	_id, degree{en, id}, "institution": institution->{ name }, startYear, endYear, note{en, id}
+}`;
+
+const ACHIEVEMENT_ITEMS = `*[_type == "achievement"] | order(date desc) {
+	_id, title{en, id}, issuer, date, description{en, id},
+	"link": link{ "label": label{en, id}, url }
+}`;
+
+const SKILL_GROUPS = `*[_type == "skillCategory"] | order(orderRank) {
+	_id, title{en, id},
+	"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {
+		_id, name, "slug": slug.current, featured, years, note{en, id}
+	}
+}`;
+
+/** Long bio, avatar and the CV sections for `/about`. `longBio` is raw Portable Text per locale. */
+export const aboutPageQuery = defineQuery(`*[_type == "siteSettings"][0]{
+	name, title{en, id}, tagline{en, id}, shortBio{en, id}, location, email, socials,
+	longBio{en, id},
+	"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },
+	"experience": ${EXPERIENCE_ITEMS},
+	"education": ${EDUCATION_ITEMS},
+	"achievements": ${ACHIEVEMENT_ITEMS},
+	"skillGroups": ${SKILL_GROUPS}
+}`);
+
+/** Everything the print resume and its PDF need, in one request. `includeSections` filters in the model. */
+export const resumeQuery = defineQuery(`{
+	"settings": *[_type == "siteSettings"][0]{
+		name, title{en, id}, shortBio{en, id}, location, email, socials
+	},
+	"resume": *[_type == "resume"][0]{
+		useOverride, includeSections,
+		"overrideFile": overrideFile{ "en": en.asset->url, "id": id.asset->url }
+	},
+	"experience": ${EXPERIENCE_ITEMS},
+	"education": ${EDUCATION_ITEMS},
+	"achievements": ${ACHIEVEMENT_ITEMS},
+	"skills": ${SKILL_GROUPS},
+	"projects": *[_type == "project"] | order(orderRank) {
+		_id, "slug": slug.current, title{en, id}, summary{en, id}, role{en, id}, year,
+		"stack": stack[]->{ _id, name, "slug": slug.current }
+	}
+}`);

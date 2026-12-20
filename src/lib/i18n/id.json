@@ -82,6 +82,17 @@
 		"latestPosts": "Artikel terbaru",
 		"contactCta": "Mulai sebuah proyek"
 	},
+	"resume": {
+		"summary": "Ringkasan",
+		"experience": "Pengalaman",
+		"education": "Pendidikan",
+		"skills": "Keahlian",
+		"achievements": "Pencapaian",
+		"projects": "Proyek pilihan",
+		"download": "Unduh PDF",
+		"print": "Cetak",
+		"intro": "Versi siap cetak. Gunakan Unduh PDF untuk file."
+	},
 	"notFound": {
 		"title": "Halaman tidak ditemukan",
 		"heading": "Halaman ini sudah dipindahkan atau tidak pernah ada.",

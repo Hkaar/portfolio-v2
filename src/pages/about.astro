@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutView from '../views/AboutView.astro';
+import { getUi } from '../lib/i18n/index.ts';
+
+const ui = getUi('en');
+---
+
+<BaseLayout locale="en" title={ui.nav.about} path="/about">
+	<AboutView locale="en" />
+</BaseLayout>

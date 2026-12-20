@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResumeView from '../views/ResumeView.astro';
+import { getUi } from '../lib/i18n/index.ts';
+
+const ui = getUi('en');
+---
+
+<BaseLayout locale="en" title={ui.nav.resume} path="/resume" noindex>
+	<ResumeView locale="en" />
+</BaseLayout>

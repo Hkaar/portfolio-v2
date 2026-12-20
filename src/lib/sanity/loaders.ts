@@ -50,3 +50,11 @@ export function loadSiteSettings(): Promise<SiteSettings> {
 export function loadHomePage(locale: Locale): Promise<HomePageQueryResult> {
 	return requireDocument<HomePageQueryResult>('homePage', homePageQuery, { locale });
 }
+
+export function loadAboutPage(): Promise<AboutPageData> {
+	return requireDocument<AboutPageData>('siteSettings', aboutPageQuery);
+}
+
+export function loadResume(): Promise<ResumeData> {
+	return requireDocument<ResumeData>('resume', resumeQuery);
+}

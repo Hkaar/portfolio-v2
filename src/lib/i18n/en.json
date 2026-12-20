@@ -82,6 +82,17 @@
 		"latestPosts": "Latest articles",
 		"contactCta": "Start a project"
 	},
+	"resume": {
+		"summary": "Summary",
+		"experience": "Experience",
+		"education": "Education",
+		"skills": "Skills",
+		"achievements": "Achievements",
+		"projects": "Selected projects",
+		"download": "Download PDF",
+		"print": "Print",
+		"intro": "Print-ready version. Use Download PDF for the file."
+	},
 	"notFound": {
 		"title": "Page not found",
 		"heading": "This page moved or never existed.",
