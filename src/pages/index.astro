@@ -1,21 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeView from '../views/HomeView.astro';
-import { getUi, localePath, t } from '../lib/i18n/index.ts';
-import { loadSiteSettings } from '../lib/sanity/loaders.ts';
-import { personLd } from '../lib/seo/jsonld.ts';
+import { getUi, t } from '../lib/i18n/index.ts';
+import { loadHomePage, loadSiteSettings } from '../lib/sanity/loaders.ts';
+import { homeLd } from '../lib/seo/pageLd.ts';
 
 const locale = 'en';
 const ui = getUi(locale);
 const settings = await loadSiteSettings();
-const url = new URL(localePath('/', locale), Astro.site).href;
+const seo = (await loadHomePage(locale))?.seo;
 ---
 
 <BaseLayout
 	locale={locale}
-	title={t(settings.title, locale) || ui.nav.home}
+	title={seo?.title || t(settings.title, locale) || ui.nav.home}
+	description={seo?.description || undefined}
 	path="/"
-	jsonLd={personLd(settings, locale, url)}
+	jsonLd={await homeLd(locale, Astro.site)}
 >
 	<HomeView locale={locale} />
 </BaseLayout>

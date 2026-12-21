@@ -2,8 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ProjectDetailView from '../../../views/ProjectDetailView.astro';
 import { loadProject, loadProjectNav, loadSiteSettings } from '../../../lib/sanity/loaders.ts';
-import { localePath } from '../../../lib/i18n/index.ts';
-import { creativeWorkLd } from '../../../lib/seo/jsonld.ts';
+import { projectLd } from '../../../lib/seo/pageLd.ts';
 import { toProjectDetail } from '../../../lib/projects/model.ts';
 
 export async function getStaticPaths() {
@@ -23,13 +22,18 @@ const title = project.seo.title ?? project.title;
 const description = project.seo.description ?? project.summary;
 const path = `/projects/${slug}`;
 const ogImage = `/og/${locale}${path}.png`;
-const jsonLd = creativeWorkLd({
+const jsonLd = projectLd({
+	locale,
+	site: Astro.site,
+	path,
+	ogImage,
 	title,
 	description,
-	url: new URL(localePath(path, locale), Astro.site).href,
-	image: new URL(ogImage, Astro.site).href,
+	cover: project.cover?.image,
 	author: settings.name ?? '',
-	locale,
+	dateModified: raw._updatedAt,
+	keywords: project.skills.map((skill) => skill.name),
+	year: project.year,
 });
 ---
 

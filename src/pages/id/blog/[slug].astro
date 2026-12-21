@@ -2,8 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BlogPostView from '../../../views/BlogPostView.astro';
 import PortableBody from '../../../components/portable/PortableBody.astro';
-import { localePath } from '../../../lib/i18n/index.ts';
-import { blogPostingLd } from '../../../lib/seo/jsonld.ts';
+import { postLd } from '../../../lib/seo/pageLd.ts';
 import {
 	loadPostDetail,
 	loadPostTranslations,
@@ -28,25 +27,32 @@ const settings = await loadSiteSettings();
 
 const path = `/blog/${slug}`;
 const ogImage = `/og/${locale}${path}.png`;
-const jsonLd = blogPostingLd({
-	title: post.title,
-	description: post.excerpt,
-	url: new URL(localePath(path, locale), Astro.site).href,
-	image: new URL(ogImage, Astro.site).href,
-	author: settings.name ?? '',
+const title = post.seo?.title || post.title;
+const description = post.seo?.description || post.excerpt;
+const jsonLd = postLd({
 	locale,
+	site: Astro.site,
+	path,
+	ogImage,
+	title,
+	description,
+	cover: post.cover?.image,
+	author: settings.name ?? '',
+	dateModified: post._updatedAt,
+	keywords: post.tags ?? [],
 	datePublished: post.publishedAt,
 });
 ---
 
 <BaseLayout
 	locale={locale}
-	title={post.title}
-	description={post.excerpt ?? undefined}
+	title={title}
+	description={description ?? undefined}
 	path={path}
 	alternatePath={alternatePath}
 	ogImage={ogImage}
 	jsonLd={jsonLd}
+	article={{ publishedTime: post.publishedAt, modifiedTime: post._updatedAt }}
 >
 	<BlogPostView locale={locale} post={post}>
 		<PortableBody blocks={post.body} locale={locale} />

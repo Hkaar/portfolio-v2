@@ -161,7 +161,7 @@ Rules:
 - Accessibility: WCAG 2.2 AA. Keyboard access to all controls. Visible focus. axe: no serious or critical issues.
 - Reduced motion fully supported (see AGENTS.md "Motion").
 - Works without JavaScript: all content readable, links work, form shows a fallback email link.
-- SEO: unique title and description per page, OG image per project and post (generated at build), sitemap, `hreflang`, JSON-LD (`Person`, `CreativeWork`, `BlogPosting`).
+- SEO: unique title and description per page, OG image per project and post (generated at build), sitemap with `<lastmod>` (no `noindex` pages), `hreflang`, JSON-LD (`WebSite`, `Person`, `ProfilePage`, `CreativeWork`, `BlogPosting`, `BreadcrumbList`, all linked to one Person `@id`). URLs have no trailing slash. `/llms.txt` lists the key pages for language models.
 
 ## 9. Milestones
 

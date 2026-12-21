@@ -17,6 +17,7 @@ const picture = (name: string) => ({
 function raw(overrides: Partial<RawProjectDetail> = {}): RawProjectDetail {
 	return {
 		_id: 'p1',
+		_updatedAt: '2025-01-01T00:00:00Z',
 		slug: 'alpha',
 		title: text('Alpha', 'Alfa'),
 		summary: text('English summary', 'Ringkasan'),

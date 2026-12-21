@@ -4,6 +4,19 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 	name, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme
 }`);
 
+/** CV facts for the Person JSON-LD: skills, current employers (no end date) and schools. */
+export const personQuery = defineQuery(`{
+	"skills": *[_type == "skill"] | order(orderRank) { name },
+	"worksFor": *[_type == "experience" && !defined(endDate)] | order(startDate desc) { ...company->{ name, url } },
+	"alumniOf": *[_type == "education"] | order(startYear desc) { ...institution->{ name, url } }
+}`);
+
+/** Last edit time of every project and post, for sitemap `<lastmod>`. */
+export const sitemapLastmodQuery = defineQuery(`{
+	"projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
+	"posts": *[_type == "post" && defined(slug.current)]{ "slug": slug.current, language, _updatedAt }
+}`);
+
 /** Availability status shown on the contact page. Null when no status document exists. */
 export const availabilityQuery = defineQuery(`*[_type == "status"][0].availability`);
 
@@ -185,7 +198,8 @@ const PROJECT_BODY_BLOCKS = `[]{
 /** One post with its full body. Shares the project body projection so image blocks resolve. */
 export const postDetailQuery =
 	defineQuery(`*[_type == "post" && language == $locale && slug.current == $slug][0]{
-	_id, "slug": slug.current, title, excerpt, publishedAt, tags,
+	_id, _updatedAt, "slug": slug.current, title, excerpt, publishedAt, tags,
+	"seo": seo{ title, description },
 	"cover": cover${PICTURE},
 	"body": body${PROJECT_BODY_BLOCKS}
 }`);
@@ -199,6 +213,7 @@ export const projectsQuery =
 /** One case study by slug, with its full body, gallery, links and metrics. */
 export const projectBySlugQuery = defineQuery(`*[_type == "project" && slug.current == $slug][0]{
 	${PROJECT_CARD},
+	_updatedAt,
 	"company": company->{ name },
 	"heroVideo": heroVideo.asset->url,
 	"gallery": gallery[]${PICTURE},

@@ -1,6 +1,5 @@
 import { createClient } from '@sanity/client';
-
-export const API_VERSION = '2025-02-19';
+import { API_VERSION } from './apiVersion.ts';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 if (!projectId) throw new Error('PUBLIC_SANITY_PROJECT_ID is not set. Copy .env.example to .env.');

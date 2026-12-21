@@ -27,18 +27,22 @@ export type ImageProps = {
 	objectPosition: string;
 };
 
+/** One resized, auto-format URL, for places that take a single image (JSON-LD). */
+export function imageUrl(image: Pick<ImageSource, 'asset'>, width: number): string {
+	return builder.image(image).width(width).auto('format').fit('max').url();
+}
+
 /** Props for an `<img>` that serves Sanity's resized, auto-format variants. */
 export function imageProps(image: ImageSource, options: ImageOptions): ImageProps {
 	const ratio = options.ratio ?? (image.dims ? image.dims.width / image.dims.height : undefined);
 	if (ratio === undefined) {
 		throw new Error(`Image ${image.asset._ref} needs a ratio or projected dims.`);
 	}
-	const url = (width: number) => builder.image(image).width(width).auto('format').fit('max').url();
 	const widest = Math.max(...options.widths);
 	const hotspot = image.hotspot ?? { x: 0.5, y: 0.5 };
 	return {
-		src: url(widest),
-		srcset: options.widths.map((width) => `${url(width)} ${width}w`).join(', '),
+		src: imageUrl(image, widest),
+		srcset: options.widths.map((width) => `${imageUrl(image, width)} ${width}w`).join(', '),
 		sizes: options.sizes,
 		width: widest,
 		height: Math.round(widest / ratio),

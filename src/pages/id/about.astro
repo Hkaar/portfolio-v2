@@ -1,11 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AboutView from '../../views/AboutView.astro';
-import { getUi } from '../../lib/i18n/index.ts';
+import { getUi, interpolate } from '../../lib/i18n/index.ts';
+import { loadSiteSettings } from '../../lib/sanity/loaders.ts';
+import { aboutLd } from '../../lib/seo/pageLd.ts';
 
-const ui = getUi('id');
+const locale = 'id';
+const ui = getUi(locale);
+const settings = await loadSiteSettings();
 ---
 
-<BaseLayout locale="id" title={ui.nav.about} path="/about">
-	<AboutView locale="id" />
+<BaseLayout
+	locale={locale}
+	title={ui.nav.about}
+	description={interpolate(ui.seo.aboutDescription, { name: settings.name ?? '' })}
+	path="/about"
+	jsonLd={await aboutLd(locale, Astro.site)}
+>
+	<AboutView locale={locale} />
 </BaseLayout>

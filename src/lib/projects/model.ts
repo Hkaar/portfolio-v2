@@ -56,6 +56,7 @@ export type RawBodyBlock =
 	| { _type: 'calloutBlock'; _key: string; tone: string | null; text: string | null };
 
 export type RawProjectDetail = RawProjectCard & {
+	_updatedAt: string;
 	company: { name: string | null } | null;
 	heroVideo: string | null;
 	gallery: RawPicture[] | null;

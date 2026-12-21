@@ -5,6 +5,10 @@ import type { RawBodyBlock } from '../projects/model.ts';
 /** A post as the list and detail queries project it. `body` is only on detail queries. */
 export type BlogPost = {
 	_id: string;
+	/** Only on the detail query. */
+	_updatedAt?: string;
+	/** Only on the detail query. Editor overrides for the title and description tags. */
+	seo?: { title: string | null; description: string | null } | null;
 	slug: string;
 	title: string;
 	excerpt: string | null;
