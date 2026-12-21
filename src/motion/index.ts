@@ -11,6 +11,7 @@ import { initHeroIntro } from './heroIntro.ts';
 import { initHeroMedia } from './heroMedia.ts';
 import { initLenis } from './lenis.ts';
 import { initMouseTrail } from './mouseTrail.ts';
+import { initNavProgress } from './navProgress.ts';
 import { initPagedDialog } from './pagedDialog.ts';
 import { initPageProgress } from './pageProgress.ts';
 import { initProjectStack } from './projectStack.ts';
@@ -83,6 +84,7 @@ function stop() {
 // Listeners are registered once per page load; Astro's ClientRouter fires these per navigation.
 document.addEventListener('astro:page-load', start);
 document.addEventListener('astro:before-swap', stop);
+initNavProgress();
 // The accessibility panel changes `data-motion`. Every module reads it at setup, so a restart applies it live.
 document.addEventListener('a11y:motion-change', () => {
 	stop();

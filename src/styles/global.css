@@ -343,3 +343,31 @@ button.page-progress-tick:is(:hover, :focus-visible)::after {
 	transition-duration: 0.01ms !important;
 	transition-delay: 0ms !important;
 }
+
+/* Loading states: navigation bar (src/motion/navProgress.ts), image placeholder (src/motion/imageLoad.ts). */
+[data-nav-progress] {
+	position: fixed;
+	inset: 0 0 auto 0;
+	z-index: 60; /* above the header (z-40) and the mobile menu panel (z-50) */
+	height: 2px;
+	background: var(--accent);
+	transform: scaleX(0);
+	transform-origin: left center;
+	opacity: 0;
+	pointer-events: none;
+}
+/* The bar creeps toward 85% and waits there. The swap replaces it with a fresh idle bar. */
+:root[data-navigating] [data-nav-progress] {
+	animation: nav-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) 150ms both;
+}
+@keyframes nav-progress {
+	from {
+		opacity: 1;
+		transform: scaleX(0);
+	}
+	to {
+		opacity: 1;
+		transform: scaleX(0.85);
+	}
+}
+
