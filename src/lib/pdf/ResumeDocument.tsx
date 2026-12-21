@@ -5,21 +5,26 @@ import type { ResumeModel } from '../resume/model.ts';
 // A4 page, built-in Helvetica. Colors are fixed (black on white) to match the print view.
 const styles = StyleSheet.create({
 	page: { padding: 42, fontFamily: 'Helvetica', fontSize: 10, color: '#111', lineHeight: 1.4 },
-	name: { fontSize: 22, fontFamily: 'Helvetica-Bold', marginBottom: 2 },
-	title: { fontSize: 11, color: '#444', marginBottom: 6 },
-	contact: { fontSize: 9, color: '#444', flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-	link: { color: '#111', textDecoration: 'none' },
-	section: { marginTop: 14 },
-	heading: {
-		fontSize: 11,
+	name: {
+		fontSize: 30,
+		lineHeight: 1.1,
 		fontFamily: 'Helvetica-Bold',
-		textTransform: 'uppercase',
-		letterSpacing: 1,
-		borderBottomWidth: 0.5,
-		borderBottomColor: '#999',
-		paddingBottom: 3,
+		letterSpacing: -0.6,
 		marginBottom: 6,
 	},
+	title: { fontSize: 13, color: '#444', marginBottom: 8 },
+	contact: { fontSize: 9, color: '#444', flexDirection: 'row', gap: 14, flexWrap: 'wrap' },
+	link: { color: '#111', textDecoration: 'none' },
+	section: {
+		flexDirection: 'row',
+		marginTop: 16,
+		paddingTop: 10,
+		borderTopWidth: 0.5,
+		borderTopColor: '#bbb',
+	},
+	heading: { width: 110, fontSize: 11, fontFamily: 'Helvetica-Bold' },
+	body: { flex: 1 },
+	year: { width: 40, fontSize: 11, color: '#555' },
 	entry: { marginBottom: 7 },
 	row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
 	bold: { fontFamily: 'Helvetica-Bold' },
@@ -113,21 +118,25 @@ export function ResumeDocument({ model }: ResumeDocumentProps) {
 					<Section label={headings.achievements}>
 						{sections.achievements.map((group) => (
 							<View key={group.year || 'undated'} style={styles.entry}>
-								<Text style={styles.muted}>{group.year}</Text>
-								{group.items.map((item) => (
-									<View key={item.id} style={styles.entry} wrap={false}>
-										<Text style={styles.bold}>{item.title}</Text>
-										<Text style={styles.muted}>
-											{[item.issuer, item.date].filter(Boolean).join(' · ')}
-										</Text>
-										{item.description && <Text>{item.description}</Text>}
-										{item.link && (
-											<Link src={item.link.url} style={styles.link}>
-												{item.link.label ?? item.link.url}
-											</Link>
-										)}
+								<View style={{ flexDirection: 'row' }}>
+									<Text style={styles.year}>{group.year}</Text>
+									<View style={styles.body}>
+										{group.items.map((item) => (
+											<View key={item.id} style={{ marginBottom: 6 }} wrap={false}>
+												<Text style={styles.bold}>{item.title}</Text>
+												<Text style={styles.muted}>
+													{[item.issuer, item.date].filter(Boolean).join(' · ')}
+												</Text>
+												{item.description && <Text>{item.description}</Text>}
+												{item.link && (
+													<Link src={item.link.url} style={styles.link}>
+														{item.link.label ?? item.link.url}
+													</Link>
+												)}
+											</View>
+										))}
 									</View>
-								))}
+								</View>
 							</View>
 						))}
 					</Section>
@@ -165,7 +174,7 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<View style={styles.section}>
 			<Text style={styles.heading}>{label}</Text>
-			{children}
+			<View style={styles.body}>{children}</View>
 		</View>
 	);
 }

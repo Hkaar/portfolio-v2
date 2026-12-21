@@ -8,6 +8,7 @@
 		"resume": "Resume"
 	},
 	"common": {
+		"pagePosition": "Posisi halaman",
 		"viewAll": "Lihat semua",
 		"readMore": "Baca selengkapnya",
 		"play": "Putar showreel",
@@ -49,16 +50,17 @@
 		"messageShort": "Tulis minimal 10 karakter.",
 		"tooLong": "Kolom ini terlalu panjang.",
 		"verify": "Selesaikan verifikasi, lalu kirim lagi.",
-		"sending": "Mengirim…"
+		"sending": "Mengirim…",
+		"placeholder": "Ketik di sini"
 	},
 	"contact": {
 		"title": "Kontak",
 		"intro": "Ceritakan tentang proyek, peran, atau pertanyaan Anda. Saya membalas dalam beberapa hari.",
-		"direct": "Langsung",
 		"email": "Email",
 		"socials": "Sosial",
-		"formTitle": "Kirim pesan",
-		"noscript": "Skrip tidak aktif. Gunakan tautan email di atas."
+		"availability": "Ketersediaan",
+		"heading": "Ayo terhubung",
+		"noscript": "Skrip tidak aktif. Gunakan tautan email di bawah."
 	},
 	"github": {
 		"contributions": "{count} kontribusi dalam setahun terakhir",
@@ -71,7 +73,6 @@
 		"status": "Status",
 		"about": "Tentang",
 		"featuredProjects": "Karya pilihan",
-		"logos": "Mitra",
 		"stats": "Dalam angka",
 		"skills": "Keahlian",
 		"experience": "Pengalaman",
@@ -93,6 +94,15 @@
 		"print": "Cetak",
 		"intro": "Versi siap cetak. Gunakan Unduh PDF untuk file."
 	},
+	"experience": {
+		"viewMore": "Lihat lebih banyak",
+		"open": "Lihat detail: {role}",
+		"highlights": "Sorotan",
+		"prev": "Sebelumnya",
+		"next": "Berikutnya",
+		"pagination": "Halaman pengalaman",
+		"page": "Halaman {page} dari {total}"
+	},
 	"blog": {
 		"title": "Blog",
 		"intro": "Catatan tentang produk, desain, dan membangun sesuatu.",
@@ -104,7 +114,12 @@
 		"backToBlog": "Kembali ke blog",
 		"tags": "Tag",
 		"publishedOn": "Diterbitkan {date}",
-		"allPosts": "Semua tulisan"
+		"allPosts": "Semua tulisan",
+		"search": "Cari tulisan",
+		"searchPlaceholder": "Cari berdasarkan judul, topik, atau tag…",
+		"filters": "Filter",
+		"resultCount": "Menampilkan {count} dari {total} tulisan",
+		"noResults": "Tidak ada tulisan yang cocok."
 	},
 	"notFound": {
 		"title": "Halaman tidak ditemukan",
@@ -115,7 +130,6 @@
 	"footer": {
 		"pages": "Halaman",
 		"socials": "Media sosial",
-		"email": "Email",
 		"rights": "© {year} {name}. Hak cipta dilindungi."
 	},
 	"projects": {
@@ -127,13 +141,17 @@
 		"resultCount": "Menampilkan {count} dari {total} proyek",
 		"empty": "Tidak ada proyek yang cocok dengan filter ini.",
 		"clear": "Hapus filter",
+		"view": "Lihat proyek",
+		"search": "Cari proyek",
+		"searchPlaceholder": "Cari berdasarkan judul, keahlian, atau peran…",
+		"filters": "Filter",
 		"types": {
 			"product": "Produk",
 			"client": "Klien",
 			"side": "Proyek sampingan",
 			"school": "Sekolah"
 		},
-		"caseStudy": "Studi kasus",
+		"type": "Jenis",
 		"role": "Peran",
 		"company": "Perusahaan",
 		"year": "Tahun",
@@ -146,5 +164,27 @@
 		"next": "Proyek berikutnya",
 		"back": "Semua proyek",
 		"beforeAfter": "Perbandingan sebelum dan sesudah"
+	},
+	"carousel": {
+		"previous": "Testimonial sebelumnya",
+		"next": "Testimonial berikutnya",
+		"pause": "Jeda putar otomatis",
+		"play": "Mulai putar otomatis",
+		"slide": "Testimonial {current} dari {total}"
+	},
+	"a11y": {
+		"open": "Pengaturan aksesibilitas",
+		"title": "Aksesibilitas",
+		"close": "Tutup pengaturan aksesibilitas",
+		"textSize": "Ukuran teks",
+		"textDefault": "Standar",
+		"textLarge": "Besar",
+		"textLarger": "Lebih besar",
+		"contrast": "Kontras tinggi",
+		"motion": "Kurangi gerakan",
+		"links": "Garis bawah tautan",
+		"spacing": "Spasi teks",
+		"font": "Font ramah disleksia",
+		"reset": "Atur ulang semua"
 	}
 }

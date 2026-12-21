@@ -10,6 +10,7 @@
 	"common": {
 		"viewAll": "View all",
 		"readMore": "Read more",
+		"pagePosition": "Page position",
 		"play": "Play showreel",
 		"close": "Close",
 		"skipToContent": "Skip to content",
@@ -49,16 +50,17 @@
 		"messageShort": "Write at least 10 characters.",
 		"tooLong": "This field is too long.",
 		"verify": "Complete the verification, then send again.",
-		"sending": "Sending…"
+		"sending": "Sending…",
+		"placeholder": "Type here"
 	},
 	"contact": {
 		"title": "Contact",
 		"intro": "Tell me about a project, a role or a question. I reply within a few days.",
-		"direct": "Direct",
 		"email": "Email",
 		"socials": "Social",
-		"formTitle": "Send a message",
-		"noscript": "Scripts are off. Use the email link above instead."
+		"availability": "Availability",
+		"heading": "Let's connect",
+		"noscript": "Scripts are off. Use the email link below instead."
 	},
 	"github": {
 		"contributions": "{count} contributions in the last year",
@@ -71,7 +73,6 @@
 		"status": "Status",
 		"about": "About",
 		"featuredProjects": "Selected work",
-		"logos": "Partners",
 		"stats": "By the numbers",
 		"skills": "Skills",
 		"experience": "Experience",
@@ -93,6 +94,15 @@
 		"print": "Print",
 		"intro": "Print-ready version. Use Download PDF for the file."
 	},
+	"experience": {
+		"viewMore": "View more",
+		"open": "View details: {role}",
+		"highlights": "Highlights",
+		"prev": "Previous",
+		"next": "Next",
+		"pagination": "Experience pages",
+		"page": "Page {page} of {total}"
+	},
 	"blog": {
 		"title": "Blog",
 		"intro": "Notes on product, design and building things.",
@@ -104,7 +114,12 @@
 		"backToBlog": "Back to blog",
 		"tags": "Tags",
 		"publishedOn": "Published {date}",
-		"allPosts": "All posts"
+		"allPosts": "All posts",
+		"search": "Search posts",
+		"searchPlaceholder": "Search by title, topic or tag…",
+		"filters": "Filters",
+		"resultCount": "Showing {count} of {total} posts",
+		"noResults": "No posts match your search."
 	},
 	"notFound": {
 		"title": "Page not found",
@@ -115,7 +130,6 @@
 	"footer": {
 		"pages": "Pages",
 		"socials": "Social",
-		"email": "Email",
 		"rights": "© {year} {name}. All rights reserved."
 	},
 	"projects": {
@@ -127,13 +141,17 @@
 		"resultCount": "Showing {count} of {total} projects",
 		"empty": "No projects match these filters.",
 		"clear": "Clear filters",
+		"view": "View project",
+		"search": "Search projects",
+		"searchPlaceholder": "Search by title, skill or role…",
+		"filters": "Filters",
 		"types": {
 			"product": "Product",
 			"client": "Client",
 			"side": "Side project",
 			"school": "School"
 		},
-		"caseStudy": "Case study",
+		"type": "Type",
 		"role": "Role",
 		"company": "Company",
 		"year": "Year",
@@ -146,5 +164,27 @@
 		"next": "Next project",
 		"back": "All projects",
 		"beforeAfter": "Before and after comparison"
+	},
+	"carousel": {
+		"previous": "Previous testimonial",
+		"next": "Next testimonial",
+		"pause": "Pause autoplay",
+		"play": "Start autoplay",
+		"slide": "Testimonial {current} of {total}"
+	},
+	"a11y": {
+		"open": "Accessibility settings",
+		"title": "Accessibility",
+		"close": "Close accessibility settings",
+		"textSize": "Text size",
+		"textDefault": "Default",
+		"textLarge": "Large",
+		"textLarger": "Larger",
+		"contrast": "High contrast",
+		"motion": "Reduce motion",
+		"links": "Underline links",
+		"spacing": "Text spacing",
+		"font": "Dyslexia-friendly font",
+		"reset": "Reset all"
 	}
 }

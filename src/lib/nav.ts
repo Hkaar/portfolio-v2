@@ -7,7 +7,6 @@ export const NAV = [
 	{ key: 'about', path: '/about' },
 	{ key: 'blog', path: '/blog' },
 	{ key: 'contact', path: '/contact' },
-	{ key: 'resume', path: '/resume' },
 ] as const;
 
 export function navLinks(locale: Locale, ui: Ui, currentPath: string) {
