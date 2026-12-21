@@ -37,7 +37,7 @@ describe('localePath', () => {
 
 	it('prefixes other locales, including the home page', () => {
 		expect(localePath('/projects', 'id')).toBe('/id/projects');
-		expect(localePath('/', 'id')).toBe('/id/');
+		expect(localePath('/', 'id')).toBe('/id');
 	});
 });
 

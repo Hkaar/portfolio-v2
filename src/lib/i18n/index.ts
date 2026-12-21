@@ -37,7 +37,7 @@ export function interpolate(template: string, vars: Record<string, string | numb
 /** Locale-prefixed path. The default locale has no prefix. */
 export function localePath(path: string, locale: Locale): string {
 	if (locale === DEFAULT_LOCALE) return path;
-	return path === '/' ? `/${locale}/` : `/${locale}${path}`;
+	return path === '/' ? `/${locale}` : `/${locale}${path}`;
 }
 
 const PREFIXED = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);

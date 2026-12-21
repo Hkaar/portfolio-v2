@@ -21,8 +21,8 @@ test.describe('theme', () => {
 	test('the chosen theme survives a client-side navigation', async ({ page }) => {
 		await page.locator(toggle).click();
 		const chosen = await page.locator('html').getAttribute('data-theme');
-		await page.locator('a[href="/id/"]:visible').first().click();
-		await page.waitForURL('**/id/');
+		await page.locator('a[href="/id"]:visible').first().click();
+		await page.waitForURL('**/id');
 		await expect(page.locator('html')).toHaveAttribute('data-theme', chosen as string);
 		await expect(page.locator(toggle)).toHaveAttribute('aria-pressed', String(chosen === 'dark'));
 	});

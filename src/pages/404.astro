@@ -4,7 +4,7 @@ import ButtonLink from '../components/ui/ButtonLink.astro';
 import { getUi } from '../lib/i18n/index.ts';
 
 // Vercel serves this one page for every unknown path, so both locales ship here. Without script,
-// the English block shows; a script shows the Indonesian block on `/id/` paths.
+// the English block shows; a script shows the Indonesian block on `/id` paths.
 const blocks = (['en', 'id'] as const).map((lang) => ({ lang, ui: getUi(lang) }));
 ---
 
@@ -19,7 +19,7 @@ const blocks = (['en', 'id'] as const).map((lang) => ({ lang, ui: getUi(lang) })
 			<h1 class="font-display text-h1 text-foreground">{ui.notFound.heading}</h1>
 			<p class="max-w-prose text-muted-foreground">{ui.notFound.body}</p>
 			<div>
-				<ButtonLink href={lang === 'id' ? '/id/' : '/'} dot>
+				<ButtonLink href={lang === 'id' ? '/id' : '/'} dot>
 					{ui.notFound.back}
 				</ButtonLink>
 			</div>
@@ -28,7 +28,7 @@ const blocks = (['en', 'id'] as const).map((lang) => ({ lang, ui: getUi(lang) })
 </BaseLayout>
 
 <script>
-	if (location.pathname.startsWith('/id/')) {
+	if (/^\/id(\/|$)/.test(location.pathname)) {
 		document.documentElement.lang = 'id';
 		for (const el of document.querySelectorAll<HTMLElement>('[data-not-found-locale]')) {
 			el.hidden = el.dataset.notFoundLocale !== 'id';

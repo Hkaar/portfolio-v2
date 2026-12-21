@@ -13,6 +13,8 @@ export async function buildFeed(context: APIContext, locale: Locale) {
 		title: name ? `${name} · ${ui.blog.title}` : ui.blog.title,
 		description: t(settings.tagline, locale).trim() || ui.blog.intro,
 		site: context.site,
+		// Item links match the canonical URLs, which have no trailing slash.
+		trailingSlash: false,
 		customData: `<language>${locale}</language>`,
 		items: posts.map((post) => ({
 			title: post.title,
