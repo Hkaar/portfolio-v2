@@ -65,21 +65,26 @@ const contactHref = localePath('/contact', locale);
 							{email}
 						</a>
 					)}
-					<ButtonLink href={contactHref} variant="secondary" send>
-						{ui.nav.contact}
-					</ButtonLink>
+					<div class="flex flex-wrap items-center gap-3 md:justify-end">
+						<ButtonLink href={contactHref} variant="secondary" send>
+							{ui.nav.contact}
+						</ButtonLink>
+						<ButtonLink
+							href={resumeHref}
+							variant="outline"
+							arrow
+							class="border-background/30 bg-transparent text-background shadow-none hover:bg-background hover:text-foreground dark:border-background/30 dark:bg-transparent dark:hover:bg-background"
+						>
+							{ui.nav.resume}
+						</ButtonLink>
+					</div>
 				</div>
 			</div>
 		</div>
-		<div class="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-			<p class="text-sm opacity-70">
-				{rights}
-				{alias && ` · ${interpolate(ui.common.alias, { alias })}`}
-			</p>
-			<ButtonLink href={resumeHref} variant="secondary" size="sm" arrow>
-				{ui.nav.resume}
-			</ButtonLink>
-		</div>
+		<p class="mt-16 text-sm opacity-70">
+			{rights}
+			{alias && ` · ${interpolate(ui.common.alias, { alias })}`}
+		</p>
 		<p aria-hidden="true" class="mt-10 font-display text-display break-words text-background">
 			{name}
 		</p>
