@@ -28,3 +28,10 @@ pnpm-debug.log*
 playwright-report/
 test-results/
 schema.json
+
+# local reference and agent tooling
+docs/inspo/
+.agents/
+.claude/
+.commandcode/
+skills-lock.json
