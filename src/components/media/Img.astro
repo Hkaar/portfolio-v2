@@ -38,6 +38,7 @@ const props = imageProps(image, { widths, sizes, ratio });
 	fetchpriority={fetchpriority}
 	decoding="async"
 	data-cover-reveal={reveal ? '' : undefined}
+	data-load={loading === 'lazy' ? '' : undefined}
 	class={className}
 	style={`object-position: ${props.objectPosition}`}
 />

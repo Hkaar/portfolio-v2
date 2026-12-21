@@ -371,3 +371,45 @@ button.page-progress-tick:is(:hover, :focus-visible)::after {
 	}
 }
 
+/* Placeholder while a lazy image loads. Gated on `.js` because only the script ends it. */
+:root.js img[data-load]:not([data-loaded]) {
+	/* Tinted from the text color so the sweep reads on both the light and the dark surface. */
+	background-color: color-mix(in srgb, var(--fg) 6%, var(--surface));
+	background-image: linear-gradient(
+		90deg,
+		transparent,
+		color-mix(in srgb, var(--fg) 12%, transparent),
+		transparent
+	);
+	background-size: 200% 100%;
+	background-repeat: no-repeat;
+	animation: img-shimmer 1.4s linear infinite;
+}
+@keyframes img-shimmer {
+	from {
+		background-position: 200% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+/* A freshly loaded image sharpens in. Blur, not opacity: opacity would hide the placeholder with it. */
+img[data-load][data-loaded=''] {
+	animation: img-settle 0.5s ease-out;
+}
+@keyframes img-settle {
+	from {
+		filter: blur(10px);
+	}
+	to {
+		filter: blur(0);
+	}
+}
+
+/* CMS motionIntensity "reduced" has no global animation override. */
+:root[data-motion='reduced'] [data-nav-progress],
+:root[data-motion='reduced'] img[data-load],
+:root[data-motion='reduced'] .animate-spin {
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+}

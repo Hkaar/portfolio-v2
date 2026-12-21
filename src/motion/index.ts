@@ -9,6 +9,7 @@ import { initHeaderFloat } from './headerFloat.ts';
 import { initHeroDrift } from './heroDrift.ts';
 import { initHeroIntro } from './heroIntro.ts';
 import { initHeroMedia } from './heroMedia.ts';
+import { initImageLoad } from './imageLoad.ts';
 import { initLenis } from './lenis.ts';
 import { initMouseTrail } from './mouseTrail.ts';
 import { initNavProgress } from './navProgress.ts';
@@ -44,6 +45,7 @@ let session: {
 	stopCarousels: () => void;
 	stopExperience: () => void;
 	stopAchievements: () => void;
+	stopImages: () => void;
 } | null = null;
 
 // Each page gets a fresh matchMedia. Reverting it and the showreel/carousel teardown cleans up every effect.
@@ -55,6 +57,7 @@ function start() {
 		stopCarousels: initCarousels(),
 		stopExperience: initPagedDialog('experience'),
 		stopAchievements: initPagedDialog('achievement'),
+		stopImages: initImageLoad(),
 	};
 	initHeaderFloat(mm);
 	initPageProgress(mm);
@@ -78,6 +81,7 @@ function stop() {
 	session?.stopCarousels();
 	session?.stopExperience();
 	session?.stopAchievements();
+	session?.stopImages();
 	session = null;
 }
 

@@ -239,6 +239,7 @@ export default function ProjectFilter({ projects, labels }: Props) {
 											loading={index === 0 ? 'eager' : 'lazy'}
 											fetchPriority={index === 0 ? 'high' : 'auto'}
 											decoding="async"
+											data-load={index === 0 ? undefined : ''}
 											className="w-full rounded-lg object-cover"
 										/>
 									)}

@@ -27,3 +27,26 @@ test('a slow navigation shows the progress bar and a fast one does not', async (
 	await page.waitForURL(/\/about\/?$/);
 	expect(await barWidth(page)).toBe(0);
 });
+
+test('a lazy image shows a shimmer until it loads, then settles', async ({ page }) => {
+	await page.route('https://cdn.sanity.io/**', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		await route.fulfill({
+			contentType: 'image/png',
+			body: Buffer.from(
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+				'base64',
+			),
+		});
+	});
+	await page.goto('/about');
+	const avatar = page.locator('main section img').first();
+	await expect(avatar).not.toHaveAttribute('data-loaded', /.*/);
+	await expect(avatar).toHaveCSS('background-image', /linear-gradient/);
+	await expect(avatar).toHaveAttribute('data-loaded', '');
+	await expect(avatar).toHaveCSS('background-image', 'none');
+
+	// Eager images (LCP candidates) never get a placeholder.
+	await page.goto('/');
+	await expect(page.locator('main img[loading="eager"][data-load]')).toHaveCount(0);
+});
