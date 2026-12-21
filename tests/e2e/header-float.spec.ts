@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const bar = 'header[data-header] > div';
+const bar = 'header[data-header] > div:first-child';
 
 for (const path of ['/', '/id/']) {
 	test(`header floats after scroll on ${path}`, async ({ page }) => {

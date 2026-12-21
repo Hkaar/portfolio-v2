@@ -1,6 +1,7 @@
 ---
 import LanguageSwitch from './LanguageSwitch.astro';
 import MobileMenu from './MobileMenu.astro';
+import MobileMenuPanel from './MobileMenuPanel.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { navLinks } from '../../lib/nav.ts';
 import type { Locale, Ui } from '../../lib/i18n/index.ts';
@@ -45,7 +46,9 @@ const pageLinks = links.slice(1);
 		<div class="flex items-center gap-2">
 			<LanguageSwitch locale={locale} hrefs={hrefs} label={ui.common.language} />
 			<ThemeToggle label={ui.common.darkMode} />
-			<MobileMenu items={pageLinks} label={ui.common.menu} closeLabel={ui.common.menuClose} />
+			<MobileMenu label={ui.common.menu} closeLabel={ui.common.menuClose} />
 		</div>
 	</div>
+	<!-- Sibling of the blurred bar: backdrop-filter would otherwise become the containing block of this fixed panel. -->
+	<MobileMenuPanel items={pageLinks} />
 </header>

@@ -1,0 +1,28 @@
+---
+type Props = { items: { key: string; label: string; href: string; current: boolean }[] };
+const { items } = Astro.props;
+---
+
+<!--
+	Closed = invisible + transparent, not `hidden`, so opacity and visibility can transition.
+	`visibility` removes the links from focus order and the accessibility tree while closed.
+	Only opacity animates on the panel itself, so its box stays put; the links slide up one after another.
+	Link timing copies the A11yPanel rows (opacity 0.35s, rise 0.45s, 0.75rem, 45ms stagger + 120ms).
+	`--menu-stagger` and `--menu-delay` are zeroed under reduced motion in global.css.
+-->
+<div
+	id="mobile-menu-panel"
+	data-menu-panel
+	class="group/panel invisible fixed inset-x-0 top-16 bottom-0 z-50 flex flex-col gap-2 overflow-y-auto bg-background px-gutter py-8 opacity-0 transition-[opacity,visibility] duration-300 ease-[ease] group-data-[floating]:top-[4.75rem] data-[open]:visible data-[open]:opacity-100 md:hidden"
+>
+	{items.map((item, index) => (
+		<a
+			href={item.href}
+			style={`--i:${index}`}
+			aria-current={item.current ? 'page' : undefined}
+			class="font-display text-h3 translate-y-3 py-2 text-foreground opacity-0 [transition:opacity_0.35s_ease,translate_0.45s_cubic-bezier(0.22,1,0.36,1)] group-data-[open]/panel:translate-y-0 group-data-[open]/panel:opacity-100 group-data-[open]/panel:[transition-delay:calc(var(--i)*var(--menu-stagger,45ms)+var(--menu-delay,120ms))]"
+		>
+			{item.label}
+		</a>
+	))}
+</div>

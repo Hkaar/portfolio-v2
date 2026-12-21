@@ -1,10 +1,9 @@
 ---
 type Props = {
-	items: { key: string; label: string; href: string; current: boolean }[];
 	label: string;
 	closeLabel: string;
 };
-const { items, label, closeLabel } = Astro.props;
+const { label, closeLabel } = Astro.props;
 ---
 
 <div class="md:hidden" data-mobile-menu>
@@ -16,29 +15,14 @@ const { items, label, closeLabel } = Astro.props;
 		aria-expanded="false"
 		aria-controls="mobile-menu-panel"
 		aria-label={label}
-		class="inline-flex size-9 items-center justify-center rounded-full border border-border"
+		class="group inline-flex size-9 items-center justify-center rounded-full border border-border"
 	>
+		<!-- The two bars meet in the middle (3.5px = half of bar gap + bar height) and rotate into an X while open. -->
 		<span aria-hidden="true" class="flex flex-col gap-1.5">
-			<span class="block h-px w-4 bg-foreground"></span>
-			<span class="block h-px w-4 bg-foreground"></span>
+			<span class="block h-px w-4 bg-foreground transition-transform duration-300 ease-out group-aria-expanded:translate-y-[3.5px] group-aria-expanded:rotate-45"></span>
+			<span class="block h-px w-4 bg-foreground transition-transform duration-300 ease-out group-aria-expanded:-translate-y-[3.5px] group-aria-expanded:-rotate-45"></span>
 		</span>
 	</button>
-	<div
-		id="mobile-menu-panel"
-		data-menu-panel
-		hidden
-		class="fixed inset-x-0 top-16 bottom-0 z-50 flex flex-col gap-2 bg-background px-gutter py-8"
-	>
-		{items.map((item) => (
-			<a
-				href={item.href}
-				aria-current={item.current ? 'page' : undefined}
-				class="font-display text-h3 py-2 text-foreground"
-			>
-				{item.label}
-			</a>
-		))}
-	</div>
 </div>
 
 <script>
@@ -51,11 +35,15 @@ const { items, label, closeLabel } = Astro.props;
 			'aria-label',
 			(open ? button.dataset.labelOpen : button.dataset.labelClosed) ?? '',
 		);
-		panel.hidden = !open;
+		panel.toggleAttribute('data-open', open);
+		// Phones scroll natively; lock the page so it does not move behind the panel.
+		document.documentElement.classList.toggle('overflow-hidden', open);
 	}
 
 	function isOpen() {
-		return document.querySelector<HTMLElement>('[data-menu-panel]')?.hidden === false;
+		return (
+			document.querySelector<HTMLElement>('[data-menu-panel]')?.hasAttribute('data-open') ?? false
+		);
 	}
 
 	document.addEventListener('click', (event) => {
@@ -71,5 +59,10 @@ const { items, label, closeLabel } = Astro.props;
 		if (event.key !== 'Escape' || !isOpen()) return;
 		setOpen(false);
 		document.querySelector<HTMLButtonElement>('[data-menu-button]')?.focus();
+	});
+
+	// Leaving the phone layout while the menu is open would leave the page locked with no way to close it.
+	window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+		if (event.matches) setOpen(false);
 	});
 </script>

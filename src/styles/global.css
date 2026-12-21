@@ -116,6 +116,8 @@
 			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
 			scroll-behavior: auto !important;
+			--menu-stagger: 0ms;
+			--menu-delay: 0ms;
 		}
 	}
 }
@@ -257,6 +259,8 @@ button.page-progress-tick:is(:hover, :focus-visible)::after {
 	animation-iteration-count: 1 !important;
 	transition-duration: 0.01ms !important;
 	scroll-behavior: auto !important;
+	--menu-stagger: 0ms;
+	--menu-delay: 0ms;
 }
 
 /* The floating accessibility button pops in shortly after the page loads. No animation when the OS or the
@@ -330,4 +334,12 @@ button.page-progress-tick:is(:hover, :focus-visible)::after {
 	:root:not([data-theme]) .theme-dark-only {
 		display: none;
 	}
+}
+
+/* CMS motionIntensity "reduced" has no global transition override, so the menu opts out itself. */
+:root[data-motion='reduced'] [data-menu-panel],
+:root[data-motion='reduced'] [data-menu-panel] a,
+:root[data-motion='reduced'] [data-menu-button] span span {
+	transition-duration: 0.01ms !important;
+	transition-delay: 0ms !important;
 }
