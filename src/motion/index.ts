@@ -4,7 +4,6 @@ import { initCarousels } from './carousel.ts';
 import { initCoverReveal } from './coverReveal.ts';
 import { initCtaScale } from './ctaScale.ts';
 import { initDrawLines } from './drawLines.ts';
-import { initExperience } from './experience.ts';
 import { initGithubWave } from './githubWave.ts';
 import { initHeaderFloat } from './headerFloat.ts';
 import { initHeroDrift } from './heroDrift.ts';
@@ -12,6 +11,7 @@ import { initHeroIntro } from './heroIntro.ts';
 import { initHeroMedia } from './heroMedia.ts';
 import { initLenis } from './lenis.ts';
 import { initMouseTrail } from './mouseTrail.ts';
+import { initPagedDialog } from './pagedDialog.ts';
 import { initPageProgress } from './pageProgress.ts';
 import { initProjectStack } from './projectStack.ts';
 import { initReveals } from './reveal.ts';
@@ -42,6 +42,7 @@ let session: {
 	stopShowreel: () => void;
 	stopCarousels: () => void;
 	stopExperience: () => void;
+	stopAchievements: () => void;
 } | null = null;
 
 // Each page gets a fresh matchMedia. Reverting it and the showreel/carousel teardown cleans up every effect.
@@ -51,7 +52,8 @@ function start() {
 		mm,
 		stopShowreel: initShowreel(),
 		stopCarousels: initCarousels(),
-		stopExperience: initExperience(),
+		stopExperience: initPagedDialog('experience'),
+		stopAchievements: initPagedDialog('achievement'),
 	};
 	initHeaderFloat(mm);
 	initPageProgress(mm);
@@ -74,6 +76,7 @@ function stop() {
 	session?.stopShowreel();
 	session?.stopCarousels();
 	session?.stopExperience();
+	session?.stopAchievements();
 	session = null;
 }
 
