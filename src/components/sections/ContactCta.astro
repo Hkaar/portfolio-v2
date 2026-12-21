@@ -1,8 +1,9 @@
 ---
 import ButtonLink from '../ui/ButtonLink.astro';
 import Card from '../ui/Card.astro';
+import Pill from '../ui/Pill.astro';
 import SectionShell from './SectionShell.astro';
-import { localePath, type Locale } from '../../lib/i18n/index.ts';
+import { getUi, localePath, type Locale } from '../../lib/i18n/index.ts';
 
 type Props = {
 	anchorId?: string | null;
@@ -10,17 +11,38 @@ type Props = {
 	locale: Locale;
 	text: string | null;
 	buttonLabel: string;
+	availability: 'open-to-work' | 'freelance' | 'busy' | 'not-available' | null;
+	email: string | null;
 };
-const { anchorId, heading, locale, text, buttonLabel } = Astro.props;
+const { anchorId, heading, locale, text, buttonLabel, availability, email } = Astro.props;
+const ui = getUi(locale);
 ---
 
-<SectionShell anchorId={anchorId} type="contactCtaSection" heading={heading}>
-	<div data-trail class="cta-panel relative overflow-hidden rounded-panel">
-		<Card inverse class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-			{text && <p class="max-w-prose font-display text-h2">{text}</p>}
-			<ButtonLink href={localePath('/contact', locale)} variant="secondary" dot>
-				{buttonLabel}
-			</ButtonLink>
+<SectionShell anchorId={anchorId} type="contactCtaSection" heading={null}>
+	<div data-trail data-cta-scale class="cta-panel relative overflow-hidden rounded-panel">
+		<Card
+			inverse
+			class="flex min-h-[28rem] flex-col justify-between gap-12 md:min-h-[34rem] md:p-16"
+		>
+			{availability && (
+				<div>
+					<Pill>{ui.status[availability]}</Pill>
+				</div>
+			)}
+			<div class="flex flex-col gap-6">
+				{heading && <h2 class="font-display text-h1">{heading}</h2>}
+				{text && <p class="max-w-xl text-lg opacity-80">{text}</p>}
+			</div>
+			<div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+				<ButtonLink href={localePath('/contact', locale)} variant="secondary" send>
+					{buttonLabel}
+				</ButtonLink>
+				{email && (
+					<a href={`mailto:${email}`} class="underline underline-offset-4">
+						{email}
+					</a>
+				)}
+			</div>
 		</Card>
 	</div>
 </SectionShell>

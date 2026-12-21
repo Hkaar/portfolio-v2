@@ -1,8 +1,9 @@
 ---
 import Img from '../media/Img.astro';
+import ButtonLink from '../ui/ButtonLink.astro';
 import Tag from '../ui/Tag.astro';
 import SectionShell from './SectionShell.astro';
-import { localePath, t, type Locale } from '../../lib/i18n/index.ts';
+import { getUi, localePath, t, type Locale } from '../../lib/i18n/index.ts';
 import type { ProjectCard, RawAltImage } from '../../lib/sanity/mappers.ts';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
 	projects: (ProjectCard & { cover: RawAltImage })[];
 };
 const { anchorId, heading, locale, layout, projects } = Astro.props;
+const ui = getUi(locale);
 ---
 
 <SectionShell anchorId={anchorId} type="featuredProjectsSection" heading={heading}>
@@ -31,6 +33,7 @@ const { anchorId, heading, locale, layout, projects } = Astro.props;
 								alt={t(project.cover.alt, locale)}
 								widths={[640, 960]}
 								sizes="(min-width: 768px) 50vw, 100vw"
+								reveal
 								class="w-full rounded-lg object-cover"
 							/>
 						)}
@@ -55,6 +58,17 @@ const { anchorId, heading, locale, layout, projects } = Astro.props;
 									</li>
 								))}
 							</ul>
+						)}
+						{project.href && (
+							<div class="mt-auto pt-2">
+								<ButtonLink
+									href={localePath(project.href, locale)}
+									arrow
+									aria-label={project.title ? `${ui.projects.view}: ${project.title}` : undefined}
+								>
+									{ui.projects.view}
+								</ButtonLink>
+							</div>
 						)}
 					</article>
 				</li>

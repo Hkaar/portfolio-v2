@@ -1,6 +1,6 @@
 ---
 import Img from '../media/Img.astro';
-import LinkArrow from '../ui/LinkArrow.astro';
+import ButtonLink from '../ui/ButtonLink.astro';
 import SectionShell from './SectionShell.astro';
 import { getUi, localePath, t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
 import type { ImageSource } from '../../lib/sanity/image.ts';
@@ -34,6 +34,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 							alt={t(post.cover.alt, locale)}
 							widths={[640, 960]}
 							sizes="(min-width: 768px) 50vw, 100vw"
+							reveal
 							class="w-full rounded-lg object-cover"
 						/>
 					)}
@@ -45,7 +46,15 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 					<h3 class="font-display text-h3 text-card-foreground">{post.title}</h3>
 					{post.excerpt && <p class="text-muted-foreground">{post.excerpt}</p>}
 					{post.href && (
-						<LinkArrow href={localePath(post.href, locale)}>{ui.common.readMore}</LinkArrow>
+						<div class="mt-auto pt-2">
+							<ButtonLink
+								href={localePath(post.href, locale)}
+								arrow
+								aria-label={post.title ? `${ui.common.readMore}: ${post.title}` : undefined}
+							>
+								{ui.common.readMore}
+							</ButtonLink>
+						</div>
 					)}
 				</article>
 			</li>

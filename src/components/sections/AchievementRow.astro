@@ -1,0 +1,22 @@
+---
+import LinkArrow from '../ui/LinkArrow.astro';
+
+type Props = {
+	year?: string | null;
+	title: string | null;
+	meta?: string | null;
+	description?: string | null;
+	link?: { label: string | null; url: string } | null;
+};
+const { year, title, meta, description, link } = Astro.props;
+---
+
+<li class="draw-line grid gap-3 pt-6 md:grid-cols-[8rem_1fr_auto] md:gap-8">
+	{year ? <p class="font-display text-h3 tabular-nums text-muted-foreground">{year}</p> : <div class="hidden md:block" />}
+	<div class="flex flex-col gap-2">
+		<h3 class="font-display text-h3 text-foreground">{title}</h3>
+		{meta && <p class="text-sm text-muted-foreground">{meta}</p>}
+		{description && <p class="text-muted-foreground">{description}</p>}
+	</div>
+	{link?.label && <LinkArrow href={link.url} class="self-start">{link.label}</LinkArrow>}
+</li>

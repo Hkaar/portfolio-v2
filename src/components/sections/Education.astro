@@ -20,9 +20,9 @@ const ui = getUi(locale);
 ---
 
 <SectionShell anchorId={anchorId} type="educationSection" heading={heading}>
-	<ol class="flex flex-col gap-8">
+	<ol class="flex flex-col gap-8" data-stagger="slide">
 		{items.map((item) => (
-			<li class="grid gap-2 border-t border-border pt-6 md:grid-cols-[1fr_2fr]">
+			<li class="draw-line grid gap-2 pt-6 md:grid-cols-[1fr_2fr]">
 				<p class="text-sm text-muted-foreground">
 					{item.startYear} – {item.endYear ?? ui.common.present}
 				</p>

@@ -1,6 +1,6 @@
 ---
-import Tag from '../ui/Tag.astro';
 import SectionShell from './SectionShell.astro';
+import SkillIcon from '../ui/SkillIcon.astro';
 import { getUi, type Locale } from '../../lib/i18n/index.ts';
 
 type Props = {
@@ -10,7 +10,13 @@ type Props = {
 	groups: {
 		id: string;
 		title: string | null;
-		skills: { id: string; name: string | null; years: number | null }[];
+		skills: {
+			id: string;
+			name: string | null;
+			slug?: string | null;
+			icon?: string | null;
+			years: number | null;
+		}[];
 	}[];
 };
 const { anchorId, heading, locale, groups } = Astro.props;
@@ -18,21 +24,25 @@ const ui = getUi(locale);
 ---
 
 <SectionShell anchorId={anchorId} type="skillsSection" heading={heading}>
-	<div class="grid gap-8 md:grid-cols-2">
-		{groups.map((group) => (
-			<div class="flex flex-col gap-4">
-				{group.title && <h3 class="font-display text-h3 text-foreground">{group.title}</h3>}
-				<ul class="flex flex-wrap gap-2">
-					{group.skills.map((skill) => (
-						<li>
-							<Tag>
+	<div class="rounded-panel bg-foreground p-6 text-background md:p-10">
+		<ol class="flex flex-col">
+			{groups.map((group, index) => (
+				<li class="grid gap-4 border-t border-background/20 py-8 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[4rem_14rem_1fr] md:gap-8">
+					<p class="font-display text-h3 tabular-nums text-background/60">
+						{String(index + 1).padStart(2, '0')}
+					</p>
+					{group.title ? <h3 class="font-display text-h3">{group.title}</h3> : <span />}
+					<ul class="flex flex-wrap content-start gap-2" data-stagger="pop">
+						{group.skills.map((skill) => (
+							<li class="inline-flex items-center gap-2 rounded-full border border-background/30 px-3 py-1 text-sm">
+								<SkillIcon name={skill.icon ?? skill.slug} class="size-4 shrink-0" />
 								{skill.name}
 								{skill.years ? ` · ${skill.years}${ui.common.years}` : ''}
-							</Tag>
-						</li>
-					))}
-				</ul>
-			</div>
-		))}
+							</li>
+						))}
+					</ul>
+				</li>
+			))}
+		</ol>
 	</div>
 </SectionShell>

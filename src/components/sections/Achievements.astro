@@ -1,5 +1,5 @@
 ---
-import LinkArrow from '../ui/LinkArrow.astro';
+import AchievementRow from './AchievementRow.astro';
 import SectionShell from './SectionShell.astro';
 import type { Locale } from '../../lib/i18n/index.ts';
 
@@ -21,18 +21,19 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZo
 ---
 
 <SectionShell anchorId={anchorId} type="achievementsSection" heading={heading}>
-	<ul class="grid gap-6 md:grid-cols-2">
+	<ul class="flex flex-col gap-10" data-stagger="slide">
 		{items.map((item) => (
-			<li class="flex flex-col gap-3 rounded-panel border border-border bg-card p-6">
-				<p class="text-sm text-muted-foreground">
-					{[item.issuer, item.date && dateFormat.format(new Date(`${item.date}T00:00:00Z`))]
+			<AchievementRow
+				year={item.date ? item.date.slice(0, 4) : null}
+				title={item.title}
+				meta={
+					[item.issuer, item.date && dateFormat.format(new Date(`${item.date}T00:00:00Z`))]
 						.filter(Boolean)
-						.join(' · ')}
-				</p>
-				<h3 class="font-display text-h3 text-card-foreground">{item.title}</h3>
-				{item.description && <p class="text-muted-foreground">{item.description}</p>}
-				{item.link?.label && <LinkArrow href={item.link.url}>{item.link.label}</LinkArrow>}
-			</li>
+						.join(' · ') || null
+				}
+				description={item.description}
+				link={item.link}
+			/>
 		))}
 	</ul>
 </SectionShell>

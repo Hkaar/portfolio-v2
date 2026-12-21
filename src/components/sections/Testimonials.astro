@@ -1,7 +1,7 @@
 ---
 import Img from '../media/Img.astro';
 import SectionShell from './SectionShell.astro';
-import { t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
+import { getUi, interpolate, t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
 import type { ImageSource } from '../../lib/sanity/image.ts';
 
 type Props = {
@@ -18,33 +18,127 @@ type Props = {
 	}[];
 };
 const { anchorId, heading, locale, items } = Astro.props;
+const ui = getUi(locale);
+const ROUND =
+	'inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 ---
 
 <SectionShell anchorId={anchorId} type="testimonialsSection" heading={heading}>
-	<ul class="grid gap-6 md:grid-cols-2">
-		{items.map((item) => (
-			<li>
-				<figure class="flex h-full flex-col gap-6 rounded-panel border border-border bg-card p-6 md:p-8">
-					<blockquote class="font-display text-h3 text-card-foreground">"{item.quote}"</blockquote>
-					<figcaption class="flex items-center gap-4">
-						{item.avatar?.image && (
-							<Img
-								image={item.avatar.image}
-								alt={t(item.avatar.alt, locale)}
-								widths={[96, 192]}
-								sizes="48px"
-								class="h-12 w-12 rounded-full object-cover"
-							/>
-						)}
-						<div class="flex flex-col">
-							<span class="text-foreground">{item.author}</span>
-							<span class="text-sm text-muted-foreground">
-								{[item.authorRole, item.organization].filter(Boolean).join(' · ')}
-							</span>
-						</div>
-					</figcaption>
-				</figure>
-			</li>
-		))}
-	</ul>
+	<div
+		data-carousel
+		role="region"
+		aria-roledescription="carousel"
+		aria-label={heading ?? ui.sections.testimonials}
+	>
+		<!-- Without JS the track still scrolls and snaps natively. The controls stay hidden until the carousel script shows them. -->
+		<div
+			data-carousel-track
+			tabindex="0"
+			class="relative flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+		>
+			{items.map((item, index) => (
+				<div
+					role="group"
+					aria-roledescription="slide"
+					aria-label={interpolate(ui.carousel.slide, { current: index + 1, total: items.length })}
+					class="w-full shrink-0 snap-center"
+				>
+					<figure class="flex h-full flex-col gap-6 rounded-panel border border-border bg-card p-6 md:p-10">
+						<blockquote class="font-display text-h3 text-card-foreground">
+							"{item.quote}"
+						</blockquote>
+						<figcaption class="flex items-center gap-4">
+							{item.avatar?.image && (
+								<Img
+									image={item.avatar.image}
+									alt={t(item.avatar.alt, locale)}
+									widths={[96, 192]}
+									sizes="48px"
+									class="h-12 w-12 rounded-full object-cover"
+								/>
+							)}
+							<div class="flex flex-col">
+								<span class="text-foreground">{item.author}</span>
+								<span class="text-sm text-muted-foreground">
+									{[item.authorRole, item.organization].filter(Boolean).join(' · ')}
+								</span>
+							</div>
+						</figcaption>
+					</figure>
+				</div>
+			))}
+		</div>
+		{items.length > 1 && (
+			<div data-carousel-controls hidden class="mt-6 flex items-center gap-3">
+				<button type="button" data-carousel-prev aria-label={ui.carousel.previous} class={ROUND}>
+					<svg
+						class="size-4"
+						aria-hidden="true"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="m15 18-6-6 6-6" />
+					</svg>
+				</button>
+				<button type="button" data-carousel-next aria-label={ui.carousel.next} class={ROUND}>
+					<svg
+						class="size-4"
+						aria-hidden="true"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="m9 18 6-6-6-6" />
+					</svg>
+				</button>
+				<span data-carousel-count aria-live="off" class="text-sm text-muted-foreground">
+					1 / {items.length}
+				</span>
+				<button
+					type="button"
+					data-carousel-toggle
+					data-label-pause={ui.carousel.pause}
+					data-label-play={ui.carousel.play}
+					aria-label={ui.carousel.pause}
+					class={ROUND}
+				>
+					<span data-icon="pause">
+						<svg
+							class="size-4"
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M8 5v14M16 5v14" />
+						</svg>
+					</span>
+					<span data-icon="play" hidden>
+						<svg
+							class="size-4"
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="m7 4 13 8-13 8Z" />
+						</svg>
+					</span>
+				</button>
+			</div>
+		)}
+	</div>
 </SectionShell>

@@ -1,52 +1,196 @@
 ---
 import SectionShell from './SectionShell.astro';
-import { getUi, type Locale } from '../../lib/i18n/index.ts';
+import ButtonLink from '../ui/ButtonLink.astro';
+import { buttonVariants } from '../ui/button.tsx';
+import Chevron from '../ui/Chevron.astro';
+import { getUi, interpolate, localePath, type Locale } from '../../lib/i18n/index.ts';
+import { pageCount } from '../../lib/pagination.ts';
+
+type Item = {
+	id: string;
+	role: string | null;
+	company: string | null;
+	companyUrl: string | null;
+	location: string | null;
+	startDate: string | null;
+	endDate: string | null;
+	bullets: string[];
+};
 
 type Props = {
 	anchorId?: string | null;
 	heading?: string | null;
 	locale: Locale;
-	items: {
-		id: string;
-		role: string | null;
-		company: string | null;
-		location: string | null;
-		startDate: string | null;
-		endDate: string | null;
-		bullets: string[];
-	}[];
+	items: Item[];
+	/** Entry count before the section limit. More than `items.length` shows "View more". */
+	total?: number;
+	/** Rows per page. Set it to paginate the list with Previous/Next. */
+	pageSize?: number;
 };
-const { anchorId, heading, locale, items } = Astro.props;
+const { anchorId, heading, locale, items, total = items.length, pageSize } = Astro.props;
 const ui = getUi(locale);
-const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const formatMonth = (value: string) => month.format(new Date(`${value}T00:00:00Z`));
+const showMore = total > items.length;
+const pages = pageSize === undefined ? 1 : pageCount(items.length, pageSize);
+const paginated = pages > 1;
+const monthFmt = new Intl.DateTimeFormat(locale, {
+	month: 'short',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+const yearFmt = new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' });
+const range = (item: Item, fmt: Intl.DateTimeFormat) => {
+	const format = (value: string) => fmt.format(new Date(`${value}T00:00:00Z`));
+	return `${item.startDate ? format(item.startDate) : ''} – ${item.endDate ? format(item.endDate) : ui.common.present}`;
+};
 ---
 
 <SectionShell anchorId={anchorId} type="experienceSection" heading={heading}>
-	<ol class="flex flex-col gap-10">
+	<!-- No stagger on paginated lists: GSAP would leave the hidden page-2 rows at opacity 0. -->
+	<ol
+		class="flex flex-col gap-10"
+		data-experience-list
+		data-page-size={paginated ? pageSize : undefined}
+		data-stagger={paginated ? undefined : 'slide'}
+	>
 		{items.map((item) => (
-			<li class="grid gap-4 border-t border-border pt-6 md:grid-cols-[1fr_2fr]">
+			<li
+				data-experience-item
+				class="draw-line group grid gap-3 pt-6 md:grid-cols-[15rem_1fr_auto] md:gap-8 [.js_&]:cursor-pointer"
+			>
 				<div class="flex flex-col gap-1">
-					<p class="text-sm text-muted-foreground">
-						{item.startDate && formatMonth(item.startDate)} –{' '}
-						{item.endDate ? formatMonth(item.endDate) : ui.common.present}
+					<p class="font-display text-h3 tabular-nums whitespace-nowrap text-muted-foreground">
+						{range(item, yearFmt)}
 					</p>
 					{item.location && <p class="text-sm text-muted-foreground">{item.location}</p>}
 				</div>
-				<div class="flex flex-col gap-3">
-					<h3 class="font-display text-h3 text-foreground">
-						{item.role}
-						{item.company && <span class="text-muted-foreground"> · {item.company}</span>}
-					</h3>
+				<div class="flex flex-col gap-2">
+					<h3 class="font-display text-h3 text-foreground">{item.role}</h3>
+					{item.company && <p class="text-lg text-muted-foreground">{item.company}</p>}
 					{item.bullets.length > 0 && (
-						<ul class="flex list-disc flex-col gap-2 pl-5 text-muted-foreground">
-							{item.bullets.map((bullet) => (
-								<li>{bullet}</li>
+						<ul class="flex flex-col gap-1 text-muted-foreground">
+							{item.bullets.map((bullet, i) => (
+								<li class={i === 0 ? '[.js_&]:line-clamp-2' : '[.js_&]:hidden'}>{bullet}</li>
 							))}
 						</ul>
 					)}
 				</div>
+				<button
+					type="button"
+					data-experience-open={item.id}
+					aria-haspopup="dialog"
+					aria-label={interpolate(ui.experience.open, { role: item.role ?? '' })}
+					class="hidden size-12 items-center justify-center self-start rounded-full border border-border text-foreground transition-colors group-hover:bg-foreground group-hover:text-background [.js_&]:inline-flex"
+				>
+					<Chevron direction="right" class="size-5" />
+				</button>
 			</li>
 		))}
 	</ol>
+
+	{paginated && (
+		<nav
+			data-experience-pager
+			hidden
+			aria-label={ui.experience.pagination}
+			class="flex items-center justify-between gap-4"
+		>
+			<button
+				type="button"
+				data-slot="button"
+				data-experience-prev
+				disabled
+				class={buttonVariants({ variant: 'outline', size: 'sm' })}
+			>
+				<Chevron direction="left" class="size-4" />
+				{ui.experience.prev}
+			</button>
+			<p
+				data-experience-status
+				data-template={ui.experience.page}
+				aria-live="polite"
+				class="text-sm tabular-nums text-muted-foreground"
+			>
+				{interpolate(ui.experience.page, { page: 1, total: pages })}
+			</p>
+			<button
+				type="button"
+				data-slot="button"
+				data-experience-next
+				class={buttonVariants({ variant: 'outline', size: 'sm' })}
+			>
+				{ui.experience.next}
+				<Chevron direction="right" class="size-4" />
+			</button>
+		</nav>
+	)}
+
+	{showMore && (
+		<div>
+			<ButtonLink href={`${localePath('/about', locale)}#experience`} variant="outline">
+				{ui.experience.viewMore}
+				<Chevron direction="right" class="size-4" />
+			</ButtonLink>
+		</div>
+	)}
+
+	<!-- Never put flex/grid display classes on the <dialog>: they would override its closed display: none. -->
+	<dialog
+		data-experience-dialog
+		aria-label={heading ?? ui.resume.experience}
+		class="m-auto w-[min(92vw,40rem)] rounded-panel border border-border bg-card p-0 text-card-foreground backdrop:bg-background/80 backdrop:backdrop-blur-sm"
+	>
+		<div class="flex max-h-[85vh] flex-col">
+			<div class="flex justify-end px-4 pt-4">
+				<button
+					type="button"
+					data-experience-close
+					aria-label={ui.common.close}
+					class="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground hover:bg-background"
+				>
+					<span aria-hidden="true">×</span>
+				</button>
+			</div>
+			<div data-lenis-prevent data-experience-scroll class="overflow-y-auto px-6 pt-2 pb-8 md:px-8">
+				{items.map((item) => (
+					<article data-experience-detail={item.id} hidden class="flex flex-col gap-6">
+						<header class="flex flex-col gap-2">
+							<p class="text-sm text-muted-foreground">
+								{range(item, monthFmt)}
+								{item.location && ` · ${item.location}`}
+							</p>
+							<h2 id={`experience-title-${item.id}`} class="font-display text-h3 text-foreground">
+								{item.role}
+							</h2>
+							{item.company && (
+								<p class="text-lg text-muted-foreground">
+									{item.companyUrl ? (
+										<a
+											href={item.companyUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="underline underline-offset-4 hover:text-foreground"
+										>
+											{item.company}
+										</a>
+									) : (
+										item.company
+									)}
+								</p>
+							)}
+						</header>
+						{item.bullets.length > 0 && (
+							<div class="flex flex-col gap-3">
+								<h3 class="text-sm text-muted-foreground">{ui.experience.highlights}</h3>
+								<ul class="flex list-disc flex-col gap-2 pl-5 text-foreground">
+									{item.bullets.map((bullet) => (
+										<li>{bullet}</li>
+									))}
+								</ul>
+							</div>
+						)}
+					</article>
+				))}
+			</div>
+		</div>
+	</dialog>
 </SectionShell>

@@ -27,14 +27,17 @@ const [first = '', ...rest] = name.split(' ');
 ---
 
 <SectionShell anchorId={anchorId} type="heroSection" class="pt-6">
-	<h1 class="flex justify-between gap-[0.2em] font-display text-display text-foreground">
+	<h1
+		class="flex justify-between gap-[0.2em] font-display text-display text-foreground"
+		data-hero-intro="title"
+	>
 		<span>{first}</span>
 		{rest.length > 0 && <span>{rest.join(' ')}</span>}
 	</h1>
 	<HeroMedia media={media} name={name} locale={locale} />
-	<div class="flex flex-wrap items-center justify-between gap-6">
+	<div class="flex flex-wrap items-center justify-between gap-6" data-hero-intro="meta">
 		<div class="flex flex-wrap items-center gap-3">
-			{tagline && <Pill dot>{tagline}</Pill>}
+			{tagline && <Pill>{tagline}</Pill>}
 			{availability && <Pill>{ui.status[availability]}</Pill>}
 		</div>
 		<div class="flex flex-wrap gap-3">
@@ -48,7 +51,7 @@ const [first = '', ...rest] = name.split(' ');
 					{ui.common.play}
 				</ButtonLink>
 			)}
-			<ButtonLink href={localePath('/contact', locale)} dot>
+			<ButtonLink href={localePath('/contact', locale)} send>
 				{ui.nav.contact}
 			</ButtonLink>
 		</div>
