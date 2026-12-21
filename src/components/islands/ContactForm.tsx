@@ -3,6 +3,7 @@ import { contactSchema, type ContactPayload } from '../../lib/contact/schema.ts'
 import type { Locale, Ui } from '../../lib/i18n/index.ts';
 import { Button } from '../ui/button.tsx';
 import { SendIcon } from '../ui/SendIcon.tsx';
+import { Spinner } from '../ui/Spinner.tsx';
 import { Input } from '../ui/input.tsx';
 import { Label } from '../ui/label.tsx';
 import { Textarea } from '../ui/textarea.tsx';
@@ -251,7 +252,7 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 				<div className="flex flex-wrap items-center gap-4">
 					<Button type="submit" size="lg" disabled={sending}>
 						{sending ? labels.sending : labels.submit}
-						<SendIcon />
+						{sending ? <Spinner /> : <SendIcon />}
 					</Button>
 					<div aria-live="polite" className="min-h-6 text-sm">
 						{status === 'sent' && (

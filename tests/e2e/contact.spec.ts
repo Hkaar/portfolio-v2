@@ -42,6 +42,35 @@ test('empty submit shows three errors and focuses Name', async ({ page }) => {
 	await expect(page.locator('input[name="name"]')).toBeFocused();
 });
 
+test('the send button shows a spinner while sending', async ({ page }) => {
+	await page.route('**/turnstile/v0/api.js*', (route) =>
+		route.fulfill({
+			contentType: 'text/javascript',
+			body: "window.turnstile={render:function(el,o){setTimeout(function(){o.callback('tok')},0);return 'w1'},reset:function(){}};",
+		}),
+	);
+	await page.route('**/api/contact', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		await route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ ok: true }),
+		});
+	});
+	await page.goto('/contact');
+	const form = page.locator('form[novalidate]');
+	await form.scrollIntoViewIfNeeded();
+	await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+	await form.locator('input[name="name"]').fill('Test');
+	await form.locator('input[name="email"]').fill('test@example.com');
+	await form.locator('textarea[name="message"]').fill('x'.repeat(120));
+	await form.locator('button[type="submit"]').click();
+	await expect(form.locator('svg[data-spinner]')).toBeVisible();
+	await expect(form).toHaveAttribute('aria-busy', 'true');
+	await expect(form.locator('svg[data-spinner]')).toHaveCount(0);
+	await expect(form.locator('[role="status"]')).toBeVisible();
+});
+
 test.describe('narrow phone', () => {
 	test.use({ viewport: { width: 390, height: 900 } });
 
