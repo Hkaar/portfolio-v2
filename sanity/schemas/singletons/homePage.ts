@@ -6,7 +6,6 @@ const SECTION_TYPES = [
 	'statusSection',
 	'aboutSection',
 	'featuredProjectsSection',
-	'logosSection',
 	'statsSection',
 	'skillsSection',
 	'experienceSection',

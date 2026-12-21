@@ -37,7 +37,6 @@ import { featuredProjectsSection } from './sections/featuredProjectsSection';
 import { githubSection } from './sections/githubSection';
 import { heroSection } from './sections/heroSection';
 import { latestPostsSection } from './sections/latestPostsSection';
-import { logosSection } from './sections/logosSection';
 import { skillsSection } from './sections/skillsSection';
 import { statsSection } from './sections/statsSection';
 import { statusSection } from './sections/statusSection';
@@ -72,7 +71,6 @@ export const schemaTypes = [
 	statusSection,
 	aboutSection,
 	featuredProjectsSection,
-	logosSection,
 	statsSection,
 	skillsSection,
 	experienceSection,

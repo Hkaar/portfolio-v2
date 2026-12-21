@@ -435,7 +435,6 @@ function buildDocuments(): Doc[] {
 					refTo('project-brightline-scheduling'),
 				],
 			},
-			{ _key: nextKey(), _type: 'logosSection', enabled: true, anchorId: 'clients' },
 			{
 				_key: nextKey(),
 				_type: 'statsSection',
@@ -487,7 +486,16 @@ function buildDocuments(): Doc[] {
 				anchorId: 'writing',
 				limit: 2,
 			},
-			{ _key: nextKey(), _type: 'contactCtaSection', enabled: true, anchorId: 'contact' },
+			{
+				_key: nextKey(),
+				_type: 'contactCtaSection',
+				enabled: true,
+				anchorId: 'contact',
+				text: locText({
+					en: 'Have a product idea, a team to join or a question? Send a message and I reply within a few days.',
+					id: 'Punya ide produk, tim yang ingin bergabung, atau pertanyaan? Kirim pesan dan saya balas dalam beberapa hari.',
+				}),
+			},
 		],
 	});
 
@@ -556,7 +564,6 @@ function buildDocuments(): Doc[] {
 				dark: imageRef(`logo-${org.slug}-dark`),
 			},
 			url: `https://example.com/${org.slug}`,
-			showInLogoGrid: true,
 		});
 	});
 
@@ -677,6 +684,14 @@ function buildDocuments(): Doc[] {
 					en: 'Led the frontend for the dashboard product.',
 					id: 'Memimpin frontend produk dasbor.',
 				}),
+				loc({
+					en: "Cut the dashboard's initial load time by half.",
+					id: 'Memangkas waktu muat awal dasbor hingga separuh.',
+				}),
+				loc({
+					en: 'Mentored two junior engineers.',
+					id: 'Membimbing dua engineer junior.',
+				}),
 			],
 			featured: true,
 		},
@@ -708,6 +723,46 @@ function buildDocuments(): Doc[] {
 				loc({
 					en: 'Shipped marketing sites in Astro.',
 					id: 'Merilis situs pemasaran dengan Astro.',
+				}),
+			],
+			featured: false,
+		},
+		{
+			_id: 'experience-hkaar-freelance',
+			_type: 'experience',
+			role: loc({ en: 'Freelance Web Designer', id: 'Desainer Web Lepas' }),
+			company: refTo('organization-hkaar-studio'),
+			location: 'Remote',
+			startDate: '2017-02-01',
+			endDate: '2018-12-31',
+			bullets: [
+				loc({
+					en: 'Designed and built brochure sites for small businesses.',
+					id: 'Mendesain dan membangun situs profil untuk usaha kecil.',
+				}),
+				loc({
+					en: 'Handled client briefs from first sketch to launch.',
+					id: 'Menangani brief klien dari sketsa pertama hingga rilis.',
+				}),
+			],
+			featured: false,
+		},
+		{
+			_id: 'experience-lumen-intern',
+			_type: 'experience',
+			role: loc({ en: 'Software Engineering Intern', id: 'Magang Software Engineering' }),
+			company: refTo('organization-lumen-robotics'),
+			location: 'Bandung',
+			startDate: '2016-06-01',
+			endDate: '2016-12-31',
+			bullets: [
+				loc({
+					en: 'Wrote tooling to visualise robot sensor logs.',
+					id: 'Menulis perkakas untuk memvisualisasikan log sensor robot.',
+				}),
+				loc({
+					en: 'Fixed bugs in the internal telemetry service.',
+					id: 'Memperbaiki bug pada layanan telemetri internal.',
 				}),
 			],
 			featured: false,

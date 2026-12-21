@@ -1,8 +1,13 @@
-import type { HomePageQueryResult, SiteSettings } from '../../sanity.types.ts';
+import type {
+	AvailabilityQueryResult,
+	HomePageQueryResult,
+	SiteSettings,
+} from '../../sanity.types.ts';
 import type { Locale } from '../i18n/index.ts';
 import { sanityClient, SANITY_CONFIG } from './client.ts';
 import {
 	aboutPageQuery,
+	availabilityQuery,
 	homePageQuery,
 	postDetailQuery,
 	postListQuery,
@@ -60,6 +65,10 @@ async function requireDocument<T>(
 
 export function loadSiteSettings(): Promise<SiteSettings> {
 	return requireDocument<SiteSettings>('siteSettings', siteSettingsQuery);
+}
+
+export function loadAvailability(): Promise<AvailabilityQueryResult> {
+	return fetchQuery<AvailabilityQueryResult>(availabilityQuery);
 }
 
 export function loadHomePage(locale: Locale): Promise<HomePageQueryResult> {

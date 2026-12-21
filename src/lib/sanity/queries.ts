@@ -4,6 +4,9 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 	name, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme
 }`);
 
+/** Availability status shown on the contact page. Null when no status document exists. */
+export const availabilityQuery = defineQuery(`*[_type == "status"][0].availability`);
+
 /** Published posts in one language, newest first. Bodies are fetched per post, not here. */
 export const postListQuery =
 	defineQuery(`*[_type == "post" && language == $locale && defined(slug.current)] | order(publishedAt desc){
@@ -57,13 +60,6 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 				"stack": stack[]->{ _id, name, "slug": slug.current }
 			}
 		},
-		_type == "logosSection" => {
-			"items": *[_type == "organization" && showInLogoGrid == true] | order(name asc) {
-				_id, name, url,
-				"light": logo.light{asset, hotspot, crop, "dims": asset->metadata.dimensions},
-				"dark": logo.dark{asset, hotspot, crop, "dims": asset->metadata.dimensions}
-			}
-		},
 		_type == "statsSection" => {
 			mode,
 			"metrics": metrics[]{ value, label{en, id} },
@@ -77,14 +73,14 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 			"groups": *[_type == "skillCategory"] | order(orderRank) {
 				_id, title{en, id},
 				"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {
-					_id, name, "slug": slug.current, featured, years, note{en, id}
+					_id, name, "slug": slug.current, icon, featured, years, note{en, id}
 				}
 			}
 		},
 		_type == "experienceSection" => {
 			limit,
 			"items": *[_type == "experience"] | order(startDate desc) {
-				_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}
+				_id, role{en, id}, "company": company->{ name, url }, location, startDate, endDate, bullets[]{en, id}
 			}
 		},
 		_type == "educationSection" => {
@@ -125,7 +121,7 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 }`);
 
 const EXPERIENCE_ITEMS = `*[_type == "experience"] | order(startDate desc) {
-	_id, role{en, id}, "company": company->{ name }, location, startDate, endDate, bullets[]{en, id}
+	_id, role{en, id}, "company": company->{ name, url }, location, startDate, endDate, bullets[]{en, id}
 }`;
 
 const EDUCATION_ITEMS = `*[_type == "education"] | order(startYear desc) {
@@ -140,7 +136,7 @@ const ACHIEVEMENT_ITEMS = `*[_type == "achievement"] | order(date desc) {
 const SKILL_GROUPS = `*[_type == "skillCategory"] | order(orderRank) {
 	_id, title{en, id},
 	"skills": *[_type == "skill" && references(^._id)] | order(orderRank) {
-		_id, name, "slug": slug.current, featured, years, note{en, id}
+		_id, name, "slug": slug.current, icon, featured, years, note{en, id}
 	}
 }`;
 

@@ -22,12 +22,6 @@ export const organization = defineType({
 			type: 'url',
 			validation: (rule) => rule.uri({ scheme: ['https'] }),
 		}),
-		defineField({
-			name: 'showInLogoGrid',
-			title: 'Show in logo grid',
-			type: 'boolean',
-			initialValue: false,
-		}),
 	],
 	preview: {
 		select: { title: 'name', media: 'logo.light' },

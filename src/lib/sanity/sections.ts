@@ -7,7 +7,6 @@ import {
 	mapExperience,
 	mapFeaturedProjects,
 	mapLatestPosts,
-	mapLogos,
 	mapSkills,
 	mapStats,
 	mapStatus,
@@ -23,6 +22,7 @@ export type SectionContext = {
 	tagline: string | null;
 	bio: string | null;
 	github: GithubStats | null;
+	email: string | null;
 };
 
 export type SectionEntry = { component: string; props: Record<string, unknown> };
@@ -68,10 +68,6 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 			);
 			return featured ? entry('FeaturedProjects', { ...base, ...featured }) : null;
 		}
-		case 'logosSection': {
-			const items = mapLogos((raw as With<{ items: Parameters<typeof mapLogos>[0] }>).items);
-			return items ? entry('Logos', { ...base, items }) : null;
-		}
 		case 'statsSection': {
 			const metrics = mapStats(raw as With<Parameters<typeof mapStats>[0]>, ctx.locale);
 			return metrics ? entry('Stats', { ...base, metrics }) : null;
@@ -81,8 +77,11 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 			return groups ? entry('Skills', { ...base, groups }) : null;
 		}
 		case 'experienceSection': {
-			const items = mapExperience(raw as With<Parameters<typeof mapExperience>[0]>, ctx.locale);
-			return items ? entry('Experience', { ...base, items }) : null;
+			const r = raw as With<Parameters<typeof mapExperience>[0]>;
+			const items = mapExperience({ ...r, limit: r.limit ?? 3 }, ctx.locale);
+			return items
+				? entry('Experience', { ...base, items, total: r.items?.length ?? items.length })
+				: null;
 		}
 		case 'educationSection': {
 			const items = mapEducation(raw as With<Parameters<typeof mapEducation>[0]>, ctx.locale);
@@ -102,7 +101,12 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 		}
 		case 'contactCtaSection': {
 			const cta = mapContactCta(raw as With<Parameters<typeof mapContactCta>[0]>, ctx.locale);
-			return entry('ContactCta', { ...base, ...cta });
+			return entry('ContactCta', {
+				...base,
+				...cta,
+				availability: ctx.status?.availability ?? null,
+				email: ctx.email,
+			});
 		}
 		case 'githubSection': {
 			// Without stats (no token, or the request failed) the section is left out entirely.

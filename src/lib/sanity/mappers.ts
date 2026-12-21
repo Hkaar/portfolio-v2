@@ -145,29 +145,6 @@ export function mapStats(
 	return metrics.length > 0 ? metrics : null;
 }
 
-export function mapLogos(
-	items:
-		| {
-				_id: string;
-				name: string | null;
-				url: string | null;
-				light: RawImage | null;
-				dark: RawImage | null;
-		  }[]
-		| null,
-):
-	| {
-			_id: string;
-			name: string | null;
-			url: string | null;
-			light: RawImage | null;
-			dark: RawImage | null;
-	  }[]
-	| null {
-	const list = items ?? [];
-	return list.length > 0 ? list : null;
-}
-
 export function mapSkills(
 	raw: {
 		onlyFeatured?: boolean | null;
@@ -179,6 +156,7 @@ export function mapSkills(
 						_id: string;
 						name: string | null;
 						slug: string | null;
+						icon: string | null;
 						featured: boolean | null;
 						years: number | null;
 						note: LocalizedField;
@@ -198,6 +176,7 @@ export function mapSkills(
 					id: s._id,
 					name: s.name,
 					slug: s.slug,
+					icon: s.icon,
 					years: s.years,
 					note: text(s.note, locale),
 					featured: s.featured,
@@ -215,6 +194,7 @@ export function mapExperience(
 		id: e._id,
 		role: text(e.role, locale),
 		company: e.company?.name ?? null,
+		companyUrl: e.company?.url ?? null,
 		location: e.location ?? null,
 		startDate: e.startDate,
 		endDate: e.endDate,
@@ -226,7 +206,7 @@ export function mapExperience(
 type ExperienceRaw = {
 	_id: string;
 	role: LocalizedField;
-	company: { name: string | null } | null;
+	company: { name: string | null; url?: string | null } | null;
 	location: string | null;
 	startDate: string | null;
 	endDate: string | null;
