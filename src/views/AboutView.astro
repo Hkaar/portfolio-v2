@@ -1,7 +1,7 @@
 ---
 import Img from '../components/media/Img.astro';
 import PortableBody from '../components/portable/PortableBody.astro';
-import AchievementRow from '../components/sections/AchievementRow.astro';
+import Achievements from '../components/sections/Achievements.astro';
 import Experience from '../components/sections/Experience.astro';
 import Education from '../components/sections/Education.astro';
 import Skills from '../components/sections/Skills.astro';
@@ -10,15 +10,14 @@ import SectionShell from '../components/sections/SectionShell.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
 import { buildAboutPage } from '../lib/about/model.ts';
 import { getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
-import { groupByYear } from '../lib/resume/model.ts';
 import { loadAboutPage } from '../lib/sanity/loaders.ts';
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
 const EXPERIENCE_PAGE_SIZE = 3;
+const ACHIEVEMENTS_PAGE_SIZE = 3;
 const ui = getUi(locale);
 const page = buildAboutPage(await loadAboutPage(), locale);
-const achievements = page.achievements ? groupByYear(page.achievements, locale) : null;
 const avatarAlt = t(page.avatar?.alt, locale);
 ---
 
@@ -80,20 +79,12 @@ const avatarAlt = t(page.avatar?.alt, locale);
 {page.skills && (
 	<Skills anchorId="skills" heading={ui.resume.skills} locale={locale} groups={page.skills} />
 )}
-{achievements && (
-	<SectionShell type="achievementsSection" heading={ui.resume.achievements} anchorId="achievements">
-		<ul class="flex flex-col gap-10" data-stagger="slide">
-			{achievements.flatMap((group) =>
-				group.items.map((item, i) => (
-					<AchievementRow
-						year={i === 0 ? group.year : null}
-						title={item.title}
-						meta={[item.issuer, item.date].filter(Boolean).join(' · ') || null}
-						description={item.description}
-						link={item.link}
-					/>
-				)),
-			)}
-		</ul>
-	</SectionShell>
+{page.achievements && (
+	<Achievements
+		anchorId="achievements"
+		heading={ui.resume.achievements}
+		locale={locale}
+		items={page.achievements}
+		pageSize={ACHIEVEMENTS_PAGE_SIZE}
+	/>
 )}

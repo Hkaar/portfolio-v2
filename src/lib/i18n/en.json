@@ -98,6 +98,13 @@
 		"pagination": "Experience pages",
 		"page": "Page {page} of {total}"
 	},
+	"achievements": {
+		"open": "View details: {title}",
+		"prev": "Previous",
+		"next": "Next",
+		"pagination": "Achievement pages",
+		"page": "Page {page} of {total}"
+	},
 	"blog": {
 		"title": "Blog",
 		"intro": "Notes on product, design and building things.",

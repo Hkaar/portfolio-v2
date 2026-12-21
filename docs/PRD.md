@@ -63,7 +63,7 @@ Screenshots and a motion recording of the template live in `docs/inspo/`. They a
 | `skillCategory` | title, order (e.g. Design, Frontend, Backend, Data, Tools) |
 | `experience` | organization → organization, role, employmentType, start, end / current, location, remote, summary, highlights[], stack[] → skill |
 | `education` | institution → organization, degree, field, start, end / current, grade (optional), highlights[] |
-| `achievement` | title, type (`award` / `certification` / `competition` / `publication` / `talk`), issuer → organization, date, url, credentialId, image, description |
+| `achievement` | title, type (`award` / `certification` / `competition` / `publication` / `talk`), issuer → organization, date, url, credentialId, image, description, highlighted |
 | `organization` | name, logo (light + dark variants), url, showInLogoGrid |
 | `testimonial` | quote, author, authorRole, organization, avatar, project → project, published |
 | `post` | title, slug, excerpt, cover, publishedAt, tags[], body, seo. **One document per language** (`@sanity/document-internationalization`), because posts are long |
@@ -103,7 +103,7 @@ Ask before adding anything else.
 | `/` | `homePage.sections[]` |
 | `/projects` | all projects, filter by type and skill (React island) |
 | `/projects/[slug]` | case study, next/previous project |
-| `/about` | long bio, experience timeline, education, achievements, skills |
+| `/about` | long bio, experience timeline, education, achievements (3 per page, details in a dialog), skills |
 | `/blog`, `/blog/[slug]` | posts, RSS at `/rss.xml` and `/id/rss.xml` |
 | `/resume` | print-styled resume from CMS data |
 | `/resume.pdf` | the uploaded override if `useOverride`, else a PDF generated at build with `@react-pdf/renderer` |
@@ -123,7 +123,8 @@ Each has `enabled`, `anchorId`, optional heading override.
 | `logosSection` | organizations with `showInLogoGrid` | partners grid |
 | `skillsSection` | skills grouped by category | numbered service cards |
 | `experienceSection` | latest N experience items, link to /about | — |
-| `educationSection` / `achievementsSection` | latest N items | — |
+| `educationSection` | latest N items | — |
+| `achievementsSection` | highlighted first, then newest, limited to N; a row opens its details in a dialog | — |
 | `githubSection` | contributions + top languages, fetched at build with `GITHUB_TOKEN` | — |
 | `testimonialsSection` | published testimonials | testimonials |
 | `latestPostsSection` | latest N posts in the current locale | blog |

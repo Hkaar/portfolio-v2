@@ -98,6 +98,13 @@
 		"pagination": "Halaman pengalaman",
 		"page": "Halaman {page} dari {total}"
 	},
+	"achievements": {
+		"open": "Lihat detail: {title}",
+		"prev": "Sebelumnya",
+		"next": "Berikutnya",
+		"pagination": "Halaman pencapaian",
+		"page": "Halaman {page} dari {total}"
+	},
 	"blog": {
 		"title": "Blog",
 		"intro": "Catatan tentang produk, desain, dan membangun sesuatu.",
