@@ -119,7 +119,7 @@
 		"publishedOn": "Diterbitkan {date}",
 		"allPosts": "Semua tulisan",
 		"search": "Cari tulisan",
-		"searchPlaceholder": "Cari berdasarkan judul, topik, atau tag…",
+		"searchPlaceholder": "Cari tulisan…",
 		"filters": "Filter",
 		"resultCount": "Menampilkan {count} dari {total} tulisan",
 		"noResults": "Tidak ada tulisan yang cocok."
@@ -146,7 +146,7 @@
 		"clear": "Hapus filter",
 		"view": "Lihat proyek",
 		"search": "Cari proyek",
-		"searchPlaceholder": "Cari berdasarkan judul, keahlian, atau peran…",
+		"searchPlaceholder": "Cari proyek…",
 		"filters": "Filter",
 		"types": {
 			"product": "Produk",

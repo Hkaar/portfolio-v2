@@ -119,7 +119,7 @@
 		"publishedOn": "Published {date}",
 		"allPosts": "All posts",
 		"search": "Search posts",
-		"searchPlaceholder": "Search by title, topic or tag…",
+		"searchPlaceholder": "Search posts…",
 		"filters": "Filters",
 		"resultCount": "Showing {count} of {total} posts",
 		"noResults": "No posts match your search."
@@ -146,7 +146,7 @@
 		"clear": "Clear filters",
 		"view": "View project",
 		"search": "Search projects",
-		"searchPlaceholder": "Search by title, skill or role…",
+		"searchPlaceholder": "Search projects…",
 		"filters": "Filters",
 		"types": {
 			"product": "Product",
