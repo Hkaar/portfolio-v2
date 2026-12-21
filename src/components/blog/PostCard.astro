@@ -6,8 +6,8 @@ import { formatPostDate } from '../../lib/blog/model.ts';
 import { getUi, localePath, t, type Locale } from '../../lib/i18n/index.ts';
 import type { BlogPost } from '../../lib/blog/model.ts';
 
-type Props = { post: BlogPost; locale: Locale };
-const { post, locale } = Astro.props;
+type Props = { post: BlogPost; locale: Locale; priority?: boolean };
+const { post, locale, priority = false } = Astro.props;
 const ui = getUi(locale);
 const href = localePath(`/blog/${post.slug}`, locale);
 ---
@@ -20,6 +20,8 @@ const href = localePath(`/blog/${post.slug}`, locale);
 				alt={t(post.cover.alt, locale)}
 				widths={[640, 960]}
 				sizes="(min-width: 768px) 50vw, 100vw"
+				loading={priority ? 'eager' : 'lazy'}
+				fetchpriority={priority ? 'high' : 'auto'}
 				class="w-full rounded-lg object-cover"
 			/>
 		)}
