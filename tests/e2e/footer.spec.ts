@@ -11,15 +11,17 @@ for (const { path, contact } of locales) {
 			await page.goto(path);
 			const footer = page.locator('footer');
 			await expect(footer.locator('nav').first().locator('a')).toHaveCount(5);
-			await expect(footer.locator('[data-slot="button"]')).toHaveAttribute('href', contact);
-			await expect(footer.locator('a[href$="/resume"]')).toHaveCount(1);
+			await expect(footer.locator(`a[data-slot="button"][href="${contact}"]`)).toHaveCount(1);
+			await expect(footer.locator('a[data-slot="button"][href$="/resume"]')).toHaveCount(1);
 			await expect(footer.locator('p[aria-hidden="true"]')).toHaveCount(1);
 		});
 
 		test('stays inside the viewport on desktop', async ({ page }) => {
 			await page.setViewportSize({ width: 1280, height: 720 });
 			await page.goto(path);
-			const box = await page.locator('footer [data-slot="button"]').boundingBox();
+			const box = await page
+				.locator(`footer a[href="${contact}"][data-slot="button"]`)
+				.boundingBox();
 			expect(box).not.toBeNull();
 			expect(box!.x + box!.width).toBeLessThanOrEqual(1280 - 16);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

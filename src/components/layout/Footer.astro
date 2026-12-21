@@ -70,11 +70,11 @@ const contactHref = localePath('/contact', locale);
 				</div>
 			</div>
 		</div>
-		<div class="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm opacity-70">
-			<p>{rights}</p>
-			<a href={resumeHref} class="hover:underline">
+		<div class="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+			<p class="text-sm opacity-70">{rights}</p>
+			<ButtonLink href={resumeHref} variant="secondary" size="sm" arrow>
 				{ui.nav.resume}
-			</a>
+			</ButtonLink>
 		</div>
 		<p aria-hidden="true" class="mt-10 font-display text-display break-words text-background">
 			{name}
