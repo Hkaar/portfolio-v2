@@ -43,6 +43,35 @@ test('about paginates 5 achievements three at a time', async ({ page }) => {
 	await expect(visible).toHaveCount(3);
 });
 
+test('Previous/Next step through the items without closing the dialog', async ({ page }) => {
+	await page.goto('/');
+	const rows = page.locator(`${SECTION} [data-achievement-item]`);
+	await rows.first().scrollIntoViewIfNeeded();
+	await rows.first().locator('h3').click();
+	const dialog = page.locator('[data-achievement-dialog]');
+	const count = dialog.locator('[data-achievement-count]');
+	const prev = dialog.locator('[data-achievement-step="prev"]');
+	const next = dialog.locator('[data-achievement-step="next"]');
+	const title = dialog.locator('[data-achievement-detail]:visible h2');
+	await expect(count).toHaveText('1 of 3');
+	await expect(prev).toBeDisabled();
+	const first = await title.textContent();
+
+	await next.click();
+	await expect(count).toHaveText('2 of 3');
+	await expect(title).not.toHaveText(first ?? '');
+	await expect(dialog).toHaveAttribute('aria-labelledby', (await title.getAttribute('id')) ?? '');
+
+	await next.click();
+	await expect(count).toHaveText('3 of 3');
+	await expect(next).toBeDisabled();
+	await expect(prev).toBeFocused();
+
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(rows.nth(2).locator('[data-achievement-open]')).toBeFocused();
+});
+
 test('a row opens its details in a modal and Escape returns focus', async ({ page }) => {
 	await page.goto('/');
 	const row = page.locator(`${SECTION} [data-achievement-item]`).nth(2);

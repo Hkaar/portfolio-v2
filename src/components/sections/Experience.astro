@@ -3,6 +3,7 @@ import SectionShell from './SectionShell.astro';
 import ButtonLink from '../ui/ButtonLink.astro';
 import { buttonVariants } from '../ui/button.tsx';
 import Chevron from '../ui/Chevron.astro';
+import DetailDialog from '../ui/DetailDialog.astro';
 import { getUi, interpolate, localePath, type Locale } from '../../lib/i18n/index.ts';
 import { pageCount } from '../../lib/pagination.ts';
 
@@ -133,64 +134,60 @@ const range = (item: Item, fmt: Intl.DateTimeFormat) => {
 		</div>
 	)}
 
-	<!-- Never put flex/grid display classes on the <dialog>: they would override its closed display: none. -->
-	<dialog
-		data-experience-dialog
-		aria-label={heading ?? ui.resume.experience}
-		class="m-auto w-[min(92vw,40rem)] rounded-panel border border-border bg-card p-0 text-card-foreground backdrop:bg-background/80 backdrop:backdrop-blur-sm"
+	<DetailDialog
+		name="experience"
+		label={heading ?? ui.resume.experience}
+		closeLabel={ui.common.close}
+		prevLabel={ui.experience.prev}
+		nextLabel={ui.experience.next}
+		countTemplate={ui.common.itemOf}
 	>
-		<div class="flex max-h-[85vh] flex-col">
-			<div class="flex justify-end px-4 pt-4">
-				<button
-					type="button"
-					data-experience-close
-					aria-label={ui.common.close}
-					class="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground hover:bg-background"
-				>
-					<span aria-hidden="true">×</span>
-				</button>
-			</div>
-			<div data-lenis-prevent data-experience-scroll class="overflow-y-auto px-6 pt-2 pb-8 md:px-8">
-				{items.map((item) => (
-					<article data-experience-detail={item.id} hidden class="flex flex-col gap-6">
-						<header class="flex flex-col gap-2">
-							<p class="text-sm text-muted-foreground">
-								{range(item, monthFmt)}
-								{item.location && ` · ${item.location}`}
-							</p>
-							<h2 id={`experience-title-${item.id}`} class="font-display text-h3 text-foreground">
-								{item.role}
-							</h2>
-							{item.company && (
-								<p class="text-lg text-muted-foreground">
-									{item.companyUrl ? (
-										<a
-											href={item.companyUrl}
-											target="_blank"
-											rel="noopener noreferrer"
-											class="underline underline-offset-4 hover:text-foreground"
-										>
-											{item.company}
-										</a>
-									) : (
-										item.company
-									)}
-								</p>
+		{items.map((item) => (
+			<article data-experience-detail={item.id} hidden class="flex flex-col gap-8">
+				<header class="flex flex-col gap-4">
+					<p class="w-fit rounded-full border border-border px-3 py-1 text-sm tabular-nums text-muted-foreground">
+						{range(item, monthFmt)}
+						{item.location && ` · ${item.location}`}
+					</p>
+					<h2
+						id={`experience-title-${item.id}`}
+						class="font-display text-h2 leading-none text-foreground"
+					>
+						{item.role}
+					</h2>
+					{item.company && (
+						<p class="text-lg text-muted-foreground">
+							{item.companyUrl ? (
+								<a
+									href={item.companyUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="underline underline-offset-4 hover:text-foreground"
+								>
+									{item.company}
+								</a>
+							) : (
+								item.company
 							)}
-						</header>
-						{item.bullets.length > 0 && (
-							<div class="flex flex-col gap-3">
-								<h3 class="text-sm text-muted-foreground">{ui.experience.highlights}</h3>
-								<ul class="flex list-disc flex-col gap-2 pl-5 text-foreground">
-									{item.bullets.map((bullet) => (
-										<li>{bullet}</li>
-									))}
-								</ul>
-							</div>
-						)}
-					</article>
-				))}
-			</div>
-		</div>
-	</dialog>
+						</p>
+					)}
+				</header>
+				{item.bullets.length > 0 && (
+					<div class="flex flex-col gap-4 border-t border-border pt-6">
+						<h3 class="text-sm text-muted-foreground">{ui.experience.highlights}</h3>
+						<ul class="flex flex-col text-foreground">
+							{item.bullets.map((bullet, i) => (
+								<li class="grid grid-cols-[2rem_1fr] gap-3 border-t border-border py-3 first:border-t-0">
+									<span aria-hidden="true" class="tabular-nums text-muted-foreground">
+										{String(i + 1).padStart(2, '0')}
+									</span>
+									<span>{bullet}</span>
+								</li>
+							))}
+						</ul>
+					</div>
+				)}
+			</article>
+		))}
+	</DetailDialog>
 </SectionShell>

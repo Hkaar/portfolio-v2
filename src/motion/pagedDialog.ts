@@ -16,15 +16,45 @@ export function initPagedDialog(name: string): () => void {
 	const dialogSelector = `[data-${name}-dialog]`;
 	let opener: HTMLElement | null = null;
 
-	const openDetails = (button: HTMLElement, dialog: HTMLDialogElement) => {
-		const id = button.getAttribute(`data-${name}-open`);
-		dialog.querySelectorAll<HTMLElement>(`[data-${name}-detail]`).forEach((article) => {
-			article.hidden = article.getAttribute(`data-${name}-detail`) !== id;
+	let current = 0;
+
+	const articlesOf = (dialog: HTMLDialogElement) => [
+		...dialog.querySelectorAll<HTMLElement>(`[data-${name}-detail]`),
+	];
+
+	// Shows one detail article and syncs the label, counter, step buttons and scroll position.
+	const showDetail = (dialog: HTMLDialogElement, index: number) => {
+		const articles = articlesOf(dialog);
+		articles.forEach((article, i) => {
+			article.hidden = i !== index;
 		});
+		const id = articles[index]?.getAttribute(`data-${name}-detail`);
+		dialog.setAttribute('aria-labelledby', `${name}-title-${id}`);
 		const scroller = dialog.querySelector<HTMLElement>(`[data-${name}-scroll]`);
 		if (scroller) scroller.scrollTop = 0;
-		dialog.setAttribute('aria-labelledby', `${name}-title-${id}`);
+		const count = dialog.querySelector<HTMLElement>(`[data-${name}-count]`);
+		if (count) {
+			count.textContent = (count.dataset.template ?? '')
+				.replace('{current}', String(index + 1))
+				.replace('{total}', String(articles.length));
+		}
+		const prev = dialog.querySelector<HTMLButtonElement>(`[data-${name}-step="prev"]`);
+		const next = dialog.querySelector<HTMLButtonElement>(`[data-${name}-step="next"]`);
+		if (prev) prev.disabled = index === 0;
+		if (next) next.disabled = index === articles.length - 1;
+		current = index;
+		// Focus returns to the shown item's row on close, unless that row is on a hidden list page.
+		const row = document.querySelector<HTMLElement>(`[data-${name}-open="${id}"]`);
+		if (row && !row.closest('[hidden]')) opener = row;
+	};
+
+	const openDetails = (button: HTMLElement, dialog: HTMLDialogElement) => {
+		const id = button.getAttribute(`data-${name}-open`);
+		const index = articlesOf(dialog).findIndex(
+			(article) => article.getAttribute(`data-${name}-detail`) === id,
+		);
 		opener = button;
+		showDetail(dialog, Math.max(index, 0));
 		dialog.showModal();
 	};
 
@@ -35,6 +65,20 @@ export function initPagedDialog(name: string): () => void {
 			const dialog = document.querySelector<HTMLDialogElement>(dialogSelector);
 			if (!dialog) return;
 			if (dialog.open) {
+				const step = target?.closest<HTMLButtonElement>(`[data-${name}-step]`);
+				if (step) {
+					const forward = step.getAttribute(`data-${name}-step`) === 'next';
+					showDetail(dialog, current + (forward ? 1 : -1));
+					// The clicked button may have just become disabled; move focus so it is never lost.
+					if (step.disabled) {
+						dialog
+							.querySelector<HTMLButtonElement>(
+								`[data-${name}-step="${forward ? 'prev' : 'next'}"]`,
+							)
+							?.focus();
+					}
+					return;
+				}
 				// A click on the <dialog> element itself lands on the backdrop, not on its content.
 				if (event.target === dialog || target?.closest(`[data-${name}-close]`)) dialog.close();
 				return;

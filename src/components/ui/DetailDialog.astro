@@ -1,0 +1,118 @@
+---
+import Chevron from './Chevron.astro';
+import { buttonVariants } from './button.tsx';
+
+type Props = {
+	/** Data-attribute prefix. Matches `initPagedDialog(name)`. */
+	name: 'experience' | 'achievement';
+	/** Dialog `aria-label`. */
+	label: string;
+	closeLabel: string;
+	prevLabel: string;
+	nextLabel: string;
+	/** Counter text with `{current}` and `{total}` placeholders. */
+	countTemplate: string;
+};
+const { name, label, closeLabel, prevLabel, nextLabel, countTemplate } = Astro.props;
+
+const ROUND =
+	'inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+const STEP = buttonVariants({ variant: 'outline', size: 'sm' });
+// Astro cannot interpolate attribute names, so each data attribute is spread from an object.
+const attr = (suffix: string, value = '') => ({ [`data-${name}-${suffix}`]: value });
+---
+
+<!-- Never put flex/grid display classes on the <dialog>: they would override its closed display: none. -->
+<!-- All content sits in the inner div, so a click whose target is the <dialog> itself is a backdrop click. -->
+<dialog
+	data-detail-dialog
+	{...attr('dialog')}
+	aria-label={label}
+	class="m-auto w-[min(94vw,44rem)] max-w-none rounded-panel border border-border bg-background p-0 text-foreground shadow-2xl"
+>
+	<div class="flex max-h-[85dvh] flex-col">
+		<div class="flex items-center justify-end border-b border-border px-5 py-3 md:px-8">
+			<button type="button" {...attr('close')} aria-label={closeLabel} class={ROUND}>
+				<svg
+					class="size-4"
+					aria-hidden="true"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M18 6 6 18M6 6l12 12"></path>
+				</svg>
+			</button>
+		</div>
+		<div
+			data-lenis-prevent
+			{...attr('scroll')}
+			class="min-h-0 overflow-y-auto px-5 py-8 md:px-8 md:py-10"
+		>
+			<slot />
+		</div>
+		<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-border px-5 py-3 md:px-8">
+			<button type="button" data-slot="button" {...attr('step', 'prev')} class={STEP}>
+				<Chevron direction="left" class="size-4" />
+				{prevLabel}
+			</button>
+			<p
+				{...attr('count')}
+				data-template={countTemplate}
+				aria-live="polite"
+				class="order-first w-full text-center text-sm whitespace-nowrap tabular-nums text-muted-foreground sm:order-none sm:w-auto"
+			></p>
+			<button type="button" data-slot="button" {...attr('step', 'next')} class={STEP}>
+				{nextLabel}
+				<Chevron direction="right" class="size-4" />
+			</button>
+		</div>
+	</div>
+</dialog>
+
+<style is:global>
+	/* Open and close animate through the native <dialog>: @starting-style gives the entry state, and
+	   `allow-discrete` on display/overlay keeps the dialog and backdrop painted while they fade out. */
+	dialog[data-detail-dialog] {
+		opacity: 0;
+		transform: translateY(1rem) scale(0.97);
+		transition:
+			opacity 0.3s ease,
+			transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+			overlay 0.4s allow-discrete,
+			display 0.4s allow-discrete;
+	}
+	dialog[data-detail-dialog][open] {
+		opacity: 1;
+		transform: none;
+	}
+	@starting-style {
+		dialog[data-detail-dialog][open] {
+			opacity: 0;
+			transform: translateY(1rem) scale(0.97);
+		}
+	}
+
+	dialog[data-detail-dialog]::backdrop {
+		background-color: transparent;
+		backdrop-filter: blur(0);
+		transition:
+			background-color 0.3s ease,
+			backdrop-filter 0.3s ease,
+			overlay 0.3s allow-discrete,
+			display 0.3s allow-discrete;
+	}
+	dialog[data-detail-dialog][open]::backdrop {
+		background-color: color-mix(in srgb, var(--bg) 30%, transparent);
+		backdrop-filter: blur(4px);
+	}
+	@starting-style {
+		dialog[data-detail-dialog][open]::backdrop {
+			background-color: transparent;
+			backdrop-filter: blur(0);
+		}
+	}
+</style>

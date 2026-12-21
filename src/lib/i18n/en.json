@@ -17,6 +17,7 @@
 		"pagePosition": "Page position",
 		"play": "Play showreel",
 		"close": "Close",
+		"itemOf": "{current} of {total}",
 		"skipToContent": "Skip to content",
 		"menu": "Menu",
 		"menuClose": "Close menu",
