@@ -1,5 +1,4 @@
 ---
-import Card from '../ui/Card.astro';
 import Pill from '../ui/Pill.astro';
 import SectionShell from './SectionShell.astro';
 import { getUi, type Locale } from '../../lib/i18n/index.ts';
@@ -24,47 +23,44 @@ const updated = status.updatedAt ? new Date(status.updatedAt) : null;
 const updatedAbsolute = updated
 	? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(updated)
 	: null;
+const rows = [
+	[ui.status.building, status.building],
+	[ui.status.learning, status.learning],
+	[ui.status.basedIn, status.basedIn],
+].filter(([, value]) => value) as [string, string][];
 ---
 
 <SectionShell anchorId={anchorId} type="statusSection" heading={heading}>
-	<Card class="flex flex-col gap-6">
-		<div class="flex flex-wrap items-center gap-3">
-			{status.availability && <Pill dot>{ui.status[status.availability]}</Pill>}
-			{updated && (
-				<time
-					datetime={updated.toISOString()}
-					data-relative
-					data-locale={locale}
-					data-ago={ui.common.updatedAgo}
-					data-just-now={ui.common.updatedJustNow}
-					class="text-sm text-muted-foreground"
-				>
-					{updatedAbsolute}
-				</time>
-			)}
+	<div class="draw-line grid gap-8 border-b border-border pt-8 pb-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+		<div class="flex flex-col gap-6">
+			<div class="flex flex-wrap items-center gap-3">
+				{status.availability && <Pill>{ui.status[status.availability]}</Pill>}
+				{updated && (
+					<time
+						datetime={updated.toISOString()}
+						data-relative
+						data-locale={locale}
+						data-ago={ui.common.updatedAgo}
+						data-just-now={ui.common.updatedJustNow}
+						class="text-sm text-muted-foreground"
+					>
+						{updatedAbsolute}
+					</time>
+				)}
+			</div>
+			{status.headline && <p class="font-display text-h2 text-foreground">{status.headline}</p>}
 		</div>
-		{status.headline && <p class="font-display text-h2 text-foreground">{status.headline}</p>}
-		<dl class="grid gap-6 sm:grid-cols-3">
-			{status.building && (
-				<div>
-					<dt class="text-sm text-muted-foreground">{ui.status.building}</dt>
-					<dd class="text-foreground">{status.building}</dd>
-				</div>
-			)}
-			{status.learning && (
-				<div>
-					<dt class="text-sm text-muted-foreground">{ui.status.learning}</dt>
-					<dd class="text-foreground">{status.learning}</dd>
-				</div>
-			)}
-			{status.basedIn && (
-				<div>
-					<dt class="text-sm text-muted-foreground">{ui.status.basedIn}</dt>
-					<dd class="text-foreground">{status.basedIn}</dd>
-				</div>
-			)}
-		</dl>
-	</Card>
+		{rows.length > 0 && (
+			<dl class="flex flex-col gap-6 self-end">
+				{rows.map(([label, value]) => (
+					<div class="flex flex-col gap-1 border-t border-border pt-3 first:border-t-0 first:pt-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+						<dt class="text-sm text-muted-foreground">{label}</dt>
+						<dd class="text-foreground sm:text-right">{value}</dd>
+					</div>
+				))}
+			</dl>
+		)}
+	</div>
 </SectionShell>
 
 <script>
