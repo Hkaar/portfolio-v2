@@ -5,8 +5,9 @@ test.describe('home', () => {
 		const response = await page.goto('/');
 		expect(response?.status()).toBe(200);
 		await expect(page.locator('h1')).toContainText('Hkaar');
-		// Seed has 13 enabled sections; githubSection is not rendered until M7.
-		await expect(page.locator('[data-section]')).toHaveCount(12);
+		// Seed has 11 enabled sections; githubSection is not rendered until M7.
+		await expect(page.locator('[data-section]')).toHaveCount(10);
+		await expect(page.locator('[data-hero-intro="meta"]')).toContainText('Product Engineer');
 	});
 
 	test('Indonesian home renders under /id/', async ({ page }) => {
@@ -14,6 +15,7 @@ test.describe('home', () => {
 		expect(response?.status()).toBe(200);
 		await expect(page.locator('h1')).toContainText('Hkaar');
 		await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+		await expect(page.locator('[data-hero-intro="meta"]')).toContainText('Product Engineer');
 	});
 
 	test('every rendered section has a unique anchor id', async ({ page }) => {

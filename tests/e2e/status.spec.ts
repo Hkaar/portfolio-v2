@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('home status renders as an editorial strip, not a card', async ({ page }) => {
-	await page.goto('/');
+test('about status renders as an editorial strip, not a card', async ({ page }) => {
+	await page.goto('/about');
 	const section = page.locator('section[data-section="statusSection"]');
 	await expect(section).toContainText('Open for product work');
 	const rows = section.locator('dl > div');
@@ -12,8 +12,17 @@ test('home status renders as an editorial strip, not a card', async ({ page }) =
 	await expect(section.locator('.rounded-panel')).toHaveCount(0);
 });
 
-test('indonesian status lists its facts', async ({ page }) => {
-	await page.goto('/id/');
+test('indonesian about status lists its facts', async ({ page }) => {
+	await page.goto('/id/about');
 	const section = page.locator('section[data-section="statusSection"]');
 	await expect(section.locator('dd').filter({ hasText: 'Jakarta' })).toHaveCount(1);
+});
+
+test('home has no status or stats section', async ({ page }) => {
+	for (const path of ['/', '/id/']) {
+		await page.goto(path);
+		await expect(
+			page.locator('section[data-section="statusSection"], section[data-section="statsSection"]'),
+		).toHaveCount(0);
+	}
 });

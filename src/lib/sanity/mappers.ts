@@ -43,8 +43,6 @@ export type RawHomePage = {
 
 export type SectionBase = { key: string; anchorId: string | null; heading: string | null };
 
-export type Metric = { value: string; label: string };
-
 export type ProjectCard = {
 	id: string;
 	href: string | null;
@@ -112,37 +110,6 @@ export function mapStatus(status: RawStatus, locale: Locale) {
 		basedIn: status.basedIn,
 		updatedAt: status.updatedAt,
 	};
-}
-
-export function mapStats(
-	raw: {
-		mode?: string | null;
-		metrics?: { value?: string | null; label: LocalizedField }[] | null;
-		computed?: { shipped: number; firstStart: string | null } | null;
-	},
-	locale: Locale,
-	now: Date = new Date(),
-): Metric[] | null {
-	const ui = getUi(locale);
-	let metrics: Metric[];
-	if (raw.mode === 'computed' && raw.computed) {
-		metrics = [];
-		if (raw.computed.shipped > 0) {
-			metrics.push({ value: String(raw.computed.shipped), label: ui.stats.shipped });
-		}
-		if (raw.computed.firstStart) {
-			const start = Number(raw.computed.firstStart.slice(0, 4));
-			const years = Math.max(1, now.getFullYear() - start);
-			metrics.push({ value: `${years}+`, label: ui.stats.years });
-		}
-	} else {
-		metrics = (raw.metrics ?? []).flatMap((m) => {
-			const value = m.value?.trim() ?? '';
-			const label = t(m.label, locale).trim();
-			return value && label ? [{ value, label }] : [];
-		});
-	}
-	return metrics.length > 0 ? metrics : null;
 }
 
 export function mapSkills(

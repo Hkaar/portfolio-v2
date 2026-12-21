@@ -2,7 +2,6 @@ import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { initCarousels } from './carousel.ts';
 import { initCoverReveal } from './coverReveal.ts';
-import { initCountUp } from './countUp.ts';
 import { initCtaScale } from './ctaScale.ts';
 import { initDrawLines } from './drawLines.ts';
 import { initExperience } from './experience.ts';
@@ -58,7 +57,6 @@ function start() {
 	initPageProgress(mm);
 	initLenis(mm);
 	initReveals(mm);
-	initCountUp(mm);
 	initDrawLines(mm);
 	initStagger(mm);
 	initGithubWave(mm);

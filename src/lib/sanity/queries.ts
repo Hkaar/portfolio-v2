@@ -60,14 +60,6 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 				"stack": stack[]->{ _id, name, "slug": slug.current }
 			}
 		},
-		_type == "statsSection" => {
-			mode,
-			"metrics": metrics[]{ value, label{en, id} },
-			"computed": {
-				"shipped": count(*[_type == "project"]),
-				"firstStart": *[_type == "experience"] | order(startDate asc)[0].startDate
-			}
-		},
 		_type == "skillsSection" => {
 			onlyFeatured,
 			"groups": *[_type == "skillCategory"] | order(orderRank) {
@@ -148,7 +140,10 @@ export const aboutPageQuery = defineQuery(`*[_type == "siteSettings"][0]{
 	"experience": ${EXPERIENCE_ITEMS},
 	"education": ${EDUCATION_ITEMS},
 	"achievements": ${ACHIEVEMENT_ITEMS},
-	"skillGroups": ${SKILL_GROUPS}
+	"skillGroups": ${SKILL_GROUPS},
+	"status": *[_type == "status"][0]{
+		availability, headline{en, id}, currentlyBuilding{en, id}, currentlyLearning{en, id}, basedIn, updatedAt
+	}
 }`);
 
 /** Everything the print resume and its PDF need, in one request. `includeSections` filters in the model. */

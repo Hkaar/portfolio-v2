@@ -5,6 +5,7 @@ import AchievementRow from '../components/sections/AchievementRow.astro';
 import Experience from '../components/sections/Experience.astro';
 import Education from '../components/sections/Education.astro';
 import Skills from '../components/sections/Skills.astro';
+import Status from '../components/sections/Status.astro';
 import SectionShell from '../components/sections/SectionShell.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
 import { buildAboutPage } from '../lib/about/model.ts';
@@ -48,6 +49,10 @@ const avatarAlt = t(page.avatar?.alt, locale);
 		</div>
 	</div>
 </SectionShell>
+
+{page.status && (
+	<Status anchorId="status" heading={ui.sections.status} locale={locale} status={page.status} />
+)}
 
 {page.longBio?.length ? (
 	<div class="mx-auto max-w-content px-gutter">

@@ -5,7 +5,9 @@ import {
 	mapEducation,
 	mapExperience,
 	mapSkills,
+	mapStatus,
 	type RawAltImage,
+	type RawStatus,
 } from '../sanity/mappers.ts';
 
 /** Raw `aboutPageQuery` result. `longBio` holds Portable Text blocks per locale. */
@@ -23,6 +25,7 @@ export type AboutPageData = {
 	education: Parameters<typeof mapEducation>[0]['items'];
 	achievements: Parameters<typeof mapAchievements>[0]['items'];
 	skillGroups: Parameters<typeof mapSkills>[0]['groups'];
+	status: RawStatus;
 };
 
 /** Everything `/about` renders, already localized. Empty sections are null. */
@@ -40,6 +43,7 @@ export type AboutPage = {
 	education: ReturnType<typeof mapEducation>;
 	achievements: ReturnType<typeof mapAchievements>;
 	skills: ReturnType<typeof mapSkills>;
+	status: ReturnType<typeof mapStatus>;
 };
 
 export function buildAboutPage(data: AboutPageData, locale: Locale): AboutPage {
@@ -59,5 +63,6 @@ export function buildAboutPage(data: AboutPageData, locale: Locale): AboutPage {
 		education: mapEducation({ items: data.education }, locale),
 		achievements: mapAchievements({ items: data.achievements }, locale),
 		skills: mapSkills({ groups: data.skillGroups }, locale),
+		status: mapStatus(data.status, locale),
 	};
 }

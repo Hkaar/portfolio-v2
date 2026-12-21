@@ -24,10 +24,6 @@
 		"present": "Present",
 		"years": "yrs"
 	},
-	"stats": {
-		"shipped": "Projects shipped",
-		"years": "Years of experience"
-	},
 	"status": {
 		"open-to-work": "Open to work",
 		"freelance": "Available for freelance",
@@ -73,7 +69,6 @@
 		"status": "Status",
 		"about": "About",
 		"featuredProjects": "Selected work",
-		"stats": "By the numbers",
 		"skills": "Skills",
 		"experience": "Experience",
 		"education": "Education",

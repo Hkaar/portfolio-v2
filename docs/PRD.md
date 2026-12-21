@@ -118,11 +118,9 @@ Each has `enabled`, `anchorId`, optional heading override.
 | Section | Source | Alture reference |
 |---|---|---|
 | `heroSection` | name, title, tagline, **media** (see 7.3), full showreel (Sanity file or YouTube/Vimeo URL, optional) shown in a modal | video hero + "Play showreel" |
-| `statusSection` | `status` singleton; "updated X ago" computed in the browser | contact card |
 | `aboutSection` | shortBio, avatar, CTA | "About us" |
 | `featuredProjectsSection` | featured projects or hand-picked refs, layout (`stack` / `grid`) | "Selected work" |
 | `logosSection` | organizations with `showInLogoGrid` | partners grid |
-| `statsSection` | manual metrics[] or computed (projects shipped, years of experience) | stats |
 | `skillsSection` | skills grouped by category | numbered service cards |
 | `experienceSection` | latest N experience items, link to /about | — |
 | `educationSection` / `achievementsSection` | latest N items | — |
@@ -130,6 +128,8 @@ Each has `enabled`, `anchorId`, optional heading override.
 | `testimonialsSection` | published testimonials | testimonials |
 | `latestPostsSection` | latest N posts in the current locale | blog |
 | `contactCtaSection` | heading, text, button | "Start your project" CTA |
+
+The `status` singleton (availability, "updated X ago" computed in the browser) is not a home section. `/about` renders it as a status strip under the intro block.
 
 ### 7.3 Hero media
 

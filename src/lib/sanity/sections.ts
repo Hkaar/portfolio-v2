@@ -8,8 +8,6 @@ import {
 	mapFeaturedProjects,
 	mapLatestPosts,
 	mapSkills,
-	mapStats,
-	mapStatus,
 	mapTestimonials,
 	type RawSection,
 	type RawStatus,
@@ -19,6 +17,7 @@ export type SectionContext = {
 	locale: Locale;
 	status: RawStatus;
 	name: string;
+	title: string | null;
 	tagline: string | null;
 	bio: string | null;
 	github: GithubStats | null;
@@ -45,16 +44,13 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 			return entry('Hero', {
 				...base,
 				name: ctx.name,
+				title: ctx.title,
 				tagline: ctx.tagline,
 				availability: ctx.status?.availability ?? null,
 				media: r.media,
 				showreelUrl: r.showreelUrl,
 				showreelFile: r.showreelFileUrl,
 			});
-		}
-		case 'statusSection': {
-			const status = mapStatus(ctx.status, ctx.locale);
-			return status ? entry('Status', { ...base, status }) : null;
 		}
 		case 'aboutSection': {
 			const r = raw as With<{ ctaLabel: LocalizedField }>;
@@ -67,10 +63,6 @@ export function buildSection(raw: RawSection, ctx: SectionContext): SectionEntry
 				ctx.locale,
 			);
 			return featured ? entry('FeaturedProjects', { ...base, ...featured }) : null;
-		}
-		case 'statsSection': {
-			const metrics = mapStats(raw as With<Parameters<typeof mapStats>[0]>, ctx.locale);
-			return metrics ? entry('Stats', { ...base, metrics }) : null;
 		}
 		case 'skillsSection': {
 			const groups = mapSkills(raw as With<Parameters<typeof mapSkills>[0]>, ctx.locale);

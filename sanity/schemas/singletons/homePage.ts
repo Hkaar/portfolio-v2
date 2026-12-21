@@ -3,10 +3,8 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 const SECTION_TYPES = [
 	'heroSection',
-	'statusSection',
 	'aboutSection',
 	'featuredProjectsSection',
-	'statsSection',
 	'skillsSection',
 	'experienceSection',
 	'educationSection',

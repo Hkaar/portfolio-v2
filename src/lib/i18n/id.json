@@ -24,10 +24,6 @@
 		"present": "Sekarang",
 		"years": "thn"
 	},
-	"stats": {
-		"shipped": "Proyek dirilis",
-		"years": "Tahun pengalaman"
-	},
 	"status": {
 		"open-to-work": "Terbuka untuk bekerja",
 		"freelance": "Tersedia untuk freelance",
@@ -73,7 +69,6 @@
 		"status": "Status",
 		"about": "Tentang",
 		"featuredProjects": "Karya pilihan",
-		"stats": "Dalam angka",
 		"skills": "Keahlian",
 		"experience": "Pengalaman",
 		"education": "Pendidikan",

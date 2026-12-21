@@ -420,7 +420,6 @@ function buildDocuments(): Doc[] {
 				media: { _type: 'heroMedia', type: 'placeholder', overlay: 'light' },
 				showreelUrl: 'https://vimeo.com/76979871',
 			},
-			{ _key: nextKey(), _type: 'statusSection', enabled: true, anchorId: 'status' },
 			{ _key: nextKey(), _type: 'aboutSection', enabled: true, anchorId: 'about' },
 			{
 				_key: nextKey(),
@@ -434,13 +433,6 @@ function buildDocuments(): Doc[] {
 					refTo('project-northwind-dashboard'),
 					refTo('project-brightline-scheduling'),
 				],
-			},
-			{
-				_key: nextKey(),
-				_type: 'statsSection',
-				enabled: true,
-				anchorId: 'stats',
-				mode: 'computed',
 			},
 			{
 				_key: nextKey(),

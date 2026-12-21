@@ -38,8 +38,6 @@ import { githubSection } from './sections/githubSection';
 import { heroSection } from './sections/heroSection';
 import { latestPostsSection } from './sections/latestPostsSection';
 import { skillsSection } from './sections/skillsSection';
-import { statsSection } from './sections/statsSection';
-import { statusSection } from './sections/statusSection';
 import { testimonialsSection } from './sections/testimonialsSection';
 import { homePage } from './singletons/homePage';
 import { resume } from './singletons/resume';
@@ -68,10 +66,8 @@ export const schemaTypes = [
 	theme,
 	// home page sections
 	heroSection,
-	statusSection,
 	aboutSection,
 	featuredProjectsSection,
-	statsSection,
 	skillsSection,
 	experienceSection,
 	educationSection,
