@@ -12,7 +12,7 @@ const NON_CREATABLE_TYPES: Record<string, true> = { contactMessage: true };
 
 export default defineConfig({
 	name: 'default',
-	title: 'Hkaar',
+	title: 'Shava Jaya',
 	projectId: 'yyulf4gn',
 	dataset,
 	basePath: '/studio',

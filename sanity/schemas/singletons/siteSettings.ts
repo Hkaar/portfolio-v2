@@ -13,6 +13,12 @@ export const siteSettings = defineType({
 			type: 'string',
 			validation: (rule) => rule.required(),
 		}),
+		defineField({
+			name: 'alias',
+			title: 'Dev alias',
+			type: 'string',
+			description: 'Optional handle you are also known by. Shown on About and in the footer.',
+		}),
 		defineField({ name: 'title', title: 'Title', type: 'localeString' }),
 		defineField({ name: 'tagline', title: 'Tagline', type: 'localeString' }),
 		defineField({ name: 'shortBio', title: 'Short bio', type: 'localeText' }),

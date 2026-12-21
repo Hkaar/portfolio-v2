@@ -4,7 +4,7 @@ test.describe('home', () => {
 	test('English home renders the hero and the seeded sections', async ({ page }) => {
 		const response = await page.goto('/');
 		expect(response?.status()).toBe(200);
-		await expect(page.locator('h1')).toContainText('Hkaar');
+		await expect(page.locator('h1')).toContainText('Shava');
 		// Seed has 11 enabled sections; githubSection is not rendered until M7.
 		await expect(page.locator('[data-section]')).toHaveCount(10);
 		await expect(page.locator('[data-hero-intro="meta"]')).toContainText('Product Engineer');
@@ -13,7 +13,7 @@ test.describe('home', () => {
 	test('Indonesian home renders under /id/', async ({ page }) => {
 		const response = await page.goto('/id/');
 		expect(response?.status()).toBe(200);
-		await expect(page.locator('h1')).toContainText('Hkaar');
+		await expect(page.locator('h1')).toContainText('Shava');
 		await expect(page.locator('html')).toHaveAttribute('lang', 'id');
 		await expect(page.locator('[data-hero-intro="meta"]')).toContainText('Product Engineer');
 	});
@@ -36,4 +36,14 @@ test.describe('home', () => {
 		await page.goto('/');
 		await expect(page.locator('html.lenis')).toHaveCount(1);
 	});
+});
+
+test('the dev alias shows on About and in the footer, in both locales', async ({ page }) => {
+	await page.goto('/about');
+	await expect(page.locator('h1')).toHaveText('About');
+	await expect(page.locator('main h2').first()).toHaveText('Shava Jaya');
+	await expect(page.locator('main')).toContainText('a.k.a. Hkaar');
+	await expect(page.locator('footer')).toContainText('a.k.a. Hkaar');
+	await page.goto('/id/about');
+	await expect(page.locator('main')).toContainText('alias Hkaar');
 });

@@ -208,7 +208,7 @@ const LOGO_SPECS: ImageSpec[] = ORGANIZATIONS.flatMap((org) => [
 
 const IMAGE_SPECS: ImageSpec[] = [
 	...LOGO_SPECS,
-	{ key: 'avatar', label: 'Hkaar', width: 400, height: 400, bg: '#d9d9d9', fg: '#111111' },
+	{ key: 'avatar', label: 'Shava Jaya', width: 400, height: 400, bg: '#d9d9d9', fg: '#111111' },
 	{
 		key: 'project-hkaar-cover',
 		label: 'Hkaar Portfolio',
@@ -351,7 +351,8 @@ function buildDocuments(): Doc[] {
 	docs.push({
 		_id: 'siteSettings',
 		_type: 'siteSettings',
-		name: 'Hkaar',
+		name: 'Shava Jaya',
+		alias: 'Hkaar',
 		title: loc({ en: 'Product Engineer', id: 'Product Engineer' }),
 		tagline: loc({
 			en: 'I build product interfaces that stay fast and easy to change.',
@@ -365,17 +366,17 @@ function buildDocuments(): Doc[] {
 			en: [
 				paragraph(
 					'normal',
-					'Hkaar builds products from the first prototype to the production system.',
+					'Shava builds products from the first prototype to the production system.',
 				),
 			],
 			id: [
 				paragraph(
 					'normal',
-					'Hkaar membangun produk dari prototipe pertama hingga sistem produksi.',
+					'Shava membangun produk dari prototipe pertama hingga sistem produksi.',
 				),
 			],
 		},
-		avatar: imageWithAlt('avatar', { en: 'Hkaar portrait', id: 'Potret Hkaar' }),
+		avatar: imageWithAlt('avatar', { en: 'Shava Jaya portrait', id: 'Potret Shava Jaya' }),
 		location: 'Jakarta, Indonesia',
 		timezone: 'Asia/Jakarta',
 		email: 'hello@example.com',
@@ -855,8 +856,8 @@ function buildDocuments(): Doc[] {
 			_id: 'testimonial-northwind',
 			_type: 'testimonial',
 			quote: locText({
-				en: 'Hkaar turned a messy brief into a dashboard our team uses daily.',
-				id: 'Hkaar mengubah brief yang berantakan menjadi dasbor yang dipakai tim setiap hari.',
+				en: 'Shava turned a messy brief into a dashboard our team uses daily.',
+				id: 'Shava mengubah brief yang berantakan menjadi dasbor yang dipakai tim setiap hari.',
 			}),
 			author: 'Dewi Lestari',
 			authorRole: loc({ en: 'Head of Operations', id: 'Kepala Operasional' }),

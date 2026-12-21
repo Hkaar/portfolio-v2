@@ -1,7 +1,7 @@
 import { defineQuery } from 'groq';
 
 export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
-	name, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme
+	name, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme
 }`);
 
 /** Availability status shown on the contact page. Null when no status document exists. */
@@ -134,7 +134,7 @@ const SKILL_GROUPS = `*[_type == "skillCategory"] | order(orderRank) {
 
 /** Long bio, avatar and the CV sections for `/about`. `longBio` is raw Portable Text per locale. */
 export const aboutPageQuery = defineQuery(`*[_type == "siteSettings"][0]{
-	name, title{en, id}, tagline{en, id}, shortBio{en, id}, location, email, socials,
+	name, alias, title{en, id}, tagline{en, id}, shortBio{en, id}, location, email, socials,
 	longBio{en, id},
 	"avatar": avatar{ "alt": alt{en, id}, "image": image{asset, hotspot, crop, "dims": asset->metadata.dimensions} },
 	"experience": ${EXPERIENCE_ITEMS},

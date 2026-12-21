@@ -9,7 +9,7 @@ import Status from '../components/sections/Status.astro';
 import SectionShell from '../components/sections/SectionShell.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
 import { buildAboutPage } from '../lib/about/model.ts';
-import { getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
+import { getUi, interpolate, localePath, t, type Locale } from '../lib/i18n/index.ts';
 import { loadAboutPage } from '../lib/sanity/loaders.ts';
 
 type Props = { locale: Locale };
@@ -21,20 +21,27 @@ const page = buildAboutPage(await loadAboutPage(), locale);
 const avatarAlt = t(page.avatar?.alt, locale);
 ---
 
-<SectionShell class="pt-10 md:pt-16" type="aboutSection" heading={ui.nav.about} anchorId="about">
+<!-- "About" is the page h1, so the name below it is an h2. SectionShell's own heading is always an h2. -->
+<SectionShell class="pt-10 md:pt-16" type="aboutSection" anchorId="about">
+	<h1 class="font-display text-h2 text-foreground" data-reveal="words">
+		{ui.nav.about}
+	</h1>
 	<div class="grid gap-10 md:grid-cols-[1fr_2fr] md:items-start">
 		{page.avatar?.image && (
 			<Img
 				image={page.avatar.image}
 				alt={avatarAlt}
 				widths={[320, 640]}
-				sizes="(min-width: 768px) 320px, 60vw"
+				sizes="(min-width: 768px) 320px, 12rem"
 				ratio={1}
-				class="rounded-card"
+				class="w-48 rounded-card md:w-full"
 			/>
 		)}
 		<div class="flex flex-col gap-6">
-			<h1 class="font-display text-display text-foreground">{page.name}</h1>
+			<h2 class="font-display text-h1 text-foreground">{page.name}</h2>
+			{page.alias && (
+				<p class="text-muted-foreground">{interpolate(ui.common.alias, { alias: page.alias })}</p>
+			)}
 			{page.title && <p class="text-lg text-muted-foreground">{page.title}</p>}
 			{page.bio && <p class="text-foreground">{page.bio}</p>}
 			<div class="flex flex-wrap gap-3">

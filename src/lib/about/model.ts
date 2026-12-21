@@ -13,6 +13,7 @@ import {
 /** Raw `aboutPageQuery` result. `longBio` holds Portable Text blocks per locale. */
 export type AboutPageData = {
 	name: string | null;
+	alias: string | null;
 	title: LocalizedField;
 	tagline: LocalizedField;
 	shortBio: LocalizedField;
@@ -31,6 +32,7 @@ export type AboutPageData = {
 /** Everything `/about` renders, already localized. Empty sections are null. */
 export type AboutPage = {
 	name: string;
+	alias: string | null;
 	title: string | null;
 	tagline: string | null;
 	bio: string | null;
@@ -49,6 +51,7 @@ export type AboutPage = {
 export function buildAboutPage(data: AboutPageData, locale: Locale): AboutPage {
 	return {
 		name: data.name ?? '',
+		alias: data.alias?.trim() || null,
 		title: t(data.title, locale).trim() || null,
 		tagline: t(data.tagline, locale).trim() || null,
 		bio: t(data.shortBio, locale).trim() || null,

@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor and others) that w
 
 ## What this project is
 
-A personal portfolio site for **Hkaar**, a **Product Engineer**: one person who plans, designs (UI/UX) and builds products.
+A personal portfolio site for **Shava Jaya** (dev alias: Hkaar), a **Product Engineer**: one person who plans, designs (UI/UX) and builds products.
 The site shows projects (as full case studies), skills, experience, education, achievements, current status, bio, a blog and testimonials.
 
 The site is **data-driven**:

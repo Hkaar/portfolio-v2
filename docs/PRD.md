@@ -1,10 +1,10 @@
 # PRD — Hkaar Portfolio
 
-Status: draft v1 · Owner: Hkaar · Last update: 2026-12-20
+Status: draft v1 · Owner: Shava Jaya · Last update: 2026-12-20
 
 ## 1. Summary
 
-A bilingual (English / Indonesian) portfolio site for Hkaar, a Product Engineer.
+A bilingual (English / Indonesian) portfolio site for Shava Jaya, a Product Engineer.
 All content, the home page section order and the theme come from Sanity.
 The site is a static Astro build on Vercel. A publish in Sanity starts a new build.
 The visual style follows the Alture Webflow template (https://alture-template.webflow.io/): bold type, media hero (placeholder, image or video), mouse trail, heavy scroll motion.
@@ -12,7 +12,7 @@ Screenshots and a motion recording of the template live in `docs/inspo/`. They a
 
 ## 2. Goals
 
-- G1. Show Hkaar as a person who takes a product **from plan to design to build**. Case studies show all three stages.
+- G1. Show Shava Jaya as a person who takes a product **from plan to design to build**. Case studies show all three stages.
 - G2. Recruiters and clients find the key facts in under 30 seconds: role, current status, top projects, contact.
 - G3. The developer updates **any** content, section order or theme in the Studio, with no code change.
 - G4. Fast and accessible, even with heavy motion (see section 8).
@@ -48,7 +48,7 @@ Screenshots and a motion recording of the template live in `docs/inspo/`. They a
 
 | Type | Fields |
 |---|---|
-| `siteSettings` | name, title ("Product Engineer"), tagline, shortBio (localeText), longBio (localeBlock), avatar, location, timezone, email, socials[] (platform, url), defaultSeo, **theme** |
+| `siteSettings` | name, alias (dev alias), title ("Product Engineer"), tagline, shortBio (localeText), longBio (localeBlock), avatar, location, timezone, email, socials[] (platform, url), defaultSeo, **theme** |
 | `theme` (object in siteSettings) | defaultMode (`dark` / `light` / `system`), **dark** colors and **light** colors (each: background, surface, text, mutedText, accent, accentContrast, border), displayFont (enum), bodyFont (enum), radius (enum), motionIntensity (`full` / `reduced`) |
 | `status` | availability (`open-to-work` / `freelance` / `busy` / `not-available`), headline (localeString), currentlyBuilding, currentlyLearning, basedIn, updatedAt |
 | `homePage` | sections[] (array of section objects, section 7), seo |
