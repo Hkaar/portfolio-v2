@@ -1,4 +1,5 @@
 ---
+import PageProgress from '../components/layout/PageProgress.astro';
 import SectionRenderer from '../components/sections/SectionRenderer.astro';
 import { loadGithubStats, loadHomePage, loadSiteSettings } from '../lib/sanity/loaders.ts';
 import { buildSection, type SectionContext, type SectionEntry } from '../lib/sanity/sections.ts';
@@ -22,6 +23,7 @@ const ctx: SectionContext = {
 	tagline: t(settings.tagline, locale).trim() || null,
 	bio: t(settings.shortBio, locale).trim() || null,
 	github: typeof githubUser === 'string' && githubUser ? await loadGithubStats(githubUser) : null,
+	email: settings.email ?? null,
 };
 
 const entries = (raw.sections ?? [])
@@ -29,4 +31,5 @@ const entries = (raw.sections ?? [])
 	.filter((entry): entry is SectionEntry => entry !== null);
 ---
 
+<PageProgress locale={locale} targets="main > section[data-section]" />
 <SectionRenderer entries={entries} />

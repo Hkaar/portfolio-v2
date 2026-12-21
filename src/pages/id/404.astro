@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ButtonLink from '../../components/ui/ButtonLink.astro';
-import Eyebrow from '../../components/ui/Eyebrow.astro';
 import { getUi } from '../../lib/i18n/index.ts';
 
 const ui = getUi('id');
@@ -9,7 +8,6 @@ const ui = getUi('id');
 
 <BaseLayout locale="id" title={ui.notFound.title} path="/404" noindex>
 	<section class="mx-auto flex max-w-content flex-col gap-6 px-gutter py-section">
-		<Eyebrow>404</Eyebrow>
 		<h1 class="font-display text-h1 text-foreground">{ui.notFound.heading}</h1>
 		<p class="max-w-prose text-muted-foreground">{ui.notFound.body}</p>
 		<div>

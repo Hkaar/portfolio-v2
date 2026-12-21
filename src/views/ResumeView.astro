@@ -1,5 +1,7 @@
 ---
 import ButtonLink from '../components/ui/ButtonLink.astro';
+import LinkArrow from '../components/ui/LinkArrow.astro';
+import Tag from '../components/ui/Tag.astro';
 import { getUi, localePath, type Locale } from '../lib/i18n/index.ts';
 import { buildResumeModel } from '../lib/resume/model.ts';
 import { loadResume } from '../lib/sanity/loaders.ts';
@@ -12,29 +14,30 @@ const { sections, headings } = model;
 const achievements = sections.achievements;
 ---
 
-<div class="no-print mb-8 flex flex-wrap items-center gap-3 border-b border-border pb-6">
-	<p class="mr-auto text-sm text-muted-foreground">{ui.resume.intro}</p>
-	<ButtonLink href={localePath('/resume.pdf', locale)} variant="outline">
-		{ui.resume.download}
-	</ButtonLink>
-	<button
-		type="button"
-		class="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm"
-		data-print
-	>
-		{ui.resume.print}
-	</button>
-</div>
+<div class="resume mx-auto flex max-w-content flex-col gap-12 px-gutter py-16 text-foreground md:py-24">
+	<div class="no-print flex flex-wrap items-center gap-3">
+		<p class="mr-auto text-sm text-muted-foreground">{ui.resume.intro}</p>
+		<ButtonLink href={localePath('/resume.pdf', locale)} dot>
+			{ui.resume.download}
+		</ButtonLink>
+		<ButtonLink variant="outline" data-print>
+			{ui.resume.print}
+		</ButtonLink>
+	</div>
 
-<article class="resume mx-auto flex max-w-3xl flex-col gap-6 text-foreground">
-	<div class="flex flex-col gap-1">
-		<h1 class="font-display text-display">{model.name}</h1>
-		{model.title && <p class="text-lg text-muted-foreground">{model.title}</p>}
-		<p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+	{/* A <div>, not <header>: the print stylesheet hides every <header>. */}
+	<div class="flex flex-col gap-2">
+		<h1 class="font-display text-h2 text-foreground">{model.name}</h1>
+		{model.title && <p class="font-display text-h3 text-muted-foreground">{model.title}</p>}
+		<p class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
 			{model.location && <span>{model.location}</span>}
-			{model.email && <a href={`mailto:${model.email}`}>{model.email}</a>}
+			{model.email && (
+				<a href={`mailto:${model.email}`} class="underline-offset-4 hover:underline">
+					{model.email}
+				</a>
+			)}
 			{model.links.map((link) => (
-				<a href={link.url} rel="me noopener">
+				<a href={link.url} rel="me noopener" class="underline-offset-4 hover:underline">
 					{link.label}
 				</a>
 			))}
@@ -42,143 +45,213 @@ const achievements = sections.achievements;
 	</div>
 
 	{sections.summary && (
-		<section class="resume-section">
-			<h2>{headings.summary}</h2>
-			<p>{sections.summary}</p>
+		<section class="resume-section draw-line grid gap-6 pt-10 md:grid-cols-[14rem_1fr] md:gap-10">
+			<h2 class="font-display text-h3 text-foreground">{headings.summary}</h2>
+			<div class="flex flex-col gap-8">
+				<p class="text-lg text-foreground">{sections.summary}</p>
+			</div>
 		</section>
 	)}
 
 	{sections.experience && (
-		<section class="resume-section">
-			<h2>{headings.experience}</h2>
-			{sections.experience.map((item) => (
-				<div class="resume-entry">
-					<p class="font-medium">
-						{item.role}
-						{item.company && <span> · {item.company}</span>}
-					</p>
-					<p class="text-sm text-muted-foreground">
-						{item.startLabel} – {item.endLabel}
-						{item.location && <span> · {item.location}</span>}
-					</p>
-					{item.bullets.length > 0 && (
-						<ul class="list-disc pl-5">
-							{item.bullets.map((bullet) => (
-								<li>{bullet}</li>
-							))}
-						</ul>
-					)}
-				</div>
-			))}
+		<section class="resume-section draw-line grid gap-6 pt-10 md:grid-cols-[14rem_1fr] md:gap-10">
+			<h2 class="font-display text-h3 text-foreground">{headings.experience}</h2>
+			<div class="flex flex-col gap-8">
+				{sections.experience.map((item) => (
+					<div class="resume-entry flex flex-col gap-2">
+						<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+							<h3 class="font-display text-xl text-foreground">
+								{item.role}
+								{item.company && <span class="text-muted-foreground"> · {item.company}</span>}
+							</h3>
+							<p class="text-sm tabular-nums text-muted-foreground">
+								{item.startLabel} – {item.endLabel}
+							</p>
+						</div>
+						{item.location && <p class="text-sm text-muted-foreground">{item.location}</p>}
+						{item.bullets.length > 0 && (
+							<ul class="flex list-disc flex-col gap-2 pl-5 text-muted-foreground">
+								{item.bullets.map((bullet) => (
+									<li>{bullet}</li>
+								))}
+							</ul>
+						)}
+					</div>
+				))}
+			</div>
 		</section>
 	)}
 
 	{sections.education && (
-		<section class="resume-section">
-			<h2>{headings.education}</h2>
-			{sections.education.map((item) => (
-				<div class="resume-entry">
-					<p class="font-medium">
-						{item.degree}
-						{item.institution && <span> · {item.institution}</span>}
-					</p>
-					<p class="text-sm text-muted-foreground">{item.period}</p>
-					{item.note && <p>{item.note}</p>}
-				</div>
-			))}
+		<section class="resume-section draw-line grid gap-6 pt-10 md:grid-cols-[14rem_1fr] md:gap-10">
+			<h2 class="font-display text-h3 text-foreground">{headings.education}</h2>
+			<div class="flex flex-col gap-8">
+				{sections.education.map((item) => (
+					<div class="resume-entry flex flex-col gap-2">
+						<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+							<h3 class="font-display text-xl text-foreground">
+								{item.degree}
+								{item.institution && (
+									<span class="text-muted-foreground"> · {item.institution}</span>
+								)}
+							</h3>
+							<p class="text-sm tabular-nums text-muted-foreground">{item.period}</p>
+						</div>
+						{item.note && <p class="text-muted-foreground">{item.note}</p>}
+					</div>
+				))}
+			</div>
 		</section>
 	)}
 
 	{sections.skills && (
-		<section class="resume-section">
-			<h2>{headings.skills}</h2>
-			{sections.skills.map((group) => (
-				<p>
-					{group.title && <span class="font-medium">{group.title}: </span>}
-					{group.skills.join(', ')}
-				</p>
-			))}
+		<section class="resume-section draw-line grid gap-6 pt-10 md:grid-cols-[14rem_1fr] md:gap-10">
+			<h2 class="font-display text-h3 text-foreground">{headings.skills}</h2>
+			<div class="flex flex-col gap-8">
+				{sections.skills.map((group) => (
+					<div class="resume-entry flex flex-col gap-2">
+						{group.title && <p class="text-sm text-muted-foreground">{group.title}</p>}
+						<ul class="flex flex-wrap gap-2">
+							{group.skills.map((skill) => (
+								<li>
+									<Tag>{skill}</Tag>
+								</li>
+							))}
+						</ul>
+					</div>
+				))}
+			</div>
 		</section>
 	)}
 
 	{achievements && (
-		<section class="resume-section">
-			<h2>{headings.achievements}</h2>
-			{achievements.map((group) => (
-				<div class="resume-entry">
-					<p class="text-sm text-muted-foreground">{group.year}</p>
-					{group.items.map((item) => (
-						<p>
-							<span class="font-medium">{item.title}</span>
-							{item.issuer && <span> · {item.issuer}</span>}
-							{item.date && <span class="text-muted-foreground"> · {item.date}</span>}
-						</p>
-					))}
-				</div>
-			))}
+		<section class="resume-section draw-line grid gap-6 pt-10 md:grid-cols-[14rem_1fr] md:gap-10">
+			<h2 class="font-display text-h3 text-foreground">{headings.achievements}</h2>
+			<div class="flex flex-col gap-8">
+				{achievements.map((group) => (
+					<div class="resume-entry grid gap-2 md:grid-cols-[5rem_1fr] md:gap-6">
+						{group.year ? (
+							<p class="font-display text-xl tabular-nums text-muted-foreground">{group.year}</p>
+						) : (
+							<div class="hidden md:block" />
+						)}
+						<div class="flex flex-col gap-6">
+							{group.items.map((item) => (
+								<div class="flex flex-col gap-2">
+									<h3 class="font-display text-xl text-foreground">{item.title}</h3>
+									{[item.issuer, item.date].filter(Boolean).length > 0 && (
+										<p class="text-sm text-muted-foreground">
+											{[item.issuer, item.date].filter(Boolean).join(' · ')}
+										</p>
+									)}
+									{item.description && <p class="text-muted-foreground">{item.description}</p>}
+									{item.link?.label && (
+										<p>
+											<LinkArrow href={item.link.url}>{item.link.label}</LinkArrow>
+										</p>
+									)}
+								</div>
+							))}
+						</div>
+					</div>
+				))}
+			</div>
 		</section>
 	)}
 
 	{sections.projects && (
-		<section class="resume-section">
-			<h2>{headings.projects}</h2>
-			{sections.projects.map((project) => (
-				<div class="resume-entry">
-					<p class="font-medium">
-						{project.href ? <a href={project.href}>{project.title}</a> : project.title}
-						{project.year && <span class="text-muted-foreground"> · {project.year}</span>}
-					</p>
-					<p>{project.summary}</p>
-					{project.stack.length > 0 && (
-						<p class="text-sm text-muted-foreground">{project.stack.join(', ')}</p>
-					)}
-				</div>
-			))}
+		<section class="resume-section draw-line grid gap-6 pt-10 md:grid-cols-[14rem_1fr] md:gap-10">
+			<h2 class="font-display text-h3 text-foreground">{headings.projects}</h2>
+			<div class="flex flex-col gap-8">
+				{sections.projects.map((project) => (
+					<div class="resume-entry flex flex-col gap-2">
+						<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+							<h3 class="font-display text-xl text-foreground">
+								{project.href ? (
+									<a href={project.href} class="underline-offset-4 hover:underline">
+										{project.title}
+									</a>
+								) : (
+									project.title
+								)}
+							</h3>
+							{project.year && (
+								<p class="text-sm tabular-nums text-muted-foreground">{project.year}</p>
+							)}
+						</div>
+						<p class="text-muted-foreground">{project.summary}</p>
+						{project.stack.length > 0 && (
+							<p class="text-sm text-muted-foreground">{project.stack.join(', ')}</p>
+						)}
+					</div>
+				))}
+			</div>
 		</section>
 	)}
-</article>
+</div>
 
 <script>
 	document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 </script>
 
 <style is:global>
-	.resume-section h2 {
-		font-family: var(--font-display, inherit);
-		font-size: 1.25rem;
-		border-bottom: 1px solid var(--color-border, #ccc);
-		padding-bottom: 0.25rem;
-		margin-bottom: 0.75rem;
-	}
-	.resume-entry {
-		margin-bottom: 0.75rem;
-	}
-
 	@page {
 		size: A4;
 		margin: 14mm;
 	}
 
+	/* Print is a separate black-on-white layout. !important beats the Tailwind utilities
+	   and the viewport-relative --text-* tokens, which make no sense on paper. */
 	@media print {
 		.no-print,
 		header,
 		footer,
-		nav {
+		nav,
+		[data-a11y-open],
+		[data-a11y-dialog],
+		[data-page-progress],
+		body > a.sr-only {
 			display: none !important;
 		}
 		body {
 			background: #fff !important;
-			color: #000 !important;
 		}
 		.resume,
 		.resume * {
 			color: #000 !important;
 			background: transparent !important;
 		}
+		.resume {
+			max-width: none !important;
+			padding: 0 !important;
+			gap: 8mm !important;
+			font-size: 10pt !important;
+		}
+		.resume h1 {
+			font-size: 26pt !important;
+			line-height: 1 !important;
+		}
+		.resume h2,
+		.resume h3 {
+			font-size: 11pt !important;
+			line-height: 1.3 !important;
+		}
+		.resume-section {
+			grid-template-columns: 32mm 1fr !important;
+			padding-top: 5mm !important;
+			gap: 6mm !important;
+		}
+		/* drawLines.ts tweens --line from 0 on scroll; unscrolled print would show no line.
+		   A border, not a background: browsers drop backgrounds unless "background graphics" is on. */
+		.resume .draw-line::before {
+			transform: none !important;
+			background: none !important;
+			height: 0 !important;
+			border-top: 0.5pt solid #999;
+		}
 		.resume a {
 			text-decoration: none;
 		}
-		.resume-section,
 		.resume-entry {
 			break-inside: avoid;
 		}

@@ -1,7 +1,9 @@
 ---
+import { buttonVariants } from '../components/ui/button.tsx';
+import { inputClasses } from '../components/ui/input.tsx';
+import { cn } from '../lib/utils.ts';
 import PostCard from '../components/blog/PostCard.astro';
 import TagList from '../components/blog/TagList.astro';
-import Eyebrow from '../components/ui/Eyebrow.astro';
 import { collectTags, postsWithTag, type BlogPost } from '../lib/blog/model.ts';
 import { getUi, interpolate, localePath, type Locale } from '../lib/i18n/index.ts';
 
@@ -18,21 +20,92 @@ const shown = activeTag ? postsWithTag(posts, activeTag.slug) : posts;
 const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name }) : ui.blog.title;
 ---
 
-<section class="mx-auto flex max-w-content flex-col gap-10 px-gutter py-section">
+<section class="mx-auto flex max-w-content flex-col gap-10 px-gutter pt-10 pb-section md:pt-16">
 	<header class="flex flex-col gap-6">
-		<Eyebrow>{ui.nav.blog}</Eyebrow>
 		<h1 class="font-display text-h1 text-foreground">{heading}</h1>
 		{!activeTag && <p class="max-w-prose text-lg text-muted-foreground">{ui.blog.intro}</p>}
-		<TagList tags={tags} locale={locale} activeSlug={activeTag?.slug} label={ui.blog.tags} />
+		{shown.length > 0 && (
+			<form role="search" data-post-search hidden class="flex gap-3">
+				<label class="relative flex-1">
+					<span class="sr-only">{ui.blog.search}</span>
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+					>
+						<circle cx="11" cy="11" r="8" />
+						<path d="m21 21-4.3-4.3" />
+					</svg>
+					<input
+						type="search"
+						data-post-search-input
+						placeholder={ui.blog.searchPlaceholder}
+						class={cn(inputClasses, 'h-11 pl-9')}
+					/>
+				</label>
+				<button
+					type="button"
+					data-post-filter-toggle
+					aria-expanded="true"
+					aria-controls="post-filters"
+					class={cn(buttonVariants({ variant: 'outline' }), 'h-11')}
+				>
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="size-4"
+					>
+						<path d="M10 5H3" />
+						<path d="M12 19H3" />
+						<path d="M14 3v4" />
+						<path d="M16 17v4" />
+						<path d="M21 12h-9" />
+						<path d="M21 19h-5" />
+						<path d="M21 5h-7" />
+						<path d="M8 10v4" />
+						<path d="M8 12H3" />
+					</svg>
+					{ui.blog.filters}
+				</button>
+			</form>
+		)}
+		<div id="post-filters" data-post-filters data-start-open={activeTag ? '' : undefined}>
+			<TagList tags={tags} locale={locale} activeSlug={activeTag?.slug} label={ui.blog.tags} />
+		</div>
 	</header>
 	{shown.length > 0 ? (
-		<ul class="grid gap-6 md:grid-cols-2">
-			{shown.map((post) => (
-				<li>
-					<PostCard post={post} locale={locale} />
-				</li>
-			))}
-		</ul>
+		<div class="flex flex-col gap-6">
+			<p
+				data-post-count
+				data-count-template={ui.blog.resultCount}
+				aria-live="polite"
+				class="text-sm text-muted-foreground empty:-mb-6"
+			></p>
+			<ul class="grid gap-6 md:grid-cols-2">
+				{shown.map((post) => (
+					<li
+						data-search={[post.title, post.excerpt ?? '', ...(post.tags ?? [])]
+							.join(' ')
+							.toLowerCase()}
+					>
+						<PostCard post={post} locale={locale} />
+					</li>
+				))}
+			</ul>
+			<p data-post-empty hidden class="text-muted-foreground">
+				{ui.blog.noResults}
+			</p>
+		</div>
 	) : (
 		<p class="text-muted-foreground">
 			{activeTag ? ui.blog.tagEmpty : ui.blog.empty}{' '}
@@ -43,4 +116,47 @@ const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name })
 			)}
 		</p>
 	)}
+	<script>
+		// Search is progressive enhancement: without JS the form stays hidden and all tag links show.
+		function initPostSearch() {
+			const form = document.querySelector<HTMLFormElement>('[data-post-search]');
+			if (!form) return;
+			const input = form.querySelector<HTMLInputElement>('[data-post-search-input]');
+			const toggle = form.querySelector<HTMLButtonElement>('[data-post-filter-toggle]');
+			const panel = document.querySelector<HTMLElement>('[data-post-filters]');
+			const count = document.querySelector<HTMLElement>('[data-post-count]');
+			const empty = document.querySelector<HTMLElement>('[data-post-empty]');
+			const items = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+			if (!input || !toggle || !panel || !count || !empty) return;
+
+			form.hidden = false;
+			// A tag page opens with the panel shown so the active tag stays visible.
+			panel.hidden = panel.dataset.startOpen === undefined;
+			toggle.setAttribute('aria-expanded', String(!panel.hidden));
+			form.addEventListener('submit', (event) => event.preventDefault());
+
+			toggle.addEventListener('click', () => {
+				panel.hidden = !panel.hidden;
+				toggle.setAttribute('aria-expanded', String(!panel.hidden));
+			});
+
+			input.addEventListener('input', () => {
+				const needle = input.value.trim().toLowerCase();
+				let visible = 0;
+				for (const item of items) {
+					const match = !needle || (item.dataset.search ?? '').includes(needle);
+					item.hidden = !match;
+					if (match) visible += 1;
+				}
+				empty.hidden = visible > 0;
+				// The live region stays in the DOM; only its text changes, so it is announced.
+				count.textContent = needle
+					? (count.dataset.countTemplate ?? '')
+							.replace('{count}', String(visible))
+							.replace('{total}', String(items.length))
+					: '';
+			});
+		}
+		document.addEventListener('astro:page-load', initPostSearch);
+	</script>
 </section>

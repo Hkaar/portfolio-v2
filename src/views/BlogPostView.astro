@@ -1,8 +1,9 @@
 ---
+import PageProgress from '../components/layout/PageProgress.astro';
 import Img from '../components/media/Img.astro';
 import Pill from '../components/ui/Pill.astro';
-import LinkArrow from '../components/ui/LinkArrow.astro';
-import Eyebrow from '../components/ui/Eyebrow.astro';
+import ButtonLink from '../components/ui/ButtonLink.astro';
+import Chevron from '../components/ui/Chevron.astro';
 import { formatPostDate, readingTime, type BlogPost } from '../lib/blog/model.ts';
 import { slugify } from '../lib/slug.ts';
 import { getUi, interpolate, localePath, t, type Locale } from '../lib/i18n/index.ts';
@@ -14,19 +15,18 @@ const minutes = readingTime(post.body);
 const tags = (post.tags ?? []).map((name) => ({ slug: slugify(name), name: name.trim() }));
 ---
 
-<article class="mx-auto flex max-w-content flex-col gap-10 px-gutter py-section">
-	<a
-		href={localePath('/blog', locale)}
-		class="text-sm text-muted-foreground underline-offset-4 hover:underline"
-	>
-		← {ui.blog.backToBlog}
-	</a>
+<PageProgress locale={locale} targets="main article :is(h1, h2)" />
+<article class="mx-auto flex max-w-content flex-col gap-10 px-gutter pt-10 pb-section md:pt-16">
+	<ButtonLink href={localePath('/blog', locale)} variant="outline" size="sm" class="self-start">
+		<Chevron direction="left" class="size-4" />
+		{ui.blog.backToBlog}
+	</ButtonLink>
 	<header class="flex max-w-prose flex-col gap-6">
-		<Eyebrow>
+		<p class="flex items-center gap-2 text-sm text-muted-foreground">
 			<time datetime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
 			<span aria-hidden="true">·</span>
 			<span>{interpolate(ui.blog.readingTime, { minutes })}</span>
-		</Eyebrow>
+		</p>
 		<h1 class="font-display text-h1 text-foreground">{post.title}</h1>
 		{post.excerpt && <p class="text-lg text-muted-foreground">{post.excerpt}</p>}
 		{tags.length > 0 && (
@@ -52,8 +52,5 @@ const tags = (post.tags ?? []).map((name) => ({ slug: slugify(name), name: name.
 	)}
 	<div class="mx-auto flex w-full max-w-prose flex-col gap-6">
 		<slot />
-	</div>
-	<div>
-		<LinkArrow href={localePath('/blog', locale)}>{ui.blog.allPosts}</LinkArrow>
 	</div>
 </article>

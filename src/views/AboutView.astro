@@ -1,6 +1,7 @@
 ---
 import Img from '../components/media/Img.astro';
 import PortableBody from '../components/portable/PortableBody.astro';
+import AchievementRow from '../components/sections/AchievementRow.astro';
 import Experience from '../components/sections/Experience.astro';
 import Education from '../components/sections/Education.astro';
 import Skills from '../components/sections/Skills.astro';
@@ -13,13 +14,14 @@ import { loadAboutPage } from '../lib/sanity/loaders.ts';
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
+const EXPERIENCE_PAGE_SIZE = 3;
 const ui = getUi(locale);
 const page = buildAboutPage(await loadAboutPage(), locale);
 const achievements = page.achievements ? groupByYear(page.achievements, locale) : null;
 const avatarAlt = t(page.avatar?.alt, locale);
 ---
 
-<SectionShell type="aboutSection" heading={ui.nav.about} anchorId="about">
+<SectionShell class="pt-10 md:pt-16" type="aboutSection" heading={ui.nav.about} anchorId="about">
 	<div class="grid gap-10 md:grid-cols-[1fr_2fr] md:items-start">
 		{page.avatar?.image && (
 			<Img
@@ -36,8 +38,8 @@ const avatarAlt = t(page.avatar?.alt, locale);
 			{page.title && <p class="text-lg text-muted-foreground">{page.title}</p>}
 			{page.bio && <p class="text-foreground">{page.bio}</p>}
 			<div class="flex flex-wrap gap-3">
-				<ButtonLink href={localePath('/resume', locale)} variant="outline">
-					{ui.resume.print}
+				<ButtonLink href={localePath('/resume', locale)} dot>
+					{ui.nav.resume}
 				</ButtonLink>
 				<ButtonLink href={localePath('/resume.pdf', locale)} variant="outline">
 					{ui.resume.download}
@@ -47,7 +49,11 @@ const avatarAlt = t(page.avatar?.alt, locale);
 	</div>
 </SectionShell>
 
-{page.longBio?.length ? <PortableBody blocks={page.longBio} locale={locale} /> : null}
+{page.longBio?.length ? (
+	<div class="mx-auto max-w-content px-gutter">
+		<PortableBody blocks={page.longBio} locale={locale} />
+	</div>
+) : null}
 
 {page.experience && (
 	<Experience
@@ -55,6 +61,7 @@ const avatarAlt = t(page.avatar?.alt, locale);
 		heading={ui.resume.experience}
 		locale={locale}
 		items={page.experience}
+		pageSize={EXPERIENCE_PAGE_SIZE}
 	/>
 )}
 {page.education && (
@@ -70,23 +77,18 @@ const avatarAlt = t(page.avatar?.alt, locale);
 )}
 {achievements && (
 	<SectionShell type="achievementsSection" heading={ui.resume.achievements} anchorId="achievements">
-		<div class="flex flex-col gap-8">
-			{achievements.map((group) => (
-				<div class="flex flex-col gap-3">
-					<p class="text-sm text-muted-foreground">{group.year}</p>
-					<ul class="flex flex-col gap-3">
-						{group.items.map((item) => (
-							<li class="border-t border-border pt-3">
-								<h3 class="font-display text-h3 text-foreground">{item.title}</h3>
-								<p class="text-sm text-muted-foreground">
-									{[item.issuer, item.date].filter(Boolean).join(' · ')}
-								</p>
-								{item.description && <p class="text-muted-foreground">{item.description}</p>}
-							</li>
-						))}
-					</ul>
-				</div>
-			))}
-		</div>
+		<ul class="flex flex-col gap-10" data-stagger="slide">
+			{achievements.flatMap((group) =>
+				group.items.map((item, i) => (
+					<AchievementRow
+						year={i === 0 ? group.year : null}
+						title={item.title}
+						meta={[item.issuer, item.date].filter(Boolean).join(' · ') || null}
+						description={item.description}
+						link={item.link}
+					/>
+				)),
+			)}
+		</ul>
 	</SectionShell>
 )}

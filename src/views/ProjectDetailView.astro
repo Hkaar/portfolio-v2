@@ -1,8 +1,9 @@
 ---
+import PageProgress from '../components/layout/PageProgress.astro';
 import PortableBody from '../components/portable/PortableBody.astro';
 import Img from '../components/media/Img.astro';
+import Chevron from '../components/ui/Chevron.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
-import Eyebrow from '../components/ui/Eyebrow.astro';
 import Tag from '../components/ui/Tag.astro';
 import { getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
 import { imageProps } from '../lib/sanity/image.ts';
@@ -16,6 +17,7 @@ const { prev, next } = prevNext(nav, project.slug);
 
 const stack = project.skills.map((skill) => skill.name).join(', ');
 const facts = [
+	{ label: ui.type, value: typeName },
 	{ label: ui.role, value: project.role },
 	{ label: ui.company, value: project.company },
 	{ label: ui.year, value: project.year === null ? null : String(project.year) },
@@ -27,12 +29,13 @@ const posterSrc = project.cover
 	: undefined;
 ---
 
-<article class="mx-auto flex max-w-content flex-col gap-12 px-gutter py-section">
-	<a href={localePath('/projects', locale)} class="text-sm text-muted-foreground underline">
+<PageProgress locale={locale} targets="main article :is(h1, h2)" />
+<article class="mx-auto flex max-w-content flex-col gap-12 px-gutter pt-10 md:pt-16 pb-section">
+	<ButtonLink href={localePath('/projects', locale)} variant="outline" size="sm" class="self-start">
+		<Chevron direction="left" class="size-4" />
 		{ui.back}
-	</a>
+	</ButtonLink>
 	<header class="flex flex-col gap-6">
-		<Eyebrow>{typeName ?? ui.caseStudy}</Eyebrow>
 		<h1 class="font-display text-h1 text-foreground">{project.title}</h1>
 		<p class="max-w-prose text-lg text-muted-foreground">{project.summary}</p>
 		{facts.length > 0 && (
@@ -146,10 +149,13 @@ const posterSrc = project.cover
 		{prev ? (
 			<a
 				href={localePath(`/projects/${prev.slug}`, locale)}
-				class="flex flex-col gap-1 hover:underline"
+				class="flex items-center gap-3 hover:underline"
 			>
-				<span class="text-sm text-muted-foreground">{ui.prev}</span>
-				<span class="font-display text-h3 text-foreground">{t(prev.title, locale)}</span>
+				<Chevron direction="left" class="size-6 shrink-0 text-muted-foreground" />
+				<span class="flex flex-col gap-1">
+					<span class="text-sm text-muted-foreground">{ui.prev}</span>
+					<span class="font-display text-h3 text-foreground">{t(prev.title, locale)}</span>
+				</span>
 			</a>
 		) : (
 			<span></span>
@@ -157,10 +163,13 @@ const posterSrc = project.cover
 		{next ? (
 			<a
 				href={localePath(`/projects/${next.slug}`, locale)}
-				class="flex flex-col items-end gap-1 text-right hover:underline"
+				class="flex items-center gap-3 text-right hover:underline"
 			>
-				<span class="text-sm text-muted-foreground">{ui.next}</span>
-				<span class="font-display text-h3 text-foreground">{t(next.title, locale)}</span>
+				<span class="flex flex-col items-end gap-1">
+					<span class="text-sm text-muted-foreground">{ui.next}</span>
+					<span class="font-display text-h3 text-foreground">{t(next.title, locale)}</span>
+				</span>
+				<Chevron direction="right" class="size-6 shrink-0 text-muted-foreground" />
 			</a>
 		) : (
 			<span></span>
