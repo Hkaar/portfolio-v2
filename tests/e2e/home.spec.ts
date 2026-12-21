@@ -5,8 +5,8 @@ test.describe('home', () => {
 		const response = await page.goto('/');
 		expect(response?.status()).toBe(200);
 		await expect(page.locator('h1')).toContainText('Hkaar');
-		// Seed has 14 enabled sections; githubSection is not rendered until M7.
-		await expect(page.locator('[data-section]')).toHaveCount(13);
+		// Seed has 13 enabled sections; githubSection is not rendered until M7.
+		await expect(page.locator('[data-section]')).toHaveCount(12);
 	});
 
 	test('Indonesian home renders under /id/', async ({ page }) => {

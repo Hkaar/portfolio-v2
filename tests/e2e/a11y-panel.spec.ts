@@ -1,0 +1,142 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const dialog = 'dialog[data-a11y-dialog]';
+
+// The open button pops in after a delay. Wait for the entrance to end before clicking or measuring it.
+async function settled(page: Page) {
+	await page.waitForFunction(() =>
+		document
+			.querySelector('[data-a11y-open]')!
+			.getAnimations()
+			.every((a) => a.playState === 'finished'),
+	);
+}
+
+async function openPanel(page: Page) {
+	await settled(page);
+	await page.locator('[data-a11y-open]').click();
+	await expect(page.locator(dialog)).toBeVisible();
+	// The panel slides in; wait until it rests so clicks do not land mid-transition.
+	await expect(page.locator(dialog)).toHaveCSS('transform', 'none');
+}
+
+const toggle = (page: Page, key: string) => page.locator(`[data-a11y-switch="${key}"]`);
+
+test('open button sits at the bottom right and the panel closes with Escape', async ({ page }) => {
+	await page.goto('/');
+	const button = page.locator('[data-a11y-open]');
+	await settled(page);
+	const box = await button.boundingBox();
+	const viewport = page.viewportSize()!;
+	expect(viewport.width - (box!.x + box!.width)).toBeLessThan(32);
+	expect(viewport.height - (box!.y + box!.height)).toBeLessThan(32);
+
+	await openPanel(page);
+	await page.keyboard.press('Escape');
+	await expect(page.locator(dialog)).toBeHidden();
+	await expect(button).toBeFocused();
+});
+
+test('button animates in with full motion', async ({ page }) => {
+	await page.goto('/');
+	const button = page.locator('[data-a11y-open]');
+	expect(await button.evaluate((el) => getComputedStyle(el).animationName)).toBe('a11y-fab-in');
+	await settled(page);
+	expect(await button.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+});
+
+test.describe('OS reduced motion', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	test('button has no entrance animation', async ({ page }) => {
+		await page.goto('/');
+		expect(
+			await page.locator('[data-a11y-open]').evaluate((el) => getComputedStyle(el).animationName),
+		).toBe('none');
+	});
+});
+
+test('saved Reduce motion skips the entrance', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('a11y', '{"motion":"reduced"}'));
+	await page.goto('/');
+	expect(
+		await page.locator('[data-a11y-open]').evaluate((el) => getComputedStyle(el).animationName),
+	).toBe('none');
+});
+
+test('high contrast survives a reload and client-side navigation', async ({ page }) => {
+	await page.goto('/');
+	await openPanel(page);
+	await toggle(page, 'contrast').click();
+	await expect(page.locator('html')).toHaveAttribute('data-a11y-contrast', 'on');
+
+	await page.reload();
+	await expect(page.locator('html')).toHaveAttribute('data-a11y-contrast', 'on');
+
+	await page.locator('header[data-header] nav a[href="/projects"]').click();
+	await page.waitForURL('**/projects');
+	await expect(page.locator('html')).toHaveAttribute('data-a11y-contrast', 'on');
+});
+
+test('text size and dyslexia font change computed styles', async ({ page }) => {
+	await page.goto('/');
+	await openPanel(page);
+	await page.locator('input[name="a11y-text"][value="2"]').check({ force: true });
+	await expect
+		.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).fontSize))
+		.toBe('24px');
+
+	await toggle(page, 'font').click();
+	await expect
+		.poll(() => page.evaluate(() => getComputedStyle(document.body).fontFamily))
+		.toContain('OpenDyslexic');
+});
+
+test('reduce motion stops and restarts motion without a reload', async ({ page }) => {
+	await page.goto('/');
+	const trail = page.locator('.cta-panel canvas[data-trail]');
+	await expect(trail).toHaveCount(1);
+
+	await openPanel(page);
+	await toggle(page, 'motion').click();
+	await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+	await expect(trail).toHaveCount(0);
+	// The backdrop pseudo-element is not matched by `*`, so it needs its own rule.
+	expect(
+		await page.evaluate(
+			(sel) => getComputedStyle(document.querySelector(sel)!, '::backdrop').transitionDuration,
+			dialog,
+		),
+	).toMatch(/^0\.01(ms|s)|^1e-05s/);
+
+	await toggle(page, 'motion').click();
+	const cms = await page.locator('html').getAttribute('data-cms-motion');
+	await expect(page.locator('html')).toHaveAttribute('data-motion', cms!);
+	await expect(trail).toHaveCount(1);
+});
+
+test('reset clears every preference and the stored value', async ({ page }) => {
+	await page.goto('/');
+	await openPanel(page);
+	await toggle(page, 'contrast').click();
+	await toggle(page, 'links').click();
+	await page.locator('input[name="a11y-text"][value="1"]').check({ force: true });
+	await page.locator('[data-a11y-reset]').click();
+
+	const attrs = await page.evaluate(() =>
+		[...document.documentElement.attributes]
+			.map((a) => a.name)
+			.filter((n) => n.startsWith('data-a11y-')),
+	);
+	expect(attrs).toEqual([]);
+	expect(await page.evaluate(() => localStorage.getItem('a11y'))).toBeNull();
+});
+
+test('a click on empty panel space does not close the panel', async ({ page }) => {
+	await page.goto('/');
+	await openPanel(page);
+	const box = await page.locator(dialog).boundingBox();
+	// Bottom of the panel, below the last control, inside the dialog's width.
+	await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height - 4);
+	await expect(page.locator(dialog)).toBeVisible();
+});

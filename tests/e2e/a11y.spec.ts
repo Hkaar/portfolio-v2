@@ -45,6 +45,14 @@ test.describe('accessibility and runtime errors on every built page', () => {
 			const response = await page.goto(route);
 			if (!route.endsWith('/404')) expect(response?.status()).toBe(200);
 
+			// The hero intro fades text in; axe reads mid-fade colours, so wait until it has finished.
+			// Before the script runs the elements are CSS-hidden with opacity 1, so visibility must be checked too.
+			await page.waitForFunction(() =>
+				[...document.querySelectorAll('[data-hero-intro]')].every((el) => {
+					const style = getComputedStyle(el);
+					return style.opacity === '1' && style.visibility === 'visible';
+				}),
+			);
 			const results = await new AxeBuilder({ page }).analyze();
 			const blocking = results.violations
 				.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
