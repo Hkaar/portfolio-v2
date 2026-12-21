@@ -1,0 +1,20 @@
+---
+import { getUi, type Locale } from '../../lib/i18n/index.ts';
+
+type Props = {
+	locale: Locale;
+	/** CSS selector for the elements that mark positions on the page, in reading order. */
+	targets: string;
+};
+const { locale, targets } = Astro.props;
+---
+
+<!-- Built and shown by src/motion/pageProgress.ts. Without JavaScript it stays hidden. -->
+<nav
+	data-page-progress
+	data-targets={targets}
+	aria-label={getUi(locale).common.pagePosition}
+	hidden
+>
+	<ol></ol>
+</nav>

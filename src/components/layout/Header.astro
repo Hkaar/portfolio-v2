@@ -19,8 +19,12 @@ const home = links[0];
 const pageLinks = links.slice(1);
 ---
 
-<header class="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-	<div class="mx-auto flex h-16 max-w-content items-center justify-between gap-4 px-gutter">
+<!-- `data-floating` is set by src/motion/headerFloat.ts after scroll; without JS the bar stays full width. -->
+<header
+	data-header
+	class="group sticky top-0 z-40 transition-[top] duration-300 data-[floating]:top-3 motion-reduce:transition-none"
+>
+	<div class="mx-auto flex h-16 max-w-content items-center justify-between gap-4 border-b border-border bg-background/85 px-gutter backdrop-blur transition-[border-radius,box-shadow] duration-300 group-data-[floating]:rounded-full group-data-[floating]:border group-data-[floating]:shadow-lg motion-reduce:transition-none">
 		<a href={home.href} class="font-display text-lg font-semibold tracking-tight text-foreground">
 			{name}
 		</a>

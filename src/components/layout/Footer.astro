@@ -1,6 +1,8 @@
 ---
+import ButtonLink from '../ui/ButtonLink.astro';
+import SocialLink from '../ui/SocialLink.astro';
 import { navLinks } from '../../lib/nav.ts';
-import { interpolate, type Locale, type Ui } from '../../lib/i18n/index.ts';
+import { interpolate, localePath, type Locale, type Ui } from '../../lib/i18n/index.ts';
 
 type Props = {
 	name: string;
@@ -12,49 +14,70 @@ type Props = {
 };
 const { name, email, socials, locale, ui, currentPath } = Astro.props;
 const pages = navLinks(locale, ui, currentPath);
+const socialLinks = socials.filter((social) => social.url);
 const year = new Date().getFullYear();
 const rights = interpolate(ui.footer.rights, { year, name });
+const resumeHref = localePath('/resume', locale);
+const contactHref = localePath('/contact', locale);
 ---
 
 <footer class="px-gutter pt-section pb-gutter">
 	<div class="mx-auto max-w-content rounded-panel bg-foreground p-6 text-background md:p-10">
-		<div class="grid gap-10 md:grid-cols-3">
-			<nav aria-label={ui.footer.pages}>
-				<ul class="flex flex-col gap-2">
+		<div class="grid gap-12 md:grid-cols-[1fr_auto] md:gap-16">
+			<nav aria-label={ui.footer.pages} class="flex flex-col gap-4">
+				<p class="font-medium">{ui.footer.pages}</p>
+				<ul class="grid grid-flow-col grid-rows-3 gap-x-12 gap-y-1 self-start opacity-70">
 					{pages.map((link) => (
 						<li>
-							<a href={link.href} class="hover:underline">
+							<a
+								href={link.href}
+								class="hover:underline"
+								aria-current={link.current ? 'page' : undefined}
+							>
 								{link.label}
 							</a>
 						</li>
 					))}
 				</ul>
 			</nav>
-			<nav aria-label={ui.footer.socials}>
-				<ul class="flex flex-col gap-2 capitalize">
-					{socials
-						.filter((social) => social.url)
-						.map((social) => (
-							<li>
-								<a href={social.url} rel="me noopener" class="hover:underline">
-									{social.platform}
-								</a>
-							</li>
-						))}
-				</ul>
-			</nav>
-			{email && (
-				<a
-					href={`mailto:${email}`}
-					class="self-start font-mono text-label uppercase hover:underline"
-				>
-					{ui.footer.email}: {email}
-				</a>
-			)}
+			<div class="flex flex-col gap-8 md:items-end md:text-right">
+				{socialLinks.length > 0 && (
+					<nav aria-label={ui.footer.socials}>
+						<ul class="flex flex-wrap items-center gap-x-5 gap-y-2 capitalize md:justify-end">
+							{socialLinks.map((social) => (
+								<li>
+									<SocialLink
+										platform={social.platform}
+										url={social.url!}
+										iconClass="size-6"
+										rel="me noopener"
+									/>
+								</li>
+							))}
+						</ul>
+					</nav>
+				)}
+				<div class="flex flex-col gap-4 md:items-end">
+					<p class="text-sm opacity-70">{ui.contact.heading}</p>
+					{email && (
+						<a href={`mailto:${email}`} class="font-display text-h3 break-all hover:underline">
+							{email}
+						</a>
+					)}
+					<ButtonLink href={contactHref} variant="secondary" send>
+						{ui.nav.contact}
+					</ButtonLink>
+				</div>
+			</div>
 		</div>
-		<p aria-hidden="true" class="mt-16 font-display text-display break-words text-background">
+		<div class="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm opacity-70">
+			<p>{rights}</p>
+			<a href={resumeHref} class="hover:underline">
+				{ui.nav.resume}
+			</a>
+		</div>
+		<p aria-hidden="true" class="mt-10 font-display text-display break-words text-background">
 			{name}
 		</p>
-		<p class="mt-6 text-sm opacity-70">{rights}</p>
 	</div>
 </footer>

@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { buttonVariants } from './button.tsx';
+import { SendIcon } from './SendIcon.tsx';
 import { cn } from '../../lib/utils.ts';
 
 type Props = Omit<HTMLAttributes<'a'>, 'type'> & {
@@ -9,6 +10,10 @@ type Props = Omit<HTMLAttributes<'a'>, 'type'> & {
 	size?: 'default' | 'sm' | 'lg';
 	/** Trailing accent dot, the brand's button mark. */
 	dot?: boolean;
+	/** Trailing up-right arrow, for buttons that open an entry. Wins over `dot`. */
+	arrow?: boolean;
+	/** Trailing paper-plane icon, for contact buttons. Wins over `arrow` and `dot`. */
+	send?: boolean;
 };
 
 const {
@@ -16,6 +21,8 @@ const {
 	variant = 'default',
 	size = 'default',
 	dot = false,
+	arrow = false,
+	send = false,
 	class: className,
 	...rest
 } = Astro.props;
@@ -25,11 +32,29 @@ const classes = cn(buttonVariants({ variant, size }), className);
 {href ? (
 	<a href={href} data-slot="button" class={classes} {...rest}>
 		<slot />
-		{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
+		{send ? (
+			<SendIcon />
+		) : arrow ? (
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="size-4"
+			>
+				<path d="M7 7h10v10" />
+				<path d="M7 17 17 7" />
+			</svg>
+		) : (
+			dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />
+		)}
 	</a>
 ) : (
 	<button type="button" data-slot="button" class={classes} {...rest}>
 		<slot />
-		{dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
+		{send ? <SendIcon /> : dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />}
 	</button>
 )}

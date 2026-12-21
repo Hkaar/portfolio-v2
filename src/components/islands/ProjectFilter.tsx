@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
+import { ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 export type FilterCover = {
@@ -33,6 +35,10 @@ export type FilterLabels = {
 	resultCount: string;
 	empty: string;
 	clear: string;
+	view: string;
+	search: string;
+	searchPlaceholder: string;
+	filters: string;
 	types: Record<string, string>;
 };
 
@@ -45,23 +51,42 @@ const ALL = 'all';
 const typeParam = z.enum([ALL, ...TYPES]).catch(ALL);
 const skillParam = z.string().catch(ALL);
 
-function readParams(): { type: string; skill: string } {
+function readParams(): { type: string; skill: string; q: string } {
 	const params = new URLSearchParams(window.location.search);
 	return {
 		type: typeParam.parse(params.get('type') ?? ALL),
 		skill: skillParam.parse(params.get('skill') ?? ALL),
+		q: params.get('q') ?? '',
 	};
+}
+
+/** True when the trimmed, lowercased query is empty or appears in any searchable project field. */
+function matches(project: FilterCard, query: string): boolean {
+	const needle = query.trim().toLowerCase();
+	if (!needle) return true;
+	return [
+		project.title,
+		project.summary,
+		project.role,
+		project.typeLabel,
+		...project.skills.map((s) => s.name),
+	].some((field) => field?.toLowerCase().includes(needle));
 }
 
 export default function ProjectFilter({ projects, labels }: Props) {
 	const [type, setType] = useState(ALL);
 	const [skill, setSkill] = useState(ALL);
+	const [query, setQuery] = useState('');
+	const [open, setOpen] = useState(false);
 
 	// Read the URL after mount: server markup shows every project, so hydration matches.
 	useEffect(() => {
 		const params = readParams();
 		setType(params.type);
 		setSkill(params.skill);
+		setQuery(params.q);
+		// A shared link with an active filter opens the panel so the filter is visible.
+		if (params.type !== ALL || params.skill !== ALL) setOpen(true);
 	}, []);
 
 	const types = useMemo(
@@ -82,27 +107,31 @@ export default function ProjectFilter({ projects, labels }: Props) {
 			projects.filter(
 				(project) =>
 					(type === ALL || project.type === type) &&
-					(skill === ALL || project.skills.some((item) => item.slug === skill)),
+					(skill === ALL || project.skills.some((item) => item.slug === skill)) &&
+					matches(project, query),
 			),
-		[projects, type, skill],
+		[projects, type, skill, query],
 	);
 
 	// Writes the choice into the URL so a filtered view can be shared and survives reload.
-	function update(next: { type: string; skill: string }) {
+	function update(next: { type: string; skill: string; q: string }) {
 		const params = new URLSearchParams();
 		if (next.type !== ALL) params.set('type', next.type);
 		if (next.skill !== ALL) params.set('skill', next.skill);
-		const query = params.toString();
+		if (next.q) params.set('q', next.q);
+		const search = params.toString();
 		window.history.replaceState(
 			window.history.state,
 			'',
-			`${window.location.pathname}${query ? `?${query}` : ''}`,
+			`${window.location.pathname}${search ? `?${search}` : ''}`,
 		);
 		setType(next.type);
 		setSkill(next.skill);
+		setQuery(next.q);
 	}
 
-	const clear = () => update({ type: ALL, skill: ALL });
+	const clear = () => update({ type: ALL, skill: ALL, q: '' });
+	const activeCount = (type !== ALL ? 1 : 0) + (skill !== ALL ? 1 : 0);
 	const count = labels.resultCount
 		.replace('{count}', String(filtered.length))
 		.replace('{total}', String(projects.length));
@@ -110,39 +139,73 @@ export default function ProjectFilter({ projects, labels }: Props) {
 	return (
 		<div className="flex flex-col gap-8">
 			<div className="flex flex-col gap-4">
-				<ToggleGroup
-					type="single"
-					variant="outline"
-					value={type}
-					aria-label={labels.typeLabel}
-					onValueChange={(value) => update({ type: value || ALL, skill })}
-					className="flex-wrap"
-				>
-					<ToggleGroupItem value={ALL}>{labels.all}</ToggleGroupItem>
-					{types.map((value) => (
-						<ToggleGroupItem key={value} value={value}>
-							{labels.types[value] ?? value}
-						</ToggleGroupItem>
-					))}
-				</ToggleGroup>
-				{skills.length > 0 && (
+				<div className="flex gap-3">
+					<div className="relative flex-1">
+						<Search
+							aria-hidden
+							className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+						/>
+						<Input
+							type="search"
+							aria-label={labels.search}
+							placeholder={labels.searchPlaceholder}
+							className="h-11 pl-9"
+							value={query}
+							onChange={(event) => update({ type, skill, q: event.target.value })}
+						/>
+					</div>
+					<Button
+						type="button"
+						variant="outline"
+						className="h-11"
+						aria-expanded={open}
+						aria-controls="project-filters"
+						onClick={() => setOpen(!open)}
+					>
+						<SlidersHorizontal aria-hidden />
+						{labels.filters}
+						{activeCount > 0 && (
+							<span className="ml-1 rounded-full bg-primary px-2 text-xs text-primary-foreground">
+								{activeCount}
+							</span>
+						)}
+					</Button>
+				</div>
+				<div id="project-filters" hidden={!open} className="flex flex-col gap-4">
 					<ToggleGroup
 						type="single"
 						variant="outline"
-						size="sm"
-						value={skill}
-						aria-label={labels.skillLabel}
-						onValueChange={(value) => update({ type, skill: value || ALL })}
+						value={type}
+						aria-label={labels.typeLabel}
+						onValueChange={(value) => update({ type: value || ALL, skill, q: query })}
 						className="flex-wrap"
 					>
 						<ToggleGroupItem value={ALL}>{labels.all}</ToggleGroupItem>
-						{skills.map(([slug, name]) => (
-							<ToggleGroupItem key={slug} value={slug}>
-								{name}
+						{types.map((value) => (
+							<ToggleGroupItem key={value} value={value}>
+								{labels.types[value] ?? value}
 							</ToggleGroupItem>
 						))}
 					</ToggleGroup>
-				)}
+					{skills.length > 0 && (
+						<ToggleGroup
+							type="single"
+							variant="outline"
+							size="sm"
+							value={skill}
+							aria-label={labels.skillLabel}
+							onValueChange={(value) => update({ type, skill: value || ALL, q: query })}
+							className="flex-wrap"
+						>
+							<ToggleGroupItem value={ALL}>{labels.all}</ToggleGroupItem>
+							{skills.map(([slug, name]) => (
+								<ToggleGroupItem key={slug} value={slug}>
+									{name}
+								</ToggleGroupItem>
+							))}
+						</ToggleGroup>
+					)}
+				</div>
 				<p className="text-sm text-muted-foreground" aria-live="polite">
 					{count}
 				</p>
@@ -200,6 +263,14 @@ export default function ProjectFilter({ projects, labels }: Props) {
 											))}
 										</ul>
 									)}
+									<div className="mt-auto pt-2">
+										<Button asChild>
+											<a href={project.href} aria-label={`${labels.view}: ${project.title}`}>
+												{labels.view}
+												<ArrowUpRight aria-hidden="true" />
+											</a>
+										</Button>
+									</div>
 								</article>
 							</li>
 						);

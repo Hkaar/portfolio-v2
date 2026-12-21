@@ -9,6 +9,8 @@ type Props = {
 	ratio?: number;
 	loading?: 'eager' | 'lazy';
 	fetchpriority?: 'high' | 'low' | 'auto';
+	/** Marks the image for the cover wipe (src/motion/coverReveal.ts). */
+	reveal?: boolean;
 	class?: string;
 };
 const {
@@ -19,6 +21,7 @@ const {
 	ratio,
 	loading = 'lazy',
 	fetchpriority = 'auto',
+	reveal = false,
 	class: className,
 } = Astro.props;
 const props = imageProps(image, { widths, sizes, ratio });
@@ -34,6 +37,7 @@ const props = imageProps(image, { widths, sizes, ratio });
 	loading={loading}
 	fetchpriority={fetchpriority}
 	decoding="async"
+	data-cover-reveal={reveal ? '' : undefined}
 	class={className}
 	style={`object-position: ${props.objectPosition}`}
 />

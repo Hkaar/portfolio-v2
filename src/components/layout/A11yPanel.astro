@@ -1,0 +1,303 @@
+---
+import type { Ui } from '../../lib/i18n/index.ts';
+
+type Props = { ui: Ui['a11y'] };
+const { ui } = Astro.props;
+
+const ROUND =
+	'inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+const switches = [
+	{ key: 'contrast', label: ui.contrast },
+	{ key: 'motion', label: ui.motion },
+	{ key: 'links', label: ui.links },
+	{ key: 'spacing', label: ui.spacing },
+	{ key: 'font', label: ui.font },
+] as const;
+const sizes = [
+	{ value: '0', label: ui.textDefault },
+	{ value: '1', label: ui.textLarge },
+	{ value: '2', label: ui.textLarger },
+] as const;
+---
+
+<button
+	type="button"
+	data-a11y-open
+	aria-haspopup="dialog"
+	aria-label={ui.open}
+	class="fixed right-4 bottom-4 z-40 inline-flex size-12 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+>
+	<svg
+		class="size-6"
+		aria-hidden="true"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	>
+		<circle cx="12" cy="4.5" r="1.5"></circle>
+		<path d="M5 8.5h14M12 8.5v5M12 13.5l-3.5 6.5M12 13.5l3.5 6.5"></path>
+	</svg>
+</button>
+
+<!-- Floating panel inset from the viewport edges over a lightly blurred backdrop. data-lenis-prevent lets it scroll under Lenis. -->
+<dialog
+	data-a11y-dialog
+	data-lenis-prevent
+	aria-labelledby="a11y-title"
+	class="m-3 ml-auto h-[calc(100dvh-1.5rem)] max-h-none w-[min(22rem,calc(100vw-1.5rem))] max-w-none overflow-y-auto rounded-panel border border-border bg-background p-0 text-foreground shadow-2xl"
+>
+	<!-- All padding sits on this inner div, so a click whose target is the <dialog> itself is a backdrop click. -->
+	<div class="flex min-h-full flex-col gap-6 p-6">
+		<div class="flex items-center justify-between gap-4">
+			<h2 id="a11y-title" class="font-display text-h3">
+				{ui.title}
+			</h2>
+			<button type="button" data-a11y-close aria-label={ui.close} class={ROUND}>
+				<svg
+					class="size-4"
+					aria-hidden="true"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M18 6 6 18M6 6l12 12"></path>
+				</svg>
+			</button>
+		</div>
+
+		<fieldset class="flex flex-col gap-3">
+			<legend class="mb-3 text-foreground">{ui.textSize}</legend>
+			<div class="grid grid-cols-3 gap-2">
+				{sizes.map((size) => (
+					<label class="block">
+						<input type="radio" name="a11y-text" value={size.value} class="peer sr-only" />
+						<span class="flex items-center justify-center rounded-panel border border-border px-2 py-3 text-center text-sm peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+							{size.label}
+						</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
+
+		{switches.map((item) => (
+			<button
+				type="button"
+				role="switch"
+				aria-checked="false"
+				data-a11y-switch={item.key}
+				class="group flex w-full items-center justify-between gap-4 rounded-panel border border-border p-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			>
+				<span>{item.label}</span>
+				<span
+					aria-hidden="true"
+					class="relative inline-flex h-5 w-9 shrink-0 rounded-full bg-border transition-colors duration-200 group-aria-checked:bg-primary"
+				>
+					<span class="absolute top-0.5 left-0.5 size-4 rounded-full bg-background transition-transform group-aria-checked:translate-x-4" />
+				</span>
+			</button>
+		))}
+
+		<button
+			type="button"
+			data-a11y-reset
+			class="w-full rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform duration-200 hover:scale-[1.02] active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+		>
+			{ui.reset}
+		</button>
+	</div>
+</dialog>
+
+<style is:global>
+	/* Open and close animate through the native <dialog>: @starting-style gives the entry state, and
+	   `allow-discrete` on display/overlay keeps the dialog and backdrop painted while they fade out. */
+	dialog[data-a11y-dialog] {
+		opacity: 0;
+		transform: translateX(2rem) scale(0.97);
+		transition:
+			opacity 0.3s ease,
+			transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+			overlay 0.4s allow-discrete,
+			display 0.4s allow-discrete;
+	}
+	dialog[data-a11y-dialog][open] {
+		opacity: 1;
+		transform: none;
+	}
+	@starting-style {
+		dialog[data-a11y-dialog][open] {
+			opacity: 0;
+			transform: translateX(2rem) scale(0.97);
+		}
+	}
+
+	dialog[data-a11y-dialog]::backdrop {
+		background-color: transparent;
+		backdrop-filter: blur(0);
+		transition:
+			background-color 0.3s ease,
+			backdrop-filter 0.3s ease,
+			overlay 0.3s allow-discrete,
+			display 0.3s allow-discrete;
+	}
+	dialog[data-a11y-dialog][open]::backdrop {
+		background-color: color-mix(in srgb, var(--bg) 30%, transparent);
+		backdrop-filter: blur(4px);
+	}
+	@starting-style {
+		dialog[data-a11y-dialog][open]::backdrop {
+			background-color: transparent;
+			backdrop-filter: blur(0);
+		}
+	}
+
+	/* Rows rise in one after another once the panel is open. */
+	dialog[data-a11y-dialog] > div > * {
+		opacity: 0;
+		transform: translateY(0.75rem);
+		transition:
+			opacity 0.35s ease,
+			transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	dialog[data-a11y-dialog][open] > div > * {
+		opacity: 1;
+		transform: none;
+		transition-delay: calc(var(--i, 0) * 45ms + 120ms);
+	}
+	@starting-style {
+		dialog[data-a11y-dialog][open] > div > * {
+			opacity: 0;
+			transform: translateY(0.75rem);
+		}
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(2) {
+		--i: 1;
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(3) {
+		--i: 2;
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(4) {
+		--i: 3;
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(5) {
+		--i: 4;
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(6) {
+		--i: 5;
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(7) {
+		--i: 6;
+	}
+	dialog[data-a11y-dialog] > div > :nth-child(8) {
+		--i: 7;
+	}
+</style>
+
+<script>
+	import {
+		A11Y_OPTIONS,
+		A11Y_STORAGE_KEY,
+		type A11yKey,
+		type A11yPrefs,
+	} from '../../lib/a11y/prefs.ts';
+
+	const root = document.documentElement;
+	const KEYS = Object.keys(A11Y_OPTIONS) as A11yKey[];
+
+	// Read from the attributes, never from storage, so blocked storage still works for the page view.
+	function current(): A11yPrefs {
+		const prefs: A11yPrefs = {};
+		for (const key of KEYS) {
+			const value = root.getAttribute(`data-a11y-${key}`);
+			if (value) prefs[key] = value;
+		}
+		return prefs;
+	}
+
+	function save() {
+		try {
+			const prefs = current();
+			if (Object.keys(prefs).length > 0) {
+				localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(prefs));
+			} else {
+				localStorage.removeItem(A11Y_STORAGE_KEY);
+			}
+		} catch {
+			// Storage can be blocked; the choice still applies for this page view.
+		}
+	}
+
+	/** The CMS motion value comes back when "Reduce motion" is off. */
+	function setMotion(reduced: boolean) {
+		root.dataset.motion = reduced ? 'reduced' : (root.dataset.cmsMotion ?? 'full');
+		// The motion modules read data-motion at setup; they restart on this event.
+		document.dispatchEvent(new Event('a11y:motion-change'));
+	}
+
+	function apply(key: A11yKey, value: string | null) {
+		if (value) root.setAttribute(`data-a11y-${key}`, value);
+		else root.removeAttribute(`data-a11y-${key}`);
+		if (key === 'motion') setMotion(value !== null);
+		save();
+	}
+
+	function reset() {
+		const wasReduced = root.hasAttribute('data-a11y-motion');
+		for (const key of KEYS) root.removeAttribute(`data-a11y-${key}`);
+		if (wasReduced) setMotion(false);
+		save();
+		sync();
+	}
+
+	function sync() {
+		const prefs = current();
+		for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="a11y-text"]')) {
+			radio.checked = radio.value === (prefs.text ?? '0');
+		}
+		for (const button of document.querySelectorAll<HTMLElement>('[data-a11y-switch]')) {
+			const key = button.dataset.a11ySwitch as A11yKey;
+			button.setAttribute('aria-checked', String(key in prefs));
+		}
+	}
+
+	document.addEventListener('change', (event) => {
+		const target = event.target;
+		if (target instanceof HTMLInputElement && target.name === 'a11y-text') {
+			apply('text', target.value === '0' ? null : target.value);
+		}
+	});
+
+	document.addEventListener('click', (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		const dialog = document.querySelector<HTMLDialogElement>('[data-a11y-dialog]');
+		if (!target || !dialog) return;
+
+		if (target.closest('[data-a11y-open]')) {
+			sync();
+			dialog.showModal();
+			return;
+		}
+		// A click on the <dialog> element itself lands on the backdrop, not on its content.
+		if (dialog.open && (event.target === dialog || target.closest('[data-a11y-close]'))) {
+			dialog.close();
+			return;
+		}
+		const toggle = target.closest<HTMLElement>('[data-a11y-switch]');
+		if (toggle) {
+			const key = toggle.dataset.a11ySwitch as A11yKey;
+			apply(key, key in current() ? null : A11Y_OPTIONS[key][0]);
+			sync();
+			return;
+		}
+		if (target.closest('[data-a11y-reset]')) reset();
+	});
+
+	document.addEventListener('astro:page-load', sync);
+	document.addEventListener('astro:after-swap', sync);
+	sync();
+</script>

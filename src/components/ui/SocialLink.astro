@@ -1,0 +1,26 @@
+---
+// One social link: a brand icon with an accessible name when the platform is known,
+// otherwise the platform text. Extra attributes (rel, target) pass through to the <a>.
+import type { HTMLAttributes } from 'astro/types';
+import SocialIcon from './SocialIcon.astro';
+import { socialNames } from '../../lib/socials.ts';
+import { cn } from '../../lib/utils.ts';
+
+type Props = Omit<HTMLAttributes<'a'>, 'href'> & {
+	platform?: string;
+	url: string;
+	/** Size classes for the icon, for example `size-6`. */
+	iconClass?: string;
+};
+const { platform, url, iconClass, class: textClass, ...rest } = Astro.props;
+const name = socialNames[(platform ?? '').toLowerCase()];
+---
+
+<a
+	href={url}
+	aria-label={name}
+	class={name ? 'transition-opacity hover:opacity-70' : cn('hover:underline', textClass)}
+	{...rest}
+>
+	{name ? <SocialIcon platform={platform} class={iconClass} /> : platform}
+</a>
