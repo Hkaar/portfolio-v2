@@ -49,6 +49,7 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 ## Layout rhythm (from the slice summary)
 
 - Sticky header: name left, links right, hairline bottom border.
+- Status: editorial strip (availability pill, headline, label/value facts) between hairlines; no card.
 - Giant name split left/right above a rounded media panel.
 - Mono eyebrow label on the left, large statement on the right (partners, why-us, about).
 - Black rounded "Services" panel with numbered accent dots.
