@@ -1,11 +1,23 @@
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import { initCarousels } from './carousel.ts';
+import { initCoverReveal } from './coverReveal.ts';
+import { initCountUp } from './countUp.ts';
+import { initCtaScale } from './ctaScale.ts';
+import { initDrawLines } from './drawLines.ts';
+import { initExperience } from './experience.ts';
+import { initGithubWave } from './githubWave.ts';
+import { initHeaderFloat } from './headerFloat.ts';
+import { initHeroDrift } from './heroDrift.ts';
+import { initHeroIntro } from './heroIntro.ts';
 import { initHeroMedia } from './heroMedia.ts';
 import { initLenis } from './lenis.ts';
 import { initMouseTrail } from './mouseTrail.ts';
+import { initPageProgress } from './pageProgress.ts';
 import { initProjectStack } from './projectStack.ts';
 import { initReveals } from './reveal.ts';
 import { initShowreel } from './showreel.ts';
+import { initStagger } from './stagger.ts';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,22 +38,52 @@ if (new URLSearchParams(location.search).has('motion-debug')) {
 	});
 }
 
-let session: { mm: gsap.MatchMedia; stopShowreel: () => void } | null = null;
+let session: {
+	mm: gsap.MatchMedia;
+	stopShowreel: () => void;
+	stopCarousels: () => void;
+	stopExperience: () => void;
+} | null = null;
 
-// Listeners are registered once per page load; Astro's ClientRouter fires these per navigation.
-// Each page gets a fresh matchMedia. Reverting it and the showreel teardown on swap cleans up every effect.
-document.addEventListener('astro:page-load', () => {
+// Each page gets a fresh matchMedia. Reverting it and the showreel/carousel teardown cleans up every effect.
+function start() {
 	const mm = gsap.matchMedia();
-	session = { mm, stopShowreel: initShowreel() };
+	session = {
+		mm,
+		stopShowreel: initShowreel(),
+		stopCarousels: initCarousels(),
+		stopExperience: initExperience(),
+	};
+	initHeaderFloat(mm);
+	initPageProgress(mm);
 	initLenis(mm);
 	initReveals(mm);
+	initCountUp(mm);
+	initDrawLines(mm);
+	initStagger(mm);
+	initGithubWave(mm);
+	initCoverReveal(mm);
+	initCtaScale(mm);
 	initHeroMedia(mm);
+	initHeroIntro(mm);
+	initHeroDrift(mm);
 	initMouseTrail(mm);
 	initProjectStack(mm);
-});
+}
 
-document.addEventListener('astro:before-swap', () => {
+function stop() {
 	session?.mm.revert();
 	session?.stopShowreel();
+	session?.stopCarousels();
+	session?.stopExperience();
 	session = null;
+}
+
+// Listeners are registered once per page load; Astro's ClientRouter fires these per navigation.
+document.addEventListener('astro:page-load', start);
+document.addEventListener('astro:before-swap', stop);
+// The accessibility panel changes `data-motion`. Every module reads it at setup, so a restart applies it live.
+document.addEventListener('a11y:motion-change', () => {
+	stop();
+	start();
 });

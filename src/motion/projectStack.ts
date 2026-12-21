@@ -19,8 +19,8 @@ export function initProjectStack(mm: gsap.MatchMedia): void {
 				scale: 0.94,
 				opacity: 0.6,
 				ease: 'none',
-				// End once the next card has reached the top: header (4rem) + 1rem gap.
-				scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top+=80', scrub: true },
+				// End once the next card has reached its pin: floating header (4.75rem) + 1rem gap.
+				scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top+=92', scrub: true },
 			});
 		}
 	});

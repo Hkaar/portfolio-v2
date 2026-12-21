@@ -38,20 +38,20 @@ export function initReveals(mm: gsap.MatchMedia): void {
 		if (!c.conditions?.full || !motionAllowed()) return;
 
 		const blocks = document.querySelectorAll<HTMLElement>(
-			'[data-reveal]:not([data-reveal="words"])',
+			'[data-reveal]:not([data-reveal="words"]):not([data-section="heroSection"])',
 		);
 		ScrollTrigger.batch(blocks, {
 			start: 'top 85%',
 			once: true,
 			onEnter: (batch) =>
-				gsap.from(batch, { opacity: 0, y: 24, duration: 0.8, ease: 'power2.out', stagger: 0.08 }),
+				gsap.from(batch, { opacity: 0, y: 40, duration: 1, ease: 'power2.out', stagger: 0.08 }),
 		});
 
 		for (const heading of document.querySelectorAll<HTMLElement>('[data-reveal="words"]')) {
 			gsap.from(splitWords(heading), {
 				opacity: 0,
-				yPercent: 60,
-				duration: 0.6,
+				yPercent: 100,
+				duration: 0.8,
 				ease: 'power2.out',
 				stagger: 0.04,
 				scrollTrigger: { trigger: heading, start: 'top 85%', once: true },

@@ -19,6 +19,9 @@
 @import '@fontsource/ibm-plex-sans/latin-600.css';
 @import '@fontsource/jetbrains-mono/latin-400.css';
 @import '@fontsource/jetbrains-mono/latin-500.css';
+/* Only downloaded when the accessibility panel switches the font on. */
+@import '@fontsource/opendyslexic/latin-400.css';
+@import '@fontsource/opendyslexic/latin-700.css';
 
 /* shadcn dark: variants follow the data-theme toggle, not the OS setting. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -107,7 +110,8 @@
 	@media (prefers-reduced-motion: reduce) {
 		*,
 		*::before,
-		*::after {
+		*::after,
+		*::backdrop {
 			animation-duration: 0.01ms !important;
 			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
@@ -117,7 +121,8 @@
 }
 
 :root {
-	--header-h: 4rem;
+	/* Floating header: 4rem bar + 0.75rem top inset (see Header.astro). */
+	--header-h: 4.75rem;
 }
 
 /* Stacked project cards pin under the header one after another. Pinning is motion, so it is
@@ -127,6 +132,176 @@
 		position: sticky;
 		top: calc(var(--header-h) + 1rem * var(--i, 0));
 	}
+}
+
+/* Page position rail (src/motion/pageProgress.ts): a column of short bars on the left edge. The active bar is
+   long; the others shrink with their distance from it. It sits inside the page gutter, so it only shows at
+   1280px and up, where the gutter is wide enough. */
+[data-page-progress] {
+	display: none;
+}
+@media (min-width: 1280px) {
+	[data-page-progress]:not([hidden]) {
+		display: block;
+		position: fixed;
+		z-index: 30;
+		top: 50%;
+		left: 0.25rem;
+		translate: 0 -50%;
+	}
+}
+[data-page-progress] ol {
+	display: flex;
+	flex-direction: column;
+}
+.page-progress-tick {
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: 1.25rem;
+	height: 0.875rem;
+}
+.page-progress-tick i {
+	display: block;
+	height: 3px;
+	width: 0.625rem;
+	border-radius: 9999px;
+	background: var(--muted);
+	opacity: 0.6;
+}
+.page-progress-tick[data-distance='0'] i {
+	width: 1.25rem;
+	background: var(--fg);
+	opacity: 1;
+}
+.page-progress-tick[data-distance='1'] i {
+	background: var(--fg);
+	opacity: 0.85;
+}
+.page-progress-tick[data-distance='3'] i {
+	width: 0.3125rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.page-progress-tick i {
+		transition:
+			width 0.3s ease,
+			opacity 0.3s ease,
+			background-color 0.3s ease;
+	}
+}
+button.page-progress-tick {
+	cursor: pointer;
+}
+/* The section name appears beside the bar on hover or keyboard focus. */
+button.page-progress-tick:is(:hover, :focus-visible)::after {
+	content: attr(data-label);
+	position: absolute;
+	left: 100%;
+	margin-left: 0.5rem;
+	padding: 0.25rem 0.75rem;
+	border-radius: 9999px;
+	background: var(--fg);
+	color: var(--bg);
+	font-size: 0.75rem;
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Accessibility panel: each preference is a data-a11y-* attribute on <html> (src/lib/a11y/prefs.ts).
+   Unlayered, so these beat Tailwind's layered utilities. */
+:root[data-a11y-text='1'] {
+	font-size: 125%;
+}
+:root[data-a11y-text='2'] {
+	font-size: 150%;
+}
+:root[data-a11y-font='dyslexic'] {
+	--font-display: 'OpenDyslexic', system-ui, sans-serif;
+	--font-body: 'OpenDyslexic', system-ui, sans-serif;
+}
+:root[data-a11y-links='on'] a {
+	text-decoration-line: underline;
+	text-underline-offset: 0.2em;
+}
+:root[data-a11y-spacing='on']
+	:where(body, p, li, dt, dd, blockquote, figcaption, label, input, textarea, a) {
+	line-height: 1.7;
+	letter-spacing: 0.12em;
+	word-spacing: 0.16em;
+}
+/* One colour pair and no accent hue: the accent becomes the text colour so focus rings stay visible. */
+:root[data-a11y-contrast='on'][data-theme='light'] {
+	--bg: white;
+	--surface: white;
+	--fg: black;
+	--muted: black;
+	--border: black;
+	--accent: black;
+	--accent-contrast: white;
+}
+:root[data-a11y-contrast='on'][data-theme='dark'] {
+	--bg: black;
+	--surface: black;
+	--fg: white;
+	--muted: white;
+	--border: white;
+	--accent: white;
+	--accent-contrast: black;
+}
+:root[data-a11y-motion='reduced'] *,
+:root[data-a11y-motion='reduced'] *::before,
+:root[data-a11y-motion='reduced'] *::after,
+:root[data-a11y-motion='reduced'] *::backdrop {
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.01ms !important;
+	scroll-behavior: auto !important;
+}
+
+/* The floating accessibility button pops in shortly after the page loads. No animation when the OS or the
+   CMS/panel (`data-motion='reduced'`) asks for reduced motion, so the button is simply there. */
+@keyframes a11y-fab-in {
+	from {
+		opacity: 0;
+		transform: translateY(1.5rem) scale(0.6);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	:root:not([data-motion='reduced']) [data-a11y-open] {
+		animation: a11y-fab-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s backwards;
+	}
+}
+
+/* Hero intro (src/motion/heroIntro.ts). The title and the bottom rows start hidden only when JS is on (`html.js`)
+   and motion is allowed; the module then reveals them. The 3 s animation is a failsafe: if the script never runs,
+   `visibility` flips back to visible so the hero cannot stay blank. The media is NOT hidden, because the hero image
+   is the LCP element and a hidden element cannot be the LCP. */
+@keyframes intro-failsafe {
+	to {
+		visibility: visible;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	:root.js:not([data-motion='reduced']) [data-hero-intro] {
+		visibility: hidden;
+		animation: intro-failsafe 0s 3s forwards;
+	}
+}
+
+/* Divider that draws in (src/motion/drawLines.ts). Replaces `border-t border-border`. The module tweens --line
+   from 0 to 1; without JS or with reduced motion --line stays 1, so the line is simply there. */
+.draw-line {
+	position: relative;
+}
+.draw-line::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 1px;
+	background: var(--border);
+	transform: scaleX(var(--line, 1));
+	transform-origin: left center;
 }
 
 /* Route changes cross-fade the page; reduced motion gets an instant swap. */
