@@ -10,6 +10,7 @@ import { parseShowreel } from '../../lib/showreel.ts';
 type Props = {
 	anchorId?: string | null;
 	name: string;
+	title: string | null;
 	tagline: string | null;
 	availability: 'open-to-work' | 'freelance' | 'busy' | 'not-available' | null;
 	media: HeroMediaRaw;
@@ -17,7 +18,7 @@ type Props = {
 	showreelFile: string | null;
 	locale: Locale;
 };
-const { anchorId, name, tagline, availability, media, showreelUrl, showreelFile, locale } =
+const { anchorId, name, title, tagline, availability, media, showreelUrl, showreelFile, locale } =
 	Astro.props;
 
 const ui = getUi(locale);
@@ -37,8 +38,9 @@ const [first = '', ...rest] = name.split(' ');
 	<HeroMedia media={media} name={name} locale={locale} />
 	<div class="flex flex-wrap items-center justify-between gap-6" data-hero-intro="meta">
 		<div class="flex flex-wrap items-center gap-3">
+			{title && <Pill variant="solid">{title}</Pill>}
 			{tagline && <Pill>{tagline}</Pill>}
-			{availability && <Pill>{ui.status[availability]}</Pill>}
+			{availability && <Pill variant="accent">{ui.status[availability]}</Pill>}
 		</div>
 		<div class="flex flex-wrap gap-3">
 			{hasShowreel && (

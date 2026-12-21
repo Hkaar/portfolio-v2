@@ -53,7 +53,7 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 - Status: editorial strip (availability pill, headline, label/value facts) between hairlines; no card.
 - Giant name split left/right above a rounded media panel.
 - Inverted rounded "Skills" panel with numbered rows (no accent dots).
-- Stats row of three large numbers.
+- Hero pills: title is a `solid` pill (`bg-foreground text-background`), tagline stays `outline`, availability is an `accent` pill (`bg-accent text-accent-foreground`). The availability pill in Status, ContactCta and Contact stays `outline`.
 - Pill buttons: full radius, black/white, trailing accent dot.
 - Dotted-grid CTA panel.
 - Footer card with a giant wordmark.
@@ -63,7 +63,7 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 Two parallel sets share one cva recipe (`src/components/ui/button.tsx`, `badge.tsx`):
 
 - React islands: shadcn components in `src/components/ui/*.tsx`.
-- Astro primitives: `ButtonLink`, `Pill`, `Tag`, `Card`, `SectionHeading`, `LinkArrow` in `src/components/ui/*.astro`.
+- Astro primitives: `ButtonLink`, `Pill`, `Tag`, `Card`, `SectionHeading`, `LinkArrow` in `src/components/ui/*.astro`. `Pill` has no cva recipe; its `variant` prop (`outline`, `solid`, `accent`) uses theme tokens only. `badge.tsx` is not used by `Pill`.
 
 Layout chrome: `src/components/layout/{Header,Footer,LanguageSwitch,ThemeToggle,MobileMenu}.astro`.
 
