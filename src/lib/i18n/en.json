@@ -1,4 +1,8 @@
 {
+	"seo": {
+		"aboutDescription": "About {name}: background, experience, education, skills and achievements.",
+		"tagDescription": "Blog posts tagged {tag}: notes on product, design and building things."
+	},
 	"nav": {
 		"home": "Home",
 		"projects": "Projects",

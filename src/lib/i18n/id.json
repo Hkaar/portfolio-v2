@@ -1,4 +1,8 @@
 {
+	"seo": {
+		"aboutDescription": "Tentang {name}: latar belakang, pengalaman, pendidikan, keahlian, dan pencapaian.",
+		"tagDescription": "Tulisan blog dengan tag {tag}: catatan tentang produk, desain, dan membangun sesuatu."
+	},
 	"nav": {
 		"home": "Beranda",
 		"projects": "Proyek",
