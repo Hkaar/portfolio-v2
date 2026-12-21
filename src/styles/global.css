@@ -150,6 +150,14 @@
 		top: 50%;
 		left: 0.25rem;
 		translate: 0 -50%;
+		/* The rail is draggable: stop the browser from claiming vertical touch gestures on it. */
+		touch-action: none;
+		user-select: none;
+		cursor: grab;
+	}
+	[data-page-progress][data-dragging],
+	[data-page-progress][data-dragging] * {
+		cursor: grabbing;
 	}
 }
 [data-page-progress] ol {
@@ -194,8 +202,9 @@
 button.page-progress-tick {
 	cursor: pointer;
 }
-/* The section name appears beside the bar on hover or keyboard focus. */
-button.page-progress-tick:is(:hover, :focus-visible)::after {
+/* The section name appears beside the bar on hover or keyboard focus, and beside the active bar while dragging. */
+button.page-progress-tick:is(:hover, :focus-visible)::after,
+[data-dragging] button.page-progress-tick[aria-current='true']::after {
 	content: attr(data-label);
 	position: absolute;
 	left: 100%;

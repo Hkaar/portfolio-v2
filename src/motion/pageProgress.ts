@@ -5,6 +5,8 @@ import { motionAllowed } from './reduced.ts';
 const FALLBACK_TICKS = 8;
 // A target counts as "reached" once its top passes this share of the viewport height.
 const READ_LINE = 0.4;
+// Pointer travel (px) before a press on the rail becomes a drag instead of a click.
+const DRAG_THRESHOLD = 4;
 
 type Tick = { el: HTMLElement; target: HTMLElement | null };
 
@@ -18,6 +20,7 @@ function labelOf(target: HTMLElement): string {
  * CSS sizes each tick from its `data-distance` to the active one. It is state, not animation: only
  * the CSS size transition moves, and that is switched off for reduced motion.
  * The rail is hidden below 1280px, where there is no room beside the content.
+ * Dragging the rail scrubs the page: the pointer's height on the rail picks the position.
  */
 export function initPageProgress(mm: gsap.MatchMedia): void {
 	mm.add('(min-width: 1280px)', () => {
@@ -59,7 +62,12 @@ export function initPageProgress(mm: gsap.MatchMedia): void {
 		if (!interactive) nav.setAttribute('aria-hidden', 'true');
 		nav.hidden = false;
 
+		// Set while dragging, so the tick under the pointer stays active even when a later
+		// section already sits above the read line.
+		let dragIndex: number | null = null;
+
 		const activeIndex = (): number => {
+			if (dragIndex !== null) return dragIndex;
 			const max = document.documentElement.scrollHeight - window.innerHeight;
 			if (!interactive) {
 				return max > 0 ? Math.round(Math.min(window.scrollY / max, 1) * (count - 1)) : 0;
@@ -90,7 +98,81 @@ export function initPageProgress(mm: gsap.MatchMedia): void {
 		window.addEventListener('scroll', schedule, { passive: true });
 		window.addEventListener('resize', schedule);
 
+		// Drag to scrub. A press only becomes a drag after DRAG_THRESHOLD px, so a plain click on
+		// a tick still jumps to its section. Pointer capture keeps the drag going outside the rail.
+		let pressId: number | null = null;
+		let startY = 0;
+		let dragging = false;
+		// True from the end of a drag until the click it produces has been swallowed.
+		let suppressClick = false;
+		const scrubTo = (clientY: number) => {
+			const rect = list.getBoundingClientRect();
+			const fraction = Math.min(Math.max((clientY - rect.top) / rect.height, 0), 1);
+			const header = parseFloat(
+				getComputedStyle(document.documentElement).getPropertyValue('--header-h'),
+			);
+			const max = document.documentElement.scrollHeight - window.innerHeight;
+			let top: number;
+			if (interactive) {
+				const index = Math.min(Math.floor(fraction * count), count - 1);
+				dragIndex = index;
+				const offset = (Number.isFinite(header) ? header : 0) * 16;
+				top = targets[index].getBoundingClientRect().top + window.scrollY - offset;
+			} else {
+				top = fraction * max;
+			}
+			// Instant, not smooth: the page must follow the pointer.
+			window.scrollTo({ top: Math.min(Math.max(top, 0), Math.max(max, 0)), behavior: 'instant' });
+			update();
+		};
+		const onDown = (event: PointerEvent) => {
+			if (event.button !== 0) return;
+			pressId = event.pointerId;
+			startY = event.clientY;
+		};
+		const onMove = (event: PointerEvent) => {
+			if (event.pointerId !== pressId) return;
+			if (!dragging) {
+				if (Math.abs(event.clientY - startY) < DRAG_THRESHOLD) return;
+				dragging = true;
+				nav.setPointerCapture(event.pointerId);
+				nav.dataset.dragging = '';
+			}
+			scrubTo(event.clientY);
+		};
+		const onUp = (event: PointerEvent) => {
+			if (event.pointerId !== pressId) return;
+			pressId = null;
+			if (!dragging) return;
+			// The click for this release fires right after pointerup, before the timer. If none
+			// comes (release off the press target), the flag must not swallow a later keyboard click.
+			suppressClick = event.type === 'pointerup';
+			if (suppressClick) setTimeout(() => (suppressClick = false));
+			dragging = false;
+			dragIndex = null;
+			delete nav.dataset.dragging;
+			update();
+		};
+		// The click that ends a drag must not also trigger a tick's jump.
+		const onClick = (event: MouseEvent) => {
+			if (!suppressClick) return;
+			suppressClick = false;
+			event.stopPropagation();
+			event.preventDefault();
+		};
+		nav.addEventListener('pointerdown', onDown);
+		nav.addEventListener('pointermove', onMove);
+		nav.addEventListener('pointerup', onUp);
+		nav.addEventListener('pointercancel', onUp);
+		nav.addEventListener('click', onClick, true);
+
 		return () => {
+			nav.removeEventListener('pointerdown', onDown);
+			nav.removeEventListener('pointermove', onMove);
+			nav.removeEventListener('pointerup', onUp);
+			nav.removeEventListener('pointercancel', onUp);
+			nav.removeEventListener('click', onClick, true);
+			delete nav.dataset.dragging;
 			window.removeEventListener('scroll', schedule);
 			window.removeEventListener('resize', schedule);
 			if (frame) cancelAnimationFrame(frame);
