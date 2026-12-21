@@ -4,20 +4,41 @@ import { inputClasses } from '../components/ui/input.tsx';
 import { cn } from '../lib/utils.ts';
 import PostCard from '../components/blog/PostCard.astro';
 import TagList from '../components/blog/TagList.astro';
-import { collectTags, postsWithTag, type BlogPost } from '../lib/blog/model.ts';
+import Pagination from '../components/ui/Pagination.astro';
+import {
+	collectTags,
+	formatPostDate,
+	postsWithTag,
+	type BlogPost,
+} from '../lib/blog/model.ts';
 import { getUi, interpolate, localePath, type Locale } from '../lib/i18n/index.ts';
+import { LIST_PAGE_SIZE, pageCount, pageItems } from '../lib/pagination.ts';
 
 type Props = {
 	locale: Locale;
 	posts: BlogPost[];
 	/** Set on tag pages; the list then shows only posts with this tag. */
 	activeTag?: { slug: string; name: string };
+	/** 1-based route page. Search ignores it and looks at every post. */
+	page?: number;
 };
-const { locale, posts, activeTag } = Astro.props;
+const { locale, posts, activeTag, page = 1 } = Astro.props;
 const ui = getUi(locale);
 const tags = collectTags(posts);
 const shown = activeTag ? postsWithTag(posts, activeTag.slug) : posts;
 const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name }) : ui.blog.title;
+const basePath = activeTag ? `/blog/tag/${activeTag.slug}` : '/blog';
+const pages = pageCount(shown.length, LIST_PAGE_SIZE);
+const current = pageItems(shown, page);
+// Search runs over every post of the list, not only the ones on this route page.
+const index = shown.map((post) => ({
+	title: post.title,
+	excerpt: post.excerpt ?? '',
+	publishedAt: post.publishedAt,
+	date: formatPostDate(post.publishedAt, locale),
+	href: localePath(`/blog/${post.slug}`, locale),
+	search: [post.title, post.excerpt ?? '', ...(post.tags ?? [])].join(' ').toLowerCase(),
+}));
 ---
 
 <section class="mx-auto flex max-w-content flex-col gap-10 px-gutter pt-10 pb-section md:pt-16">
@@ -91,17 +112,22 @@ const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name })
 				aria-live="polite"
 				class="text-sm text-muted-foreground empty:-mb-6"
 			></p>
-			<ul class="grid gap-6 md:grid-cols-2">
-				{shown.map((post, index) => (
-					<li
-						data-search={[post.title, post.excerpt ?? '', ...(post.tags ?? [])]
-							.join(' ')
-							.toLowerCase()}
-					>
-						<PostCard post={post} locale={locale} priority={index === 0} />
-					</li>
-				))}
-			</ul>
+			<script
+				type="application/json"
+				data-post-index
+				set:html={JSON.stringify(index).replace(/</g, '\\u003c')}
+			/>
+			<div data-post-page class="flex flex-col gap-6">
+				<ul class="grid gap-6 md:grid-cols-2">
+					{current.map((post, i) => (
+						<li>
+							<PostCard post={post} locale={locale} priority={i === 0} />
+						</li>
+					))}
+				</ul>
+				<Pagination locale={locale} current={page} total={pages} basePath={basePath} />
+			</div>
+			<ul data-post-results hidden class="grid gap-6 md:grid-cols-2" />
 			<p data-post-empty hidden class="text-muted-foreground">
 				{ui.blog.noResults}
 			</p>
@@ -126,8 +152,48 @@ const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name })
 			const panel = document.querySelector<HTMLElement>('[data-post-filters]');
 			const count = document.querySelector<HTMLElement>('[data-post-count]');
 			const empty = document.querySelector<HTMLElement>('[data-post-empty]');
-			const items = [...document.querySelectorAll<HTMLElement>('[data-search]')];
-			if (!input || !toggle || !panel || !count || !empty) return;
+			const pageEl = document.querySelector<HTMLElement>('[data-post-page]');
+			const results = document.querySelector<HTMLElement>('[data-post-results]');
+			const indexEl = document.querySelector('[data-post-index]');
+			if (!input || !toggle || !panel || !count || !empty || !pageEl || !results || !indexEl) return;
+
+			type Entry = {
+				title: string;
+				excerpt: string;
+				publishedAt: string;
+				date: string;
+				href: string;
+				search: string;
+			};
+			const index: Entry[] = JSON.parse(indexEl.textContent ?? '[]');
+
+			// Built with textContent only, so post text is never parsed as HTML.
+			const buildResult = (entry: Entry) => {
+				const li = document.createElement('li');
+				const article = document.createElement('article');
+				article.className =
+					'flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 text-card-foreground md:p-10';
+				const time = document.createElement('time');
+				time.className = 'text-sm text-muted-foreground';
+				time.dateTime = entry.publishedAt;
+				time.textContent = entry.date;
+				const h2 = document.createElement('h2');
+				h2.className = 'font-display text-h3 text-card-foreground';
+				const a = document.createElement('a');
+				a.className = 'underline-offset-4 hover:underline';
+				a.href = entry.href;
+				a.textContent = entry.title;
+				h2.append(a);
+				article.append(time, h2);
+				if (entry.excerpt) {
+					const p = document.createElement('p');
+					p.className = 'text-muted-foreground';
+					p.textContent = entry.excerpt;
+					article.append(p);
+				}
+				li.append(article);
+				return li;
+			};
 
 			form.hidden = false;
 			// A tag page opens with the panel shown so the active tag stays visible.
@@ -142,19 +208,24 @@ const heading = activeTag ? interpolate(ui.blog.tagged, { tag: activeTag.name })
 
 			input.addEventListener('input', () => {
 				const needle = input.value.trim().toLowerCase();
-				let visible = 0;
-				for (const item of items) {
-					const match = !needle || (item.dataset.search ?? '').includes(needle);
-					item.hidden = !match;
-					if (match) visible += 1;
+				// No search text: show the route page. Search text: show every match, no pager.
+				if (!needle) {
+					pageEl.hidden = false;
+					results.hidden = true;
+					results.replaceChildren();
+					empty.hidden = true;
+					count.textContent = '';
+					return;
 				}
-				empty.hidden = visible > 0;
+				const matches = index.filter((entry) => entry.search.includes(needle));
+				pageEl.hidden = true;
+				results.hidden = matches.length === 0;
+				results.replaceChildren(...matches.map(buildResult));
+				empty.hidden = matches.length > 0;
 				// The live region stays in the DOM; only its text changes, so it is announced.
-				count.textContent = needle
-					? (count.dataset.countTemplate ?? '')
-							.replace('{count}', String(visible))
-							.replace('{total}', String(items.length))
-					: '';
+				count.textContent = (count.dataset.countTemplate ?? '')
+					.replace('{count}', String(matches.length))
+					.replace('{total}', String(index.length));
 			});
 		}
 		document.addEventListener('astro:page-load', initPostSearch);

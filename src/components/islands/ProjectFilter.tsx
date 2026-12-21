@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,7 +42,14 @@ export type FilterLabels = {
 	types: Record<string, string>;
 };
 
-type Props = { projects: FilterCard[]; labels: FilterLabels };
+type Props = {
+	projects: FilterCard[];
+	labels: FilterLabels;
+	/** Ids of the cards on this route page; shown while no search or filter is active. */
+	pageIds: string[];
+	/** Pager, rendered under the list only while no search or filter is active. */
+	children?: ReactNode;
+};
 
 const TYPES = ['product', 'client', 'side', 'school'] as const;
 const ALL = 'all';
@@ -73,7 +80,7 @@ function matches(project: FilterCard, query: string): boolean {
 	].some((field) => field?.toLowerCase().includes(needle));
 }
 
-export default function ProjectFilter({ projects, labels }: Props) {
+export default function ProjectFilter({ projects, labels, pageIds, children }: Props) {
 	const [type, setType] = useState(ALL);
 	const [skill, setSkill] = useState(ALL);
 	const [query, setQuery] = useState('');
@@ -113,6 +120,11 @@ export default function ProjectFilter({ projects, labels }: Props) {
 		[projects, type, skill, query],
 	);
 
+	// No search or filter: show the route page. Otherwise show every match, across all pages.
+	const filtering = type !== ALL || skill !== ALL || query.trim() !== '';
+	const pageSet = useMemo(() => new Set(pageIds), [pageIds]);
+	const visible = filtering ? filtered : projects.filter((project) => pageSet.has(project.id));
+
 	// Writes the choice into the URL so a filtered view can be shared and survives reload.
 	function update(next: { type: string; skill: string; q: string }) {
 		const params = new URLSearchParams();
@@ -133,7 +145,7 @@ export default function ProjectFilter({ projects, labels }: Props) {
 	const clear = () => update({ type: ALL, skill: ALL, q: '' });
 	const activeCount = (type !== ALL ? 1 : 0) + (skill !== ALL ? 1 : 0);
 	const count = labels.resultCount
-		.replace('{count}', String(filtered.length))
+		.replace('{count}', String(visible.length))
 		.replace('{total}', String(projects.length));
 
 	return (
@@ -211,7 +223,7 @@ export default function ProjectFilter({ projects, labels }: Props) {
 				</p>
 			</div>
 
-			{filtered.length === 0 ? (
+			{visible.length === 0 ? (
 				<div className="flex flex-col items-start gap-4 rounded-panel border border-border bg-card p-8">
 					<p className="text-muted-foreground">{labels.empty}</p>
 					<Button variant="outline" onClick={clear}>
@@ -220,7 +232,7 @@ export default function ProjectFilter({ projects, labels }: Props) {
 				</div>
 			) : (
 				<ul className="grid gap-6 md:grid-cols-2">
-					{filtered.map((project, index) => {
+					{visible.map((project, index) => {
 						const meta = [project.typeLabel, project.role, project.year]
 							.filter(Boolean)
 							.join(' · ');
@@ -278,6 +290,7 @@ export default function ProjectFilter({ projects, labels }: Props) {
 					})}
 				</ul>
 			)}
+			{!filtering && children}
 		</div>
 	);
 }

@@ -111,6 +111,12 @@
 		"pagination": "Achievement pages",
 		"page": "Page {page} of {total}"
 	},
+	"pagination": {
+		"label": "Pagination",
+		"prev": "Previous page",
+		"next": "Next page",
+		"page": "Page {page} of {total}"
+	},
 	"blog": {
 		"title": "Blog",
 		"intro": "Notes on product, design and building things.",

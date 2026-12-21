@@ -111,6 +111,12 @@
 		"pagination": "Halaman pencapaian",
 		"page": "Halaman {page} dari {total}"
 	},
+	"pagination": {
+		"label": "Paginasi",
+		"prev": "Halaman sebelumnya",
+		"next": "Halaman berikutnya",
+		"page": "Halaman {page} dari {total}"
+	},
 	"blog": {
 		"title": "Blog",
 		"intro": "Catatan tentang produk, desain, dan membangun sesuatu.",

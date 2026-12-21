@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import BlogListView from '../../../../../views/BlogListView.astro';
+import { collectTags, postsWithTag } from '../../../../../lib/blog/model.ts';
+import { loadPosts } from '../../../../../lib/sanity/loaders.ts';
+import { getUi, interpolate } from '../../../../../lib/i18n/index.ts';
+import {
+	LIST_PAGE_SIZE,
+	extraPages,
+	pageCount,
+	pagePath,
+	pagedTitle,
+} from '../../../../../lib/pagination.ts';
+
+const locale = 'en';
+const ui = getUi(locale);
+
+export async function getStaticPaths() {
+	const posts = await loadPosts('en');
+	return collectTags(posts).flatMap((tag) =>
+		extraPages(postsWithTag(posts, tag.slug).length).map((page) => ({
+			params: { tag: tag.slug, page: String(page) },
+			props: { posts, name: tag.name },
+		})),
+	);
+}
+
+const { tag } = Astro.params;
+const page = Number(Astro.params.page);
+const { posts, name } = Astro.props;
+const total = pageCount(postsWithTag(posts, tag).length, LIST_PAGE_SIZE);
+const otherTags = collectTags(await loadPosts('id'));
+const alternatePath = otherTags.some((other) => other.slug === tag) ? `/blog/tag/${tag}` : '/blog';
+const title = interpolate(ui.blog.tagged, { tag: name });
+---
+
+<BaseLayout
+	locale={locale}
+	title={pagedTitle(title, ui.pagination.page, page, total)}
+	description={interpolate(ui.seo.tagDescription, { tag: name })}
+	path={pagePath(`/blog/tag/${tag}`, page)}
+	alternatePath={alternatePath}
+>
+	<BlogListView locale={locale} posts={posts} activeTag={{ slug: tag, name }} page={page} />
+</BaseLayout>

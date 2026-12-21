@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogListView from '../../../views/BlogListView.astro';
+import { loadPosts } from '../../../lib/sanity/loaders.ts';
+import { getUi } from '../../../lib/i18n/index.ts';
+import {
+	LIST_PAGE_SIZE,
+	extraPages,
+	pageCount,
+	pagePath,
+	pagedTitle,
+} from '../../../lib/pagination.ts';
+
+const locale = 'en';
+const ui = getUi(locale);
+
+export async function getStaticPaths() {
+	const posts = await loadPosts('en');
+	return extraPages(posts.length).map((page) => ({
+		params: { page: String(page) },
+		props: { posts },
+	}));
+}
+
+const page = Number(Astro.params.page);
+const { posts } = Astro.props;
+const total = pageCount(posts.length, LIST_PAGE_SIZE);
+---
+
+<BaseLayout
+	locale={locale}
+	title={pagedTitle(ui.blog.title, ui.pagination.page, page, total)}
+	description={ui.blog.intro}
+	path={pagePath('/blog', page)}
+	alternatePath="/blog"
+>
+	<BlogListView locale={locale} posts={posts} page={page} />
+</BaseLayout>

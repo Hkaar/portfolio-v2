@@ -4,12 +4,19 @@ import ProjectFilter, {
 	type FilterCover,
 	type FilterLabels,
 } from '../components/islands/ProjectFilter.tsx';
+import Pagination from '../components/ui/Pagination.astro';
 import { getUi, type Locale } from '../lib/i18n/index.ts';
+import { LIST_PAGE_SIZE, pageCount, pageItems } from '../lib/pagination.ts';
 import { imageProps } from '../lib/sanity/image.ts';
 import { toProjectListItem, type Picture, type RawProjectCard } from '../lib/projects/model.ts';
 
-type Props = { locale: Locale; projects: RawProjectCard[] };
-const { locale, projects } = Astro.props;
+type Props = {
+	locale: Locale;
+	projects: RawProjectCard[];
+	/** 1-based route page. Search and filters ignore it and look at every project. */
+	page?: number;
+};
+const { locale, projects, page = 1 } = Astro.props;
 const ui = getUi(locale);
 const typeNames: Record<string, string> = ui.projects.types;
 
@@ -49,6 +56,9 @@ const cards: FilterCard[] = projects.flatMap((raw) => {
 	];
 });
 
+const pages = pageCount(cards.length, LIST_PAGE_SIZE);
+const pageIds = pageItems(cards, page).map((card) => card.id);
+
 const labels: FilterLabels = {
 	typeLabel: ui.projects.typeLabel,
 	skillLabel: ui.projects.skillLabel,
@@ -69,5 +79,7 @@ const labels: FilterLabels = {
 		<h1 class="font-display text-h1 text-foreground">{ui.projects.title}</h1>
 		<p class="max-w-prose text-lg text-muted-foreground">{ui.projects.intro}</p>
 	</header>
-	<ProjectFilter client:visible projects={cards} labels={labels} />
+	<ProjectFilter client:visible projects={cards} labels={labels} pageIds={pageIds}>
+		<Pagination locale={locale} current={page} total={pages} basePath="/projects" />
+	</ProjectFilter>
 </section>
