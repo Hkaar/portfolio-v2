@@ -83,7 +83,7 @@ export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
 		},
 		_type == "achievementsSection" => {
 			limit,
-			"items": *[_type == "achievement"] | order(date desc) {
+			"items": *[_type == "achievement"] | order(coalesce(highlighted, false) desc, date desc) {
 				_id, title{en, id}, issuer, date, description{en, id},
 				"link": link{ "label": label{en, id}, url }
 			}

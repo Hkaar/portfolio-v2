@@ -788,6 +788,7 @@ function buildDocuments(): Doc[] {
 			title: loc({ en: 'Hackathon winner', id: 'Pemenang hackathon' }),
 			issuer: 'Example Hackathon',
 			date: '2022-10-08',
+			highlighted: true,
 			description: locText({
 				en: 'First place for a content-editing prototype.',
 				id: 'Juara pertama untuk prototipe editor konten.',
@@ -806,6 +807,7 @@ function buildDocuments(): Doc[] {
 			title: loc({ en: 'Conference speaker', id: 'Pembicara konferensi' }),
 			issuer: 'Example Conf',
 			date: '2023-05-20',
+			highlighted: true,
 			description: locText({
 				en: 'Talk on design systems in Astro.',
 				id: 'Presentasi tentang sistem desain di Astro.',
@@ -817,9 +819,32 @@ function buildDocuments(): Doc[] {
 			title: loc({ en: 'Open source maintainer', id: 'Maintainer open source' }),
 			issuer: 'Example OSS',
 			date: '2024-02-01',
+			highlighted: true,
 			description: locText({
 				en: 'Maintains a small Tailwind plugin.',
 				id: 'Memelihara plugin Tailwind kecil.',
+			}),
+		},
+		{
+			_id: 'achievement-award',
+			_type: 'achievement',
+			title: loc({ en: 'Design award', id: 'Penghargaan desain' }),
+			issuer: 'Example Awards',
+			date: '2021-06-15',
+			description: locText({
+				en: 'Recognized for an accessible dashboard design.',
+				id: 'Diakui atas desain dasbor yang mudah diakses.',
+			}),
+		},
+		{
+			_id: 'achievement-cert',
+			_type: 'achievement',
+			title: loc({ en: 'Accessibility certification', id: 'Sertifikasi aksesibilitas' }),
+			issuer: 'Example Institute',
+			date: '2020-09-01',
+			description: locText({
+				en: 'Certified in web accessibility fundamentals.',
+				id: 'Bersertifikat dalam dasar-dasar aksesibilitas web.',
 			}),
 		},
 	);

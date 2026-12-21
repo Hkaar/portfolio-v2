@@ -31,6 +31,13 @@ export const achievement = defineType({
 			type: 'localeText',
 		}),
 		defineField({
+			name: 'highlighted',
+			title: 'Highlighted',
+			description: 'Highlighted achievements are listed first on the home page.',
+			type: 'boolean',
+			initialValue: false,
+		}),
+		defineField({
 			name: 'link',
 			title: 'Link',
 			type: 'link',
