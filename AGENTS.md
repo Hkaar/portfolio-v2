@@ -72,7 +72,7 @@ npm run preview             # preview the build
 npm run lint                # ESLint + Prettier check
 npm run typecheck           # astro check && tsc --noEmit
 npm test                    # Vitest (query mappers, i18n helpers, theme utils, form validation)
-npm run test:e2e            # Playwright smoke tests + axe accessibility checks
+npm run test:e2e            # Playwright smoke tests + axe checks (local: one page per route template; CI: every page)
 npm run check:budget        # home page gzipped JS <= 120 KB, no Astro islands (run after build)
 npm run typegen             # sanity schema extract && sanity typegen generate
 npm run seed                # load sample content into a dev dataset (never production)
@@ -184,6 +184,11 @@ docs/inspo/                 Alture screenshots + motion recording (reference onl
 - Vitest: query result mappers, `t()` fallback, theme → CSS variable output, contrast check, contact form schema.
 - Playwright: every route builds and renders in both locales; no console errors; axe finds no serious or critical issues.
 - Add a test for each bug fix.
+- **Keep e2e light.** It runs on a developer laptop.
+  - Do not raise the local worker cap (4) or record traces on every test.
+  - A local run checks one page per route template and locale. Only CI checks every built page. Do not write a test that loops over all pages or slugs locally.
+  - Add a browser test only for behaviour that needs a browser. Put pure logic in Vitest.
+  - Run axe with reduced motion, so it does not read text in the middle of a fade.
 
 ## Security and privacy
 
