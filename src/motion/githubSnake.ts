@@ -2,7 +2,7 @@ import { snakeSteps } from '../lib/githubSnake.ts';
 import { MEDIA, motionAllowed } from './reduced.ts';
 
 /** Time per cell, and the rest before the cells come back and before the next run. */
-const STEP_MS = 80;
+const STEP_MS = 160;
 const REST_MS = 1500;
 /** The first step waits for the entrance wave (githubWave.ts) to finish. */
 const START_MS = 1800;
