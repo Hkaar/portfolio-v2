@@ -4,6 +4,7 @@ import { ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { masonry } from '../../lib/masonry.ts';
 
 export type FilterCover = {
 	src: string;
@@ -79,6 +80,10 @@ function matches(project: FilterCard, query: string): boolean {
 		...project.skills.map((s) => s.name),
 	].some((field) => field?.toLowerCase().includes(needle));
 }
+
+/** Module level, so the ref is stable. React types allow `null` here, but never send it to a ref that
+ * returns a cleanup. */
+const masonryRef = (list: HTMLUListElement | null) => (list ? masonry(list) : undefined);
 
 export default function ProjectFilter({ projects, labels, pageIds, children }: Props) {
 	const [type, setType] = useState(ALL);
@@ -231,14 +236,14 @@ export default function ProjectFilter({ projects, labels, pageIds, children }: P
 					</Button>
 				</div>
 			) : (
-				<ul className="grid gap-6 md:grid-cols-2">
+				<ul ref={masonryRef} className="grid items-start gap-6 md:grid-cols-2">
 					{visible.map((project, index) => {
 						const meta = [project.typeLabel, project.role, project.year]
 							.filter(Boolean)
 							.join(' · ');
 						return (
 							<li key={project.id}>
-								<article className="flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
+								<article className="flex flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
 									{project.cover && (
 										<img
 											src={project.cover.src}
@@ -276,7 +281,7 @@ export default function ProjectFilter({ projects, labels, pageIds, children }: P
 											))}
 										</ul>
 									)}
-									<div className="mt-auto pt-2">
+									<div className="pt-2">
 										<Button asChild>
 											<a href={project.href} aria-label={`${labels.view}: ${project.title}`}>
 												{labels.view}

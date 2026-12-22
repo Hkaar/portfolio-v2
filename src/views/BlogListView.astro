@@ -118,7 +118,7 @@ const index = shown.map((post) => ({
 				set:html={JSON.stringify(index).replace(/</g, '\\u003c')}
 			/>
 			<div data-post-page class="flex flex-col gap-6">
-				<ul class="grid gap-6 md:grid-cols-2">
+				<ul data-masonry class="grid items-start gap-6 md:grid-cols-2">
 					{current.map((post, i) => (
 						<li>
 							<PostCard post={post} locale={locale} priority={i === 0} />
@@ -127,7 +127,7 @@ const index = shown.map((post) => ({
 				</ul>
 				<Pagination locale={locale} current={page} total={pages} basePath={basePath} />
 			</div>
-			<ul data-post-results hidden class="grid gap-6 md:grid-cols-2" />
+			<ul data-post-results data-masonry hidden class="grid items-start gap-6 md:grid-cols-2" />
 			<p data-post-empty hidden class="text-muted-foreground">
 				{ui.blog.noResults}
 			</p>
@@ -172,7 +172,7 @@ const index = shown.map((post) => ({
 				const li = document.createElement('li');
 				const article = document.createElement('article');
 				article.className =
-					'flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 text-card-foreground md:p-10';
+					'flex flex-col gap-5 rounded-panel border border-border bg-card p-6 text-card-foreground md:p-10';
 				const time = document.createElement('time');
 				time.className = 'text-sm text-muted-foreground';
 				time.dateTime = entry.publishedAt;

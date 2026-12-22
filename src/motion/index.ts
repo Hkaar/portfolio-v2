@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import { initMasonry } from '../lib/masonry.ts';
 import { initCarousels } from './carousel.ts';
 import { initCoverReveal } from './coverReveal.ts';
 import { initCtaScale } from './ctaScale.ts';
@@ -41,6 +42,7 @@ if (new URLSearchParams(location.search).has('motion-debug')) {
 }
 
 let session: {
+	stopMasonry: () => void;
 	mm: gsap.MatchMedia;
 	stopShowreel: () => void;
 	stopCarousels: () => void;
@@ -53,6 +55,8 @@ let session: {
 function start() {
 	const mm = gsap.matchMedia();
 	session = {
+		// First: the card layout must be final before ScrollTriggers measure positions.
+		stopMasonry: initMasonry(),
 		mm,
 		stopShowreel: initShowreel(),
 		stopCarousels: initCarousels(),
@@ -84,6 +88,7 @@ function stop() {
 	session?.stopExperience();
 	session?.stopAchievements();
 	session?.stopImages();
+	session?.stopMasonry();
 	session = null;
 }
 

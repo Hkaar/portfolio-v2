@@ -20,13 +20,14 @@ const ui = getUi(locale);
 <SectionShell anchorId={anchorId} type="featuredProjectsSection" heading={heading}>
 	<ul
 		data-stack={layout === 'stack' ? '' : undefined}
-		class={layout === 'grid' ? 'grid gap-6 md:grid-cols-2' : 'flex flex-col gap-6'}
+		data-masonry={layout === 'grid' ? '' : undefined}
+		class={layout === 'grid' ? 'grid items-start gap-6 md:grid-cols-2' : 'flex flex-col gap-6'}
 	>
 		{projects.map((project, i) => {
 			const meta = [project.type, project.role, project.year].filter(Boolean).join(' · ');
 			return (
 				<li style={layout === 'stack' ? `--i: ${i}` : undefined}>
-					<article class="flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
+					<article class="flex flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
 						{project.cover?.image && (
 							<Img
 								image={project.cover.image}
@@ -60,7 +61,7 @@ const ui = getUi(locale);
 							</ul>
 						)}
 						{project.href && (
-							<div class="mt-auto pt-2">
+							<div class="pt-2">
 								<ButtonLink
 									href={localePath(project.href, locale)}
 									arrow

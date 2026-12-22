@@ -24,10 +24,10 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 ---
 
 <SectionShell anchorId={anchorId} type="latestPostsSection" heading={heading}>
-	<ul class="grid gap-6 md:grid-cols-2">
+	<ul data-masonry class="grid items-start gap-6 md:grid-cols-2">
 		{items.map((post) => (
 			<li>
-				<article class="flex h-full flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
+				<article class="flex flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
 					{post.cover?.image && (
 						<Img
 							image={post.cover.image}
@@ -46,7 +46,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 					<h3 class="font-display text-h3 text-card-foreground">{post.title}</h3>
 					{post.excerpt && <p class="text-muted-foreground">{post.excerpt}</p>}
 					{post.href && (
-						<div class="mt-auto pt-2">
+						<div class="pt-2">
 							<ButtonLink
 								href={localePath(post.href, locale)}
 								arrow

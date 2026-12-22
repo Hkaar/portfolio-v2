@@ -12,8 +12,8 @@ const ui = getUi(locale);
 const href = localePath(`/blog/${post.slug}`, locale);
 ---
 
-<article class="h-full">
-	<Card class="flex h-full flex-col gap-5">
+<article>
+	<Card class="flex flex-col gap-5">
 		{post.cover?.image && (
 			<Img
 				image={post.cover.image}
@@ -34,7 +34,7 @@ const href = localePath(`/blog/${post.slug}`, locale);
 			</a>
 		</h2>
 		{post.excerpt && <p class="text-muted-foreground">{post.excerpt}</p>}
-		<div class="mt-auto pt-2">
+		<div class="pt-2">
 			<ButtonLink href={href} arrow aria-label={`${ui.common.readMore}: ${post.title}`}>
 				{ui.common.readMore}
 			</ButtonLink>

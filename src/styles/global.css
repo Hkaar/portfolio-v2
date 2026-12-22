@@ -136,6 +136,15 @@
 	}
 }
 
+/* Card masonry (src/lib/masonry.ts). The vertical gap is part of each card's row span, so the
+   real row gap is 0 and the last card's extra gap is pulled back. */
+[data-masonry-on] {
+	grid-auto-rows: 4px;
+	row-gap: 0;
+	align-items: start;
+	margin-bottom: calc(var(--spacing) * -6);
+}
+
 /* Page position rail (src/motion/pageProgress.ts): a column of short bars on the left edge. The active bar is
    long; the others shrink with their distance from it. It sits inside the page gutter, so it only shows at
    1280px and up, where the gutter is wide enough. */
