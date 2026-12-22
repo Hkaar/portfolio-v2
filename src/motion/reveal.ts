@@ -32,13 +32,14 @@ function splitWords(el: HTMLElement): HTMLElement[] {
  * Fades `[data-reveal]` blocks in as they reach the viewport. GSAP's `from()` writes the hidden
  * start state, so content stays visible without JS and under reduced motion (no tweens are made).
  * `ScrollTrigger.batch` groups blocks that enter together into one staggered tween.
+ * `data-reveal="children"` fades each child on its own, not the element.
  */
 export function initReveals(mm: gsap.MatchMedia): void {
 	mm.add({ full: MEDIA.full }, (c) => {
 		if (!c.conditions?.full || !motionAllowed()) return;
 
 		const blocks = document.querySelectorAll<HTMLElement>(
-			'[data-reveal]:not([data-reveal="words"]):not([data-section="heroSection"])',
+			'[data-reveal]:not([data-reveal="words"]):not([data-reveal="children"]):not([data-section="heroSection"]), [data-reveal="children"] > *',
 		);
 		ScrollTrigger.batch(blocks, {
 			start: 'top 85%',

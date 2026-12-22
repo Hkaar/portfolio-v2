@@ -14,7 +14,7 @@ import BeforeAfter from './BeforeAfter.astro';
 type Props = {
 	blocks: readonly RawBodyBlock[] | null | undefined;
 	locale: Locale;
-	/** Large lead text, for prose that spans the full content width. */
+	/** Large lead text, for prose that spans the full content width. Its blocks fade up one by one. */
 	large?: boolean;
 };
 
@@ -36,6 +36,7 @@ const components = {
 ---
 
 <div
+	data-reveal={large ? 'children' : undefined}
 	class:list={[
 		'portable space-y-5 text-foreground marker:text-muted-foreground [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
 		large ? 'text-h3 leading-snug' : 'text-base leading-relaxed',
