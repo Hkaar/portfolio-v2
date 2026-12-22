@@ -1,4 +1,4 @@
-import { snakeLength, snakeRoute } from '../lib/githubSnake.ts';
+import { snakeSteps } from '../lib/githubSnake.ts';
 import { MEDIA, motionAllowed } from './reduced.ts';
 
 /** Time per cell, and the rest before the cells come back and before the next run. */
@@ -24,11 +24,9 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 
 		const cells = Array.from(grid.children) as HTMLElement[];
 		const levels = cells.map((cell) => Number(cell.dataset.level));
-		const route = snakeRoute(levels);
-		if (route.length === 0) return;
+		if (!levels.some((level) => level > 0)) return;
 
-		let step = 0;
-		let eaten = 0;
+		let steps = snakeSteps(levels);
 		const body: number[] = []; // Cell indices, head first.
 		let delay = START_MS;
 		let timer: number | undefined;
@@ -55,15 +53,12 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 		};
 
 		const tick = () => {
-			if (step < route.length) {
-				const next = route[step++]!;
-				const cell = cells[next]!;
+			const { value } = steps.next();
+			if (value) {
+				const next = value.cell;
 				body.unshift(next);
-				if (levels[next]! > 0 && !cell.hasAttribute('data-eaten')) {
-					cell.dataset.eaten = '';
-					eaten++;
-				}
-				while (body.length > snakeLength(eaten)) body.pop();
+				if (levels[next]! > 0) cells[next]!.dataset.eaten = '';
+				while (body.length > value.length) body.pop();
 				delay = STEP_MS;
 			} else if (body.length > 0) {
 				// Everything is eaten: the snake shrinks away.
@@ -71,8 +66,7 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 				delay = body.length === 0 ? REST_MS : STEP_MS;
 			} else {
 				for (const cell of cells) delete cell.dataset.eaten;
-				step = 0;
-				eaten = 0;
+				steps = snakeSteps(levels);
 				delay = REST_MS;
 			}
 			draw();
