@@ -43,7 +43,7 @@ if (!site) throw new Error('PUBLIC_SITE_URL must be set so canonical and hreflan
 
 const ui = getUi(locale);
 const siteName = settings.name ?? '';
-const pageTitle = siteName ? `${title} — ${siteName}` : title;
+const pageTitle = siteName ? `${title} | ${siteName}` : title;
 const description =
 	descriptionProp ?? settings.defaultSeo?.description ?? t(settings.shortBio, locale);
 const theme = settings.theme;
