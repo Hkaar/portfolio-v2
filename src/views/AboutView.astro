@@ -64,9 +64,7 @@ const avatarAlt = t(page.avatar?.alt, locale);
 
 {page.longBio?.length ? (
 	<div class="mx-auto max-w-content px-gutter">
-		<div class="max-w-prose">
-			<PortableBody blocks={page.longBio} locale={locale} />
-		</div>
+		<PortableBody blocks={page.longBio} locale={locale} large />
 	</div>
 ) : null}
 

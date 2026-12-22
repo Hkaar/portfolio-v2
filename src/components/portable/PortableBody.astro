@@ -14,9 +14,11 @@ import BeforeAfter from './BeforeAfter.astro';
 type Props = {
 	blocks: readonly RawBodyBlock[] | null | undefined;
 	locale: Locale;
+	/** Large lead text, for prose that spans the full content width. */
+	large?: boolean;
 };
 
-const { blocks, locale } = Astro.props;
+const { blocks, locale, large = false } = Astro.props;
 const value = localizeBlocks(blocks, locale);
 
 const components = {
@@ -33,6 +35,11 @@ const components = {
 };
 ---
 
-<div class="portable space-y-5 text-base leading-relaxed text-foreground marker:text-muted-foreground [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
+<div
+	class:list={[
+		'portable space-y-5 text-foreground marker:text-muted-foreground [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
+		large ? 'text-h3 leading-snug' : 'text-base leading-relaxed',
+	]}
+>
 	<PortableText value={value} components={components} />
 </div>
