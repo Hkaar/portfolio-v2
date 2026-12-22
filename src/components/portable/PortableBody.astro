@@ -38,8 +38,8 @@ const components = {
 <div
 	data-reveal={large ? 'children' : undefined}
 	class:list={[
-		'portable space-y-5 text-foreground marker:text-muted-foreground [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
-		large ? 'text-h3 leading-snug' : 'text-base leading-relaxed',
+		'portable space-y-5 marker:text-muted-foreground [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
+		large ? 'text-h3 leading-snug text-muted-foreground' : 'text-base leading-relaxed text-foreground',
 	]}
 >
 	<PortableText value={value} components={components} />
