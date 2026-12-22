@@ -26,7 +26,7 @@ const shade = (level: number) =>
 			<figcaption class="text-muted-foreground">
 				{ui.contributions.replace('{count}', stats.total.toLocaleString(locale))}
 			</figcaption>
-			<div class="overflow-x-auto">
+			<div class="relative overflow-x-auto">
 				<div
 					class="grid w-full grid-flow-col auto-cols-[minmax(0.75rem,1fr)] grid-rows-[repeat(7,auto)] gap-[3px]"
 					data-github-grid
@@ -45,6 +45,19 @@ const shade = (level: number) =>
 						)),
 					)}
 				</div>
+				<svg
+					class="pointer-events-none absolute top-0 left-0 size-px overflow-visible text-foreground"
+					data-github-snake
+					aria-hidden="true"
+				>
+					<polyline
+						fill="none"
+						stroke="currentColor"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+					<circle fill="currentColor" />
+				</svg>
 			</div>
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div class="flex items-center gap-1 text-xs text-muted-foreground" aria-hidden="true">

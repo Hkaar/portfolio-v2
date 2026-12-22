@@ -423,12 +423,7 @@ img[data-load][data-loaded=''] {
 	animation-iteration-count: 1 !important;
 }
 
-/* Contribution snake (src/motion/githubSnake.ts). Segments are round, so the snake stays readable when
-   high contrast makes the accent the same colour as the text. */
+/* Cells eaten by the contribution snake (src/motion/githubSnake.ts). Unlayered, so it beats `bg-(--cell)`. */
 [data-github-grid] > [data-eaten] {
 	background-color: var(--surface);
-}
-[data-github-grid] > [data-snake] {
-	background-color: var(--fg);
-	border-radius: 9999px;
 }

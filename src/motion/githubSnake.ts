@@ -9,8 +9,8 @@ const START_MS = 1800;
 
 /**
  * A snake eats the filled cells of the contribution grid, then the grid refills and it starts again.
- * There is no GSAP tween: a `setTimeout` chain only moves `data-snake` and `data-eaten` between cells,
- * and global.css paints them. It runs while the grid is on screen and the pause button is not pressed.
+ * There is no GSAP tween: a `setTimeout` chain marks cells with `data-eaten` and redraws the snake, one SVG
+ * line through the cell centres. It runs while the grid is on screen and the pause button is not pressed.
  */
 export function initGithubSnake(mm: gsap.MatchMedia): void {
 	mm.add({ full: MEDIA.full }, (c) => {
@@ -18,7 +18,9 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 
 		const grid = document.querySelector<HTMLElement>('[data-github-grid]');
 		const button = document.querySelector<HTMLButtonElement>('[data-github-snake-toggle]');
-		if (!grid || !button) return;
+		const line = document.querySelector<SVGPolylineElement>('[data-github-snake] polyline');
+		const head = document.querySelector<SVGCircleElement>('[data-github-snake] circle');
+		if (!grid || !button || !line || !head) return;
 
 		const cells = Array.from(grid.children) as HTMLElement[];
 		const levels = cells.map((cell) => Number(cell.dataset.level));
@@ -33,10 +35,23 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 		let visible = false;
 		let paused = false;
 
-		const dropTail = () => {
-			const tail = body.pop()!;
-			// The snake can cross itself, so the same cell may still hold another segment.
-			if (!body.includes(tail)) delete cells[tail]!.dataset.snake;
+		// Positions are read on each draw because the cells scale with the container. `offset*` is relative to
+		// the scroll container (same origin as the SVG) and ignores the transforms of the entrance wave.
+		const draw = () => {
+			const points = body.map((i) => {
+				const cell = cells[i]!;
+				return `${cell.offsetLeft + cell.offsetWidth / 2},${cell.offsetTop + cell.offsetHeight / 2}`;
+			});
+			// A line needs two points: repeating a single one still paints its round cap.
+			if (points.length === 1) points.push(points[0]!);
+			line.setAttribute('points', points.join(' '));
+
+			const size = cells[0]!.offsetWidth;
+			const [x, y] = points[0]?.split(',') ?? ['0', '0'];
+			line.setAttribute('stroke-width', String(size * 0.6));
+			head.setAttribute('cx', x!);
+			head.setAttribute('cy', y!);
+			head.setAttribute('r', String(points.length ? size * 0.45 : 0));
 		};
 
 		const tick = () => {
@@ -48,13 +63,11 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 					cell.dataset.eaten = '';
 					eaten++;
 				}
-				while (body.length > snakeLength(eaten)) dropTail();
-				cell.dataset.snake = 'head';
-				if (body.length > 1) cells[body[1]!]!.dataset.snake = 'body';
+				while (body.length > snakeLength(eaten)) body.pop();
 				delay = STEP_MS;
 			} else if (body.length > 0) {
 				// Everything is eaten: the snake shrinks away.
-				dropTail();
+				body.pop();
 				delay = body.length === 0 ? REST_MS : STEP_MS;
 			} else {
 				for (const cell of cells) delete cell.dataset.eaten;
@@ -62,6 +75,7 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 				eaten = 0;
 				delay = REST_MS;
 			}
+			draw();
 		};
 
 		// Starts or stops the loop. Each timeout schedules the next one, so clearing it stops the snake.
@@ -95,6 +109,9 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 			{ rootMargin: '0px 0px -15% 0px' },
 		);
 		observer.observe(grid);
+		// Keeps a paused snake on its cells when the grid is resized.
+		const resizer = new ResizeObserver(draw);
+		resizer.observe(grid);
 
 		const listeners = new AbortController();
 		const { signal } = listeners;
@@ -114,11 +131,11 @@ export function initGithubSnake(mm: gsap.MatchMedia): void {
 		return () => {
 			clearTimeout(timer);
 			observer.disconnect();
+			resizer.disconnect();
 			listeners.abort();
-			for (const cell of cells) {
-				delete cell.dataset.snake;
-				delete cell.dataset.eaten;
-			}
+			for (const cell of cells) delete cell.dataset.eaten;
+			body.length = 0;
+			draw();
 			paused = false;
 			renderToggle();
 			button.hidden = true;
