@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { toast, Toaster } from 'sonner';
 import { contactSchema, type ContactPayload } from '../../lib/contact/schema.ts';
 import type { Locale, Ui } from '../../lib/i18n/index.ts';
 import { Button } from '../ui/button.tsx';
@@ -33,7 +34,16 @@ declare global {
 type Field = 'name' | 'email' | 'message';
 type ErrorKey = Field | 'turnstileToken';
 type Errors = Partial<Record<ErrorKey, string>>;
-type Status = 'idle' | 'sending' | 'sent' | 'error';
+type Status = 'idle' | 'sending' | 'sent';
+
+// Sonner reads these variables. Mapping them to the theme keeps toasts right in dark and light.
+const TOASTER_STYLE = {
+	'--normal-bg': 'var(--surface)',
+	'--normal-bg-hover': 'var(--bg)',
+	'--normal-text': 'var(--fg)',
+	'--normal-border': 'var(--border)',
+	'--normal-border-hover': 'var(--border)',
+} as React.CSSProperties;
 
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const FIELD_ORDER: ErrorKey[] = ['name', 'email', 'message', 'turnstileToken'];
@@ -73,7 +83,6 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 	const [token, setToken] = React.useState('');
 	const [errors, setErrors] = React.useState<Errors>({});
 	const [status, setStatus] = React.useState<Status>('idle');
-	const [serverMessage, setServerMessage] = React.useState<string | null>(null);
 
 	const refs = {
 		name: React.useRef<HTMLInputElement>(null),
@@ -135,7 +144,7 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 
 		setErrors({});
 		setStatus('sending');
-		setServerMessage(null);
+		toast.dismiss();
 		const payload: ContactPayload = parsed.data;
 		try {
 			const res = await fetch('/api/contact', {
@@ -148,13 +157,12 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 				setValues({ name: '', email: '', message: '', website: '' });
 				setStatus('sent');
 			} else {
-				if (body?.error === 'verification') setErrors({ turnstileToken: labels.verify });
-				setServerMessage(labels.error);
-				setStatus('error');
+				toast.error(body?.error === 'verification' ? labels.verify : labels.error);
+				setStatus('idle');
 			}
 		} catch {
-			setServerMessage(labels.error);
-			setStatus('error');
+			toast.error(labels.error);
+			setStatus('idle');
 		} finally {
 			resetWidget();
 		}
@@ -170,120 +178,127 @@ export default function ContactForm({ labels, locale, siteKey }: Props) {
 		'h-auto rounded-none border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0 dark:bg-transparent';
 
 	return (
-		<form
-			noValidate
-			onSubmit={onSubmit}
-			className="relative overflow-hidden rounded-panel border border-border bg-card"
-			aria-busy={sending}
-		>
-			<div className="grid md:grid-cols-2">
-				<div className={`${cell} md:border-r`}>
-					<Label htmlFor={`${formId}-name`} className="text-base">
-						{labels.name}
-					</Label>
-					<Input
-						ref={refs.name}
-						id={`${formId}-name`}
-						name="name"
-						autoComplete="name"
-						placeholder={labels.placeholder}
-						className={flat}
-						value={values.name}
-						onChange={update('name')}
-						aria-invalid={errors.name ? true : undefined}
-						aria-describedby={describe('name')}
-					/>
-					{errors.name && <FieldError id={describe('name')}>{errors.name}</FieldError>}
-				</div>
-				<div className={cell}>
-					<Label htmlFor={`${formId}-email`} className="text-base">
-						{labels.email}
-					</Label>
-					<Input
-						ref={refs.email}
-						id={`${formId}-email`}
-						name="email"
-						type="email"
-						autoComplete="email"
-						placeholder={labels.placeholder}
-						className={flat}
-						value={values.email}
-						onChange={update('email')}
-						aria-invalid={errors.email ? true : undefined}
-						aria-describedby={describe('email')}
-					/>
-					{errors.email && <FieldError id={describe('email')}>{errors.email}</FieldError>}
-				</div>
-			</div>
-
-			<div className={cell}>
-				<Label htmlFor={`${formId}-message`} className="text-base">
-					{labels.message}
-				</Label>
-				<Textarea
-					ref={refs.message}
-					id={`${formId}-message`}
-					name="message"
-					rows={6}
-					placeholder={labels.placeholder}
-					className={`${flat} min-h-52`}
-					value={values.message}
-					onChange={update('message')}
-					aria-invalid={errors.message ? true : undefined}
-					aria-describedby={describe('message')}
-				/>
-				{errors.message && <FieldError id={describe('message')}>{errors.message}</FieldError>}
-			</div>
-
-			<div className="flex flex-col gap-4 p-6 md:p-8">
-				<div className="flex flex-col gap-2">
-					<div
-						ref={widgetRef}
-						tabIndex={-1}
-						aria-describedby={describe('turnstileToken')}
-						aria-invalid={errors.turnstileToken ? true : undefined}
-						className="min-h-[65px] outline-none"
-					/>
-					{errors.turnstileToken && (
-						<FieldError id={describe('turnstileToken')}>{errors.turnstileToken}</FieldError>
-					)}
-				</div>
-
-				<div className="flex flex-wrap items-center gap-4">
-					<Button type="submit" size="lg" disabled={sending}>
-						{sending ? labels.sending : labels.submit}
-						{sending ? <Spinner /> : <SendIcon />}
-					</Button>
-					<div aria-live="polite" className="min-h-6 text-sm">
-						{status === 'sent' && (
-							<p role="status" className="text-foreground">
-								{labels.success}
-							</p>
-						)}
-						{status === 'error' && serverMessage && (
-							<p role="alert" className="text-destructive">
-								{serverMessage}
-							</p>
-						)}
+		<>
+			<form
+				noValidate
+				onSubmit={onSubmit}
+				className="relative overflow-hidden rounded-panel border border-border bg-card"
+				aria-busy={sending}
+			>
+				<div className="grid md:grid-cols-2">
+					<div className={`${cell} md:border-r`}>
+						<Label htmlFor={`${formId}-name`} className="text-base">
+							{labels.name}
+						</Label>
+						<Input
+							ref={refs.name}
+							id={`${formId}-name`}
+							name="name"
+							autoComplete="name"
+							placeholder={labels.placeholder}
+							className={flat}
+							value={values.name}
+							onChange={update('name')}
+							aria-invalid={errors.name ? true : undefined}
+							aria-describedby={describe('name')}
+						/>
+						{errors.name && <FieldError id={describe('name')}>{errors.name}</FieldError>}
+					</div>
+					<div className={cell}>
+						<Label htmlFor={`${formId}-email`} className="text-base">
+							{labels.email}
+						</Label>
+						<Input
+							ref={refs.email}
+							id={`${formId}-email`}
+							name="email"
+							type="email"
+							autoComplete="email"
+							placeholder={labels.placeholder}
+							className={flat}
+							value={values.email}
+							onChange={update('email')}
+							aria-invalid={errors.email ? true : undefined}
+							aria-describedby={describe('email')}
+						/>
+						{errors.email && <FieldError id={describe('email')}>{errors.email}</FieldError>}
 					</div>
 				</div>
-			</div>
 
-			{/* Honeypot: hidden from people and from password managers. Bots tend to fill it in. */}
-			<div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-				<label>
-					Website
-					<input
-						type="text"
-						name="website"
-						tabIndex={-1}
-						autoComplete="off"
-						value={values.website}
-						onChange={update('website')}
+				<div className={cell}>
+					<Label htmlFor={`${formId}-message`} className="text-base">
+						{labels.message}
+					</Label>
+					<Textarea
+						ref={refs.message}
+						id={`${formId}-message`}
+						name="message"
+						rows={6}
+						placeholder={labels.placeholder}
+						className={`${flat} min-h-52`}
+						value={values.message}
+						onChange={update('message')}
+						aria-invalid={errors.message ? true : undefined}
+						aria-describedby={describe('message')}
 					/>
-				</label>
-			</div>
-		</form>
+					{errors.message && <FieldError id={describe('message')}>{errors.message}</FieldError>}
+				</div>
+
+				<div className="flex flex-col gap-4 p-6 md:p-8">
+					<div className="flex flex-col gap-2">
+						<div
+							ref={widgetRef}
+							tabIndex={-1}
+							aria-describedby={describe('turnstileToken')}
+							aria-invalid={errors.turnstileToken ? true : undefined}
+							className="min-h-[65px] outline-none"
+						/>
+						{errors.turnstileToken && (
+							<FieldError id={describe('turnstileToken')}>{errors.turnstileToken}</FieldError>
+						)}
+					</div>
+
+					<div className="flex flex-wrap items-center gap-4">
+						<Button type="submit" size="lg" disabled={sending}>
+							{sending ? labels.sending : labels.submit}
+							{sending ? <Spinner /> : <SendIcon />}
+						</Button>
+						<div aria-live="polite" className="min-h-6 text-sm">
+							{status === 'sent' && (
+								<p role="status" className="text-foreground">
+									{labels.success}
+								</p>
+							)}
+						</div>
+					</div>
+				</div>
+
+				{/* Honeypot: hidden from people and from password managers. Bots tend to fill it in. */}
+				<div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+					<label>
+						Website
+						<input
+							type="text"
+							name="website"
+							tabIndex={-1}
+							autoComplete="off"
+							value={values.website}
+							onChange={update('website')}
+						/>
+					</label>
+				</div>
+			</form>
+			{/* Send failures. Field errors stay under their fields. Outside the form: the toast's close
+		    button has no type, so inside it would submit the form again. */}
+			<Toaster
+				position="bottom-center"
+				style={TOASTER_STYLE}
+				containerAriaLabel={labels.notifications}
+				// Long enough to read; the close button and hover let the visitor control it.
+				toastOptions={{ duration: 10_000, closeButtonAriaLabel: labels.dismiss }}
+				closeButton
+			/>
+		</>
 	);
 }
 

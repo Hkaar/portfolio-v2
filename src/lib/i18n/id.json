@@ -53,7 +53,9 @@
 		"tooLong": "Kolom ini terlalu panjang.",
 		"verify": "Selesaikan verifikasi, lalu kirim lagi.",
 		"sending": "Mengirim…",
-		"placeholder": "Ketik di sini"
+		"placeholder": "Ketik di sini",
+		"notifications": "Notifikasi",
+		"dismiss": "Tutup"
 	},
 	"contact": {
 		"title": "Kontak",

@@ -1,4 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Replaces Turnstile and the endpoint, fills in the form and sends it. `requests` counts the sends. */
+async function sendMessage(page: Page, status: number, body: object, delayMs = 0) {
+	const requests: string[] = [];
+	await page.route('**/turnstile/v0/api.js*', (route) =>
+		route.fulfill({
+			contentType: 'text/javascript',
+			// Like the real widget, a reset issues a new token.
+			body: "window.turnstile={render:function(el,o){window.issue=function(){setTimeout(function(){o.callback('tok')},0)};window.issue();return 'w1'},reset:function(){window.issue()}};",
+		}),
+	);
+	await page.route('**/api/contact', async (route) => {
+		requests.push(route.request().url());
+		await sleep(delayMs);
+		await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+	});
+	await page.goto('/contact');
+	const form = page.locator('form[novalidate]');
+	await form.scrollIntoViewIfNeeded();
+	await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+	await form.locator('input[name="name"]').fill('Test');
+	await form.locator('input[name="email"]').fill('test@example.com');
+	await form.locator('textarea[name="message"]').fill('x'.repeat(120));
+	await form.locator('button[type="submit"]').click();
+	return { form, requests };
+}
 
 for (const [path, heading] of [
 	['/contact', "Let's connect"],
@@ -43,33 +70,30 @@ test('empty submit shows three errors and focuses Name', async ({ page }) => {
 });
 
 test('the send button shows a spinner while sending', async ({ page }) => {
-	await page.route('**/turnstile/v0/api.js*', (route) =>
-		route.fulfill({
-			contentType: 'text/javascript',
-			body: "window.turnstile={render:function(el,o){setTimeout(function(){o.callback('tok')},0);return 'w1'},reset:function(){}};",
-		}),
-	);
-	await page.route('**/api/contact', async (route) => {
-		await new Promise((resolve) => setTimeout(resolve, 1500));
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({ ok: true }),
-		});
-	});
-	await page.goto('/contact');
-	const form = page.locator('form[novalidate]');
-	await form.scrollIntoViewIfNeeded();
-	await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
-	await form.locator('input[name="name"]').fill('Test');
-	await form.locator('input[name="email"]').fill('test@example.com');
-	await form.locator('textarea[name="message"]').fill('x'.repeat(120));
-	await form.locator('button[type="submit"]').click();
+	const { form } = await sendMessage(page, 200, { ok: true }, 1500);
 	await expect(form.locator('svg[data-spinner]')).toBeVisible();
 	await expect(form).toHaveAttribute('aria-busy', 'true');
 	await expect(form.locator('svg[data-spinner]')).toHaveCount(0);
 	await expect(form.locator('[role="status"]')).toBeVisible();
 });
+
+for (const [error, message] of [
+	['server', 'Something went wrong.'],
+	['verification', 'Complete the verification'],
+] as const) {
+	test(`a ${error} failure shows a toast and keeps the message`, async ({ page }) => {
+		const { form, requests } = await sendMessage(page, error === 'server' ? 500 : 400, {
+			ok: false,
+			error,
+		});
+		const toast = page.locator('[data-sonner-toast]');
+		await expect(toast).toContainText(message);
+		await expect(form.locator('textarea[name="message"]')).toHaveValue('x'.repeat(120));
+		await toast.getByRole('button', { name: 'Dismiss' }).click();
+		await expect(toast).toHaveCount(0);
+		expect(requests).toHaveLength(1);
+	});
+}
 
 test.describe('narrow phone', () => {
 	test.use({ viewport: { width: 390, height: 900 } });

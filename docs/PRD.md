@@ -81,7 +81,7 @@ Ordering: `@sanity/orderable-document-list` for projects, skills, skill categori
 
 ### 6.1 Allowed dependencies
 
-astro, @astrojs/react, @astrojs/vercel, @vercel/analytics, @astrojs/sitemap, @astrojs/rss, @astrojs/check, react, react-dom, tailwindcss v4 (+ @tailwindcss/vite), @sanity/astro, sanity, @sanity/client, @sanity/image-url, astro-portabletext, @sanity/document-internationalization, @sanity/orderable-document-list, gsap, lenis, zod, resend, @react-pdf/renderer, satori + @resvg/resvg-js (OG images), @fontsource/*, vitest, @playwright/test, @axe-core/playwright, eslint, prettier.
+astro, @astrojs/react, @astrojs/vercel, @vercel/analytics, @astrojs/sitemap, @astrojs/rss, @astrojs/check, react, react-dom, tailwindcss v4 (+ @tailwindcss/vite), @sanity/astro, sanity, @sanity/client, @sanity/image-url, astro-portabletext, @sanity/document-internationalization, @sanity/orderable-document-list, gsap, lenis, zod, resend, @react-pdf/renderer, satori + @resvg/resvg-js (OG images), @fontsource/*, sonner (contact form toasts), vitest, @playwright/test, @axe-core/playwright, eslint, prettier.
 
 Ask before adding anything else.
 
