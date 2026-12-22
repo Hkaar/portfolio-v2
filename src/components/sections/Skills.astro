@@ -27,7 +27,7 @@ const ui = getUi(locale);
 	<div class="rounded-panel bg-foreground p-6 text-background md:p-10">
 		<ol class="flex flex-col">
 			{groups.map((group, index) => (
-				<li class="grid gap-4 border-t border-background/20 py-8 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[4rem_14rem_1fr] md:gap-8">
+				<li class="grid gap-4 border-t border-background/20 py-8 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[4rem_minmax(0,14rem)_minmax(0,1fr)] md:gap-8">
 					<p class="font-display text-h3 tabular-nums text-background/60">
 						{String(index + 1).padStart(2, '0')}
 					</p>

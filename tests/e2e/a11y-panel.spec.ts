@@ -92,6 +92,36 @@ test('text size and dyslexia font change computed styles', async ({ page }) => {
 		.toContain('OpenDyslexic');
 });
 
+test('the hero name fits the screen with the dyslexia font', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('a11y', '{"font":"dyslexic"}'));
+	for (const width of [320, 1365]) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/');
+		await page.evaluate(() => document.fonts.ready);
+		expect(
+			await page.evaluate(() => {
+				const title = document.querySelector('[data-hero-intro="title"]')!;
+				return [title, document.documentElement].map((el) => el.scrollWidth - el.clientWidth);
+			}),
+		).toEqual([0, 0]);
+	}
+});
+
+test('large text with the dyslexia font does not scroll sideways on a phone', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('a11y', '{"font":"dyslexic","text":"2"}'));
+	await page.setViewportSize({ width: 320, height: 800 });
+	for (const path of ['/', '/projects/hkaar-portfolio/']) {
+		await page.goto(path);
+		await page.evaluate(() => document.fonts.ready);
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+			),
+			path,
+		).toBe(0);
+	}
+});
+
 test('reduce motion stops and restarts motion without a reload', async ({ page }) => {
 	await page.goto('/');
 	const trail = page.locator('.cta-panel canvas[data-trail]');

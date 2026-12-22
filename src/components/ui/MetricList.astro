@@ -5,7 +5,7 @@ const { items, class: className } = Astro.props;
 
 <dl class:list={['border-b border-border', className]} data-metric-row>
 	{items.map((item) => (
-		<div class="grid grid-cols-[8rem_1fr] items-baseline gap-4 border-t border-border py-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
+		<div class="grid grid-cols-[min(8rem,35vw)_minmax(0,1fr)] items-baseline gap-4 border-t border-border py-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
 			<dt class="col-start-2 row-start-1 text-muted-foreground">{item.label}</dt>
 			<dd class="col-start-1 row-start-1 font-display text-h2 tabular-nums break-words text-foreground">
 				{item.value}
