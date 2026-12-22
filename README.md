@@ -45,6 +45,7 @@ Run lint, typecheck, test and build before you merge. For UI work, run the e2e t
 4. Add the Vercel URL to the Sanity CORS origins.
 5. Create a Vercel deploy hook. Save its URL as the GitHub secret `VERCEL_DEPLOY_HOOK_URL`. The `Daily rebuild` workflow uses it to refresh GitHub stats.
 6. Add a Sanity webhook to the same hook. Filter: `_type != "contactMessage"`. Triggers: create, update, delete.
+7. For CI, set the GitHub repository variables `PUBLIC_SANITY_PROJECT_ID` and `PUBLIC_SANITY_DATASET`, and the secret `SANITY_API_READ_TOKEN`. Use the same values as in Vercel. Without them the CI build fails.
 
 Server-only secrets (`SANITY_API_WRITE_TOKEN`, `RESEND_API_KEY`, `GITHUB_TOKEN`, `TURNSTILE_SECRET_KEY`) never use the `PUBLIC_` prefix.
 

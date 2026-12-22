@@ -37,7 +37,7 @@ Font files are loaded from fontsource latin subsets. Each `@font-face` is lazy, 
 ## Spacing and layout
 
 - 4px base.
-- Section padding: `--spacing-section: clamp(5rem, 12vw, 12rem)`.
+- Section padding: `--spacing-section: clamp(3rem, 7vw, 7rem)`.
 - Page gutter: `--spacing-gutter: clamp(1rem, 2vw, 2rem)`.
 - Content max width: `--container-content: 1600px` (`max-w-content`).
 - 12-column grid.
@@ -53,8 +53,8 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 - Status: editorial strip (availability pill, headline, label/value facts) between hairlines; no card.
 - Giant name split left/right above a rounded media panel.
 - Inverted rounded "Skills" panel with numbered rows (no accent dots).
-- Hero pills: title is a `solid` pill (`bg-foreground text-background`), tagline stays `outline`, availability is an `accent` pill (`bg-accent text-accent-foreground`). The availability pill in Status, ContactCta and Contact stays `outline`.
-- Pill buttons: full radius, black/white, trailing accent dot.
+- Hero: the showreel button (play icon) is centred on the media. Below it, title and tagline are plain type on the left and Contact is on the right. The only pill is availability, `accent` (`bg-accent text-accent-foreground`), next to the title. The availability pill in Status, ContactCta and Contact stays `outline`.
+- Pill buttons: full radius, black/white. The trailing mark is an accent dot, or an icon that matches the action (up-right arrow, download, paper plane).
 - Dotted-grid CTA panel.
 - Footer card with a giant wordmark.
 - Project detail: full content width (`max-w-content`). Facts, metrics, captions and callouts are editorial: hairlines and large numbers, no boxes. Before/after is a 16:10 frame with a divider, a round handle and Before/After pills.
@@ -65,7 +65,7 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 Two parallel sets share one cva recipe (`src/components/ui/button.tsx`, `badge.tsx`):
 
 - React islands: shadcn components in `src/components/ui/*.tsx`.
-- Astro primitives: `ButtonLink`, `Pill`, `Tag`, `Card`, `SectionHeading`, `LinkArrow` in `src/components/ui/*.astro`. `Pill` has no cva recipe; its `variant` prop (`outline`, `solid`, `accent`) uses theme tokens only. `badge.tsx` is not used by `Pill`.
+- Astro primitives: `ButtonLink`, `Pill`, `Tag`, `Card`, `SectionHeading`, `LinkArrow` in `src/components/ui/*.astro`. `Pill` has no cva recipe; its `variant` prop (`outline`, `accent`) uses theme tokens only. `badge.tsx` is not used by `Pill`.
 
 Layout chrome: `src/components/layout/{Header,Footer,LanguageSwitch,ThemeToggle,MobileMenu}.astro`.
 

@@ -1,9 +1,11 @@
 ---
 import SectionShell from './SectionShell.astro';
-import { buttonVariants } from '../ui/button.tsx';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Chevron from '../ui/Chevron.astro';
 import DetailDialog from '../ui/DetailDialog.astro';
 import LinkArrow from '../ui/LinkArrow.astro';
+import PagerBar from '../ui/PagerBar.astro';
+import { pagerButtonClass } from '../ui/pager.ts';
 import { getUi, interpolate, type Locale } from '../../lib/i18n/index.ts';
 import { pageCount } from '../../lib/pagination.ts';
 
@@ -79,40 +81,31 @@ const meta = (item: Props['items'][number]) =>
 	</ul>
 
 	{paginated && (
-		<nav
-			data-achievement-pager
-			hidden
-			aria-label={ui.achievements.pagination}
-			class="flex items-center justify-between gap-4"
+		<PagerBar
+			name="achievement"
+			label={ui.achievements.pagination}
+			current={1}
+			total={pages}
+			template={ui.achievements.page}
 		>
 			<button
 				type="button"
-				data-slot="button"
 				data-achievement-prev
 				disabled
-				class={buttonVariants({ variant: 'outline', size: 'sm' })}
+				aria-label={ui.achievements.prev}
+				class={pagerButtonClass}
 			>
-				<Chevron direction="left" class="size-4" />
-				{ui.achievements.prev}
+				<ArrowLeft aria-hidden="true" className="size-5" />
 			</button>
-			<p
-				data-achievement-status
-				data-template={ui.achievements.page}
-				aria-live="polite"
-				class="text-sm tabular-nums text-muted-foreground"
-			>
-				{interpolate(ui.achievements.page, { page: 1, total: pages })}
-			</p>
 			<button
 				type="button"
-				data-slot="button"
 				data-achievement-next
-				class={buttonVariants({ variant: 'outline', size: 'sm' })}
+				aria-label={ui.achievements.next}
+				class={pagerButtonClass}
 			>
-				{ui.achievements.next}
-				<Chevron direction="right" class="size-4" />
+				<ArrowRight aria-hidden="true" className="size-5" />
 			</button>
-		</nav>
+		</PagerBar>
 	)}
 
 	<DetailDialog

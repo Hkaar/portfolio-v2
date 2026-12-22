@@ -67,7 +67,7 @@
 	--text-label: 0.75rem;
 	--text-label--line-height: 1;
 	--text-label--letter-spacing: 0.08em;
-	--spacing-section: clamp(5rem, 12vw, 12rem);
+	--spacing-section: clamp(3rem, 7vw, 7rem);
 	--spacing-gutter: clamp(1rem, 2vw, 2rem);
 	--container-content: 1600px;
 	--font-sans: var(--font-body);

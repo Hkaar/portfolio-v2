@@ -1,10 +1,11 @@
 import ScrollTrigger from 'gsap/ScrollTrigger';
-import { pageBounds, pageCount } from '../lib/pagination.ts';
+import { padPage, pageBounds, pageCount } from '../lib/pagination.ts';
 
 /**
  * Enhances a list section whose rows open details in a native `<dialog>` and can be paginated.
  * `name` prefixes every data attribute (`data-{name}-list`, `-item`, `-open`, `-detail`, `-dialog`,
- * `-close`, `-scroll`, `-pager`, `-prev`, `-next`, `-status`). Used for `experience` and `achievement`.
+ * `-close`, `-scroll`, `-pager`, `-page`, `-prev`, `-next`, `-status`). Used for `experience` and
+ * `achievement`.
  *
  * Without JavaScript every row is visible. With it: a click on a row opens the dialog with that row's
  * details, and lists with `data-page-size` show one page of rows at a time behind a Previous/Next pager.
@@ -114,7 +115,8 @@ export function initPagedDialog(name: string): () => void {
 		const prev = pager?.querySelector<HTMLButtonElement>(`[data-${name}-prev]`);
 		const next = pager?.querySelector<HTMLButtonElement>(`[data-${name}-next]`);
 		const status = pager?.querySelector<HTMLElement>(`[data-${name}-status]`);
-		if (pages < 2 || !pager || !prev || !next || !status) return;
+		const number = pager?.querySelector<HTMLElement>(`[data-${name}-page]`);
+		if (pages < 2 || !pager || !prev || !next || !status || !number) return;
 
 		let page = 1;
 		const show = (value: number) => {
@@ -123,6 +125,7 @@ export function initPagedDialog(name: string): () => void {
 			rows.forEach((row, i) => {
 				row.hidden = i < start || i >= end;
 			});
+			number.textContent = padPage(page);
 			status.textContent = (status.dataset.template ?? '')
 				.replace('{page}', String(page))
 				.replace('{total}', String(pages));

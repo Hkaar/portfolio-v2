@@ -1,9 +1,11 @@
 ---
 import SectionShell from './SectionShell.astro';
 import ButtonLink from '../ui/ButtonLink.astro';
-import { buttonVariants } from '../ui/button.tsx';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Chevron from '../ui/Chevron.astro';
 import DetailDialog from '../ui/DetailDialog.astro';
+import PagerBar from '../ui/PagerBar.astro';
+import { pagerButtonClass } from '../ui/pager.ts';
 import { getUi, interpolate, localePath, type Locale } from '../../lib/i18n/index.ts';
 import { pageCount } from '../../lib/pagination.ts';
 
@@ -89,40 +91,31 @@ const range = (item: Item, fmt: Intl.DateTimeFormat) => {
 	</ol>
 
 	{paginated && (
-		<nav
-			data-experience-pager
-			hidden
-			aria-label={ui.experience.pagination}
-			class="flex items-center justify-between gap-4"
+		<PagerBar
+			name="experience"
+			label={ui.experience.pagination}
+			current={1}
+			total={pages}
+			template={ui.experience.page}
 		>
 			<button
 				type="button"
-				data-slot="button"
 				data-experience-prev
 				disabled
-				class={buttonVariants({ variant: 'outline', size: 'sm' })}
+				aria-label={ui.experience.prev}
+				class={pagerButtonClass}
 			>
-				<Chevron direction="left" class="size-4" />
-				{ui.experience.prev}
+				<ArrowLeft aria-hidden="true" className="size-5" />
 			</button>
-			<p
-				data-experience-status
-				data-template={ui.experience.page}
-				aria-live="polite"
-				class="text-sm tabular-nums text-muted-foreground"
-			>
-				{interpolate(ui.experience.page, { page: 1, total: pages })}
-			</p>
 			<button
 				type="button"
-				data-slot="button"
 				data-experience-next
-				class={buttonVariants({ variant: 'outline', size: 'sm' })}
+				aria-label={ui.experience.next}
+				class={pagerButtonClass}
 			>
-				{ui.experience.next}
-				<Chevron direction="right" class="size-4" />
+				<ArrowRight aria-hidden="true" className="size-5" />
 			</button>
-		</nav>
+		</PagerBar>
 	)}
 
 	{showMore && (

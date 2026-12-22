@@ -34,10 +34,13 @@ test('about paginates 5 achievements three at a time', async ({ page }) => {
 	const visible = section.locator('[data-achievement-item]:visible');
 	await expect(visible).toHaveCount(3);
 	const status = section.locator('[data-achievement-status]');
+	const number = section.locator('[data-achievement-page]');
 	await expect(status).toHaveText('Page 1 of 2');
+	await expect(number).toHaveText('01');
 	await section.locator('[data-achievement-next]').click();
 	await expect(visible).toHaveCount(2);
 	await expect(status).toHaveText('Page 2 of 2');
+	await expect(number).toHaveText('02');
 	await expect(section.locator('[data-achievement-next]')).toBeDisabled();
 	await section.locator('[data-achievement-prev]').click();
 	await expect(visible).toHaveCount(3);

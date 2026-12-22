@@ -86,13 +86,16 @@ test.describe('about page', () => {
 		const status = page.locator('[data-experience-status]');
 		const prev = page.locator('[data-experience-prev]');
 		const next = page.locator('[data-experience-next]');
+		const number = page.locator('[data-experience-page]');
 		await expect(visible).toHaveCount(3);
 		await expect(status).toHaveText('Page 1 of 2');
+		await expect(number).toHaveText('01');
 		await expect(prev).toBeDisabled();
 
 		await next.click();
 		await expect(visible).toHaveCount(2);
 		await expect(status).toHaveText('Page 2 of 2');
+		await expect(number).toHaveText('02');
 		await expect(next).toBeDisabled();
 		await expect(prev).toBeFocused();
 		await expect(visible.last()).toContainText('Software Engineering Intern');

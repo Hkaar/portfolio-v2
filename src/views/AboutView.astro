@@ -1,4 +1,5 @@
 ---
+import { Download } from 'lucide-react';
 import Img from '../components/media/Img.astro';
 import PortableBody from '../components/portable/PortableBody.astro';
 import Achievements from '../components/sections/Achievements.astro';
@@ -45,11 +46,12 @@ const avatarAlt = t(page.avatar?.alt, locale);
 			{page.title && <p class="text-lg text-muted-foreground">{page.title}</p>}
 			{page.bio && <p class="text-foreground">{page.bio}</p>}
 			<div class="flex flex-wrap gap-3">
-				<ButtonLink href={localePath('/resume', locale)} dot>
+				<ButtonLink href={localePath('/resume', locale)} arrow>
 					{ui.nav.resume}
 				</ButtonLink>
 				<ButtonLink href={localePath('/resume.pdf', locale)} variant="outline">
 					{ui.resume.download}
+					<Download aria-hidden="true" />
 				</ButtonLink>
 			</div>
 		</div>

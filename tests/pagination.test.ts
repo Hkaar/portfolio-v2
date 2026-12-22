@@ -6,6 +6,7 @@ import {
 	pageItems,
 	pagedTitle,
 	pagePath,
+	padPage,
 } from '../src/lib/pagination.ts';
 
 describe('pageCount', () => {
@@ -39,6 +40,13 @@ describe('list pagination helpers', () => {
 
 	it('builds a distinct title for later pages', () => {
 		expect(pagedTitle('Blog', 'Page {page} of {total}', 2, 3)).toBe('Blog · Page 2 of 3');
+	});
+});
+
+describe('padPage', () => {
+	it('pads to two digits and keeps longer numbers', () => {
+		expect(padPage(2)).toBe('02');
+		expect(padPage(12)).toBe('12');
 	});
 });
 

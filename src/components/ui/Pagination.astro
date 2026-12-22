@@ -1,8 +1,9 @@
 ---
-import { buttonVariants } from './button.tsx';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import PagerBar from './PagerBar.astro';
+import { pagerButtonClass } from './pager.ts';
 import { cn } from '../../lib/utils.ts';
-import Chevron from './Chevron.astro';
-import { getUi, interpolate, localePath, type Locale } from '../../lib/i18n/index.ts';
+import { getUi, localePath, type Locale } from '../../lib/i18n/index.ts';
 import { pagePath } from '../../lib/pagination.ts';
 
 type Props = {
@@ -14,38 +15,44 @@ type Props = {
 };
 const { locale, current, total, basePath } = Astro.props;
 const ui = getUi(locale);
-const classes = buttonVariants({ variant: 'outline', size: 'sm' });
+const inactiveClass = cn(pagerButtonClass, 'pointer-events-none opacity-40');
 const hrefFor = (page: number) => localePath(pagePath(basePath, page), locale);
 ---
 
-{
-	total > 1 && (
-		<nav aria-label={ui.pagination.label} class="flex items-center justify-between gap-4">
-			{current > 1 ? (
-				<a href={hrefFor(current - 1)} rel="prev" class={classes}>
-					<Chevron direction="left" class="size-4" />
-					{ui.pagination.prev}
-				</a>
-			) : (
-				<span aria-disabled="true" class={cn(classes, 'pointer-events-none opacity-50')}>
-					<Chevron direction="left" class="size-4" />
-					{ui.pagination.prev}
-				</span>
-			)}
-			<p aria-live="off" class="text-sm tabular-nums text-muted-foreground">
-				{interpolate(ui.pagination.page, { page: current, total })}
-			</p>
-			{current < total ? (
-				<a href={hrefFor(current + 1)} rel="next" class={classes}>
-					{ui.pagination.next}
-					<Chevron direction="right" class="size-4" />
-				</a>
-			) : (
-				<span aria-disabled="true" class={cn(classes, 'pointer-events-none opacity-50')}>
-					{ui.pagination.next}
-					<Chevron direction="right" class="size-4" />
-				</span>
-			)}
-		</nav>
-	)
-}
+{total > 1 && (
+	<PagerBar
+		label={ui.pagination.label}
+		current={current}
+		total={total}
+		template={ui.pagination.page}
+	>
+		{current > 1 ? (
+			<a
+				href={hrefFor(current - 1)}
+				rel="prev"
+				aria-label={ui.pagination.prev}
+				class={pagerButtonClass}
+			>
+				<ArrowLeft aria-hidden="true" className="size-5" />
+			</a>
+		) : (
+			<span aria-hidden="true" class={inactiveClass}>
+				<ArrowLeft aria-hidden="true" className="size-5" />
+			</span>
+		)}
+		{current < total ? (
+			<a
+				href={hrefFor(current + 1)}
+				rel="next"
+				aria-label={ui.pagination.next}
+				class={pagerButtonClass}
+			>
+				<ArrowRight aria-hidden="true" className="size-5" />
+			</a>
+		) : (
+			<span aria-hidden="true" class={inactiveClass}>
+				<ArrowRight aria-hidden="true" className="size-5" />
+			</span>
+		)}
+	</PagerBar>
+)}

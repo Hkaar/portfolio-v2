@@ -1,0 +1,45 @@
+---
+import { interpolate } from '../../lib/i18n/index.ts';
+import { padPage } from '../../lib/pagination.ts';
+
+type Props = {
+	/** Accessible name of the nav. */
+	label: string;
+	current: number;
+	total: number;
+	/** Spoken form of the counter, e.g. `Page {page} of {total}`. */
+	template: string;
+	/** Set for client-paged lists (motion/pagedDialog.ts): adds its data hooks and starts hidden. */
+	name?: 'experience' | 'achievement';
+};
+const { label, current, total, template, name } = Astro.props;
+const hook = (part: string): Record<string, string> =>
+	name ? { [`data-${name}-${part}`]: '' } : {};
+---
+
+<nav
+	aria-label={label}
+	hidden={name !== undefined}
+	class="flex items-center justify-between gap-4 border-t border-border pt-6"
+	{...hook('pager')}
+>
+	<p class="font-display text-h3 tabular-nums text-muted-foreground">
+		<span aria-hidden="true">
+			<span class="text-foreground" {...hook('page')}>
+				{padPage(current)}
+			</span>{' '}
+			/ {padPage(total)}
+		</span>
+		<span
+			class="sr-only"
+			aria-live={name ? 'polite' : undefined}
+			data-template={name ? template : undefined}
+			{...hook('status')}
+		>
+			{interpolate(template, { page: current, total })}
+		</span>
+	</p>
+	<div class="flex gap-3">
+		<slot />
+	</div>
+</nav>

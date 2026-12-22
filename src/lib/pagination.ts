@@ -8,6 +8,11 @@ export function pageBounds(page: number, size: number): [start: number, end: num
 	return [(page - 1) * size, page * size];
 }
 
+/** Two-digit page number for the pager counter, e.g. `02`. */
+export function padPage(page: number): string {
+	return String(page).padStart(2, '0');
+}
+
 /** Items per page on the blog and project lists. */
 export const LIST_PAGE_SIZE = 6;
 
