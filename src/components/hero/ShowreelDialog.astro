@@ -10,7 +10,7 @@ const { embed, file, title, closeLabel } = Astro.props;
 	id="showreel-dialog"
 	data-showreel-dialog
 	aria-label={title}
-	class="m-auto w-[min(92vw,64rem)] rounded-panel border border-border bg-card p-0 text-card-foreground backdrop:bg-background/80 backdrop:backdrop-blur-sm"
+	class="m-auto w-[min(92vw,80rem,calc((100dvh-8rem)*16/9))] rounded-panel border border-border bg-card p-0 text-card-foreground backdrop:bg-background/80 backdrop:backdrop-blur-sm"
 >
 	<div class="flex items-center justify-between gap-4 px-4 py-3">
 		<p class="font-display text-h3 text-foreground">{title}</p>
