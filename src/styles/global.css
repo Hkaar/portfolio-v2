@@ -64,6 +64,9 @@
 	--text-h2--letter-spacing: -0.03em;
 	--text-h3: clamp(1.25rem, 2vw, 2rem);
 	--text-h3--line-height: 1.1;
+	--text-title: clamp(1.5rem, 1.25rem + 0.75vw, 1.875rem);
+	--text-title--line-height: 1.2;
+	--text-title--letter-spacing: -0.02em;
 	--text-label: 0.75rem;
 	--text-label--line-height: 1;
 	--text-label--letter-spacing: 0.08em;

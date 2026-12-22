@@ -114,7 +114,7 @@ const posterSrc = project.cover
 
 	{project.metrics.length > 0 && (
 		<section class="flex flex-col gap-6" aria-labelledby="project-metrics">
-			<h2 id="project-metrics" class="font-display text-h2 text-foreground">
+			<h2 id="project-metrics" class="font-display text-title font-semibold text-foreground">
 				{ui.metrics}
 			</h2>
 			<MetricList items={project.metrics} />
@@ -125,7 +125,7 @@ const posterSrc = project.cover
 
 	{project.gallery.length > 0 && (
 		<section class="flex flex-col gap-6" aria-labelledby="project-gallery">
-			<h2 id="project-gallery" class="font-display text-h2 text-foreground">
+			<h2 id="project-gallery" class="font-display text-title font-semibold text-foreground">
 				{ui.gallery}
 			</h2>
 			<GalleryGrid pictures={project.gallery} />
