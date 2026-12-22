@@ -1,0 +1,19 @@
+---
+// Leading icon for a CMS link, chosen by its `kind`. Decorative: the link label is the
+// accessible name. lucide 1.x has no brand icons, so GitHub comes from SocialIcon.
+import { CodeXml, FileText, Globe, Link as LinkGlyph } from 'lucide-react';
+import SocialIcon from './SocialIcon.astro';
+
+type Props = { kind: string | null; url: string };
+const { kind, url } = Astro.props;
+
+const github = kind === 'repo' && /^https?:\/\/(www\.)?github\.com\//i.test(url);
+const icons: Record<string, typeof LinkGlyph> = { repo: CodeXml, live: Globe, case: FileText };
+const Icon = icons[kind ?? ''] ?? LinkGlyph;
+---
+
+{github ? (
+	<SocialIcon platform="github" class="size-4" />
+) : (
+	<Icon className="size-4" aria-hidden="true" />
+)}

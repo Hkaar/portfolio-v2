@@ -5,6 +5,7 @@ import Img from '../components/media/Img.astro';
 import Chevron from '../components/ui/Chevron.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
 import GalleryGrid from '../components/ui/GalleryGrid.astro';
+import LinkIcon from '../components/ui/LinkIcon.astro';
 import MetricList from '../components/ui/MetricList.astro';
 import Tag from '../components/ui/Tag.astro';
 import { getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
@@ -63,6 +64,7 @@ const posterSrc = project.cover
 								target={external ? '_blank' : undefined}
 								rel={external ? 'noopener noreferrer' : undefined}
 							>
+								<LinkIcon kind={link.kind} url={link.url} />
 								{link.label}
 							</ButtonLink>
 						</li>
