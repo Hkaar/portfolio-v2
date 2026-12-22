@@ -422,3 +422,13 @@ img[data-load][data-loaded=''] {
 	animation-duration: 0.01ms !important;
 	animation-iteration-count: 1 !important;
 }
+
+/* Contribution snake (src/motion/githubSnake.ts). Segments are round, so the snake stays readable when
+   high contrast makes the accent the same colour as the text. */
+[data-github-grid] > [data-eaten] {
+	background-color: var(--surface);
+}
+[data-github-grid] > [data-snake] {
+	background-color: var(--fg);
+	border-radius: 9999px;
+}

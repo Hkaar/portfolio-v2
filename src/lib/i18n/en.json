@@ -68,7 +68,9 @@
 		"contributions": "{count} contributions in the last year",
 		"languages": "Top languages",
 		"less": "Less",
-		"more": "More"
+		"more": "More",
+		"pauseSnake": "Pause snake animation",
+		"playSnake": "Play snake animation"
 	},
 	"sections": {
 		"hero": "Portfolio",

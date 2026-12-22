@@ -1,4 +1,5 @@
 ---
+import { Pause, Play } from 'lucide-react';
 import SectionShell from './SectionShell.astro';
 import { getUi, type Locale } from '../../lib/i18n/index.ts';
 import type { GithubStats } from '../../lib/github.ts';
@@ -27,26 +28,48 @@ const shade = (level: number) =>
 			</figcaption>
 			<div class="overflow-x-auto">
 				<div
-					class="grid grid-flow-col grid-rows-7 gap-[3px] w-max"
+					class="grid w-full grid-flow-col auto-cols-[minmax(0.75rem,1fr)] grid-rows-[repeat(7,auto)] gap-[3px]"
 					data-github-grid
 					role="img"
 					aria-label={ui.contributions.replace('{count}', stats.total.toLocaleString(locale))}
 				>
 					{stats.weeks.flatMap((week) =>
 						week.map((day) => (
-							<span class="size-3 rounded-[2px]" style={`background-color: ${shade(day.level)}`}>
+							<span
+								class="aspect-square w-full rounded-[2px] bg-(--cell)"
+								style={`--cell: ${shade(day.level)}`}
+								data-level={day.level}
+							>
 								<title>{`${day.date}: ${day.count}`}</title>
 							</span>
 						)),
 					)}
 				</div>
 			</div>
-			<div class="flex items-center gap-1 text-xs text-muted-foreground" aria-hidden="true">
-				<span>{ui.less}</span>
-				{SHARE.map((_, level) => (
-					<span class="size-3 rounded-[2px]" style={`background-color: ${shade(level)}`}></span>
-				))}
-				<span>{ui.more}</span>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex items-center gap-1 text-xs text-muted-foreground" aria-hidden="true">
+					<span>{ui.less}</span>
+					{SHARE.map((_, level) => (
+						<span class="size-3 rounded-[2px]" style={`background-color: ${shade(level)}`}></span>
+					))}
+					<span>{ui.more}</span>
+				</div>
+				<button
+					type="button"
+					hidden
+					data-github-snake-toggle
+					aria-label={ui.pauseSnake}
+					data-label-pause={ui.pauseSnake}
+					data-label-play={ui.playSnake}
+					class="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				>
+					<span data-icon="pause">
+						<Pause aria-hidden="true" className="size-4" />
+					</span>
+					<span data-icon="play" hidden>
+						<Play aria-hidden="true" className="size-4" />
+					</span>
+				</button>
 			</div>
 		</figure>
 

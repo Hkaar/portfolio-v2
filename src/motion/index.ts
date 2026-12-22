@@ -4,6 +4,7 @@ import { initCarousels } from './carousel.ts';
 import { initCoverReveal } from './coverReveal.ts';
 import { initCtaScale } from './ctaScale.ts';
 import { initDrawLines } from './drawLines.ts';
+import { initGithubSnake } from './githubSnake.ts';
 import { initGithubWave } from './githubWave.ts';
 import { initHeaderFloat } from './headerFloat.ts';
 import { initHeroDrift } from './heroDrift.ts';
@@ -66,6 +67,7 @@ function start() {
 	initDrawLines(mm);
 	initStagger(mm);
 	initGithubWave(mm);
+	initGithubSnake(mm);
 	initCoverReveal(mm);
 	initCtaScale(mm);
 	initHeroMedia(mm);

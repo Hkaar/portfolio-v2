@@ -68,7 +68,9 @@
 		"contributions": "{count} kontribusi dalam setahun terakhir",
 		"languages": "Bahasa teratas",
 		"less": "Sedikit",
-		"more": "Banyak"
+		"more": "Banyak",
+		"pauseSnake": "Jeda animasi ular",
+		"playSnake": "Putar animasi ular"
 	},
 	"sections": {
 		"hero": "Portofolio",
