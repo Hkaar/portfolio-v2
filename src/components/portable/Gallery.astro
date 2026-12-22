@@ -1,5 +1,5 @@
 ---
-import Img from '../media/Img.astro';
+import GalleryGrid from '../ui/GalleryGrid.astro';
 import type { LocalBlock } from '../../lib/projects/model.ts';
 
 type Props = {
@@ -11,18 +11,4 @@ type Props = {
 const { node } = Astro.props;
 ---
 
-{node.pictures.length > 0 && (
-	<div class="my-10 grid gap-4 sm:grid-cols-2" data-gallery>
-		{node.pictures.map((picture) => (
-			<div>
-				<Img
-					image={picture.image}
-					alt={picture.alt}
-					widths={[480, 720, 960]}
-					sizes="(min-width: 640px) 50vw, 100vw"
-					class="h-auto w-full rounded-panel border border-border"
-				/>
-			</div>
-		))}
-	</div>
-)}
+{node.pictures.length > 0 && <GalleryGrid pictures={node.pictures} class="my-10" />}

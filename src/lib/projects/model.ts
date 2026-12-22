@@ -93,6 +93,8 @@ export type LocalBlock =
 			_key: string;
 			caption: string | null;
 			label: string;
+			beforeLabel: string;
+			afterLabel: string;
 			before: Picture;
 			after: Picture;
 	  }
@@ -174,6 +176,8 @@ function localizeBlock(block: RawBodyBlock, locale: Locale): LocalBlock | null {
 						_key: block._key,
 						caption: optionalText(block.caption, locale),
 						label: getUi(locale).projects.beforeAfter,
+						beforeLabel: getUi(locale).projects.before,
+						afterLabel: getUi(locale).projects.after,
 						before,
 						after,
 					}

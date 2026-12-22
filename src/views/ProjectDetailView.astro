@@ -4,6 +4,8 @@ import PortableBody from '../components/portable/PortableBody.astro';
 import Img from '../components/media/Img.astro';
 import Chevron from '../components/ui/Chevron.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
+import GalleryGrid from '../components/ui/GalleryGrid.astro';
+import MetricList from '../components/ui/MetricList.astro';
 import Tag from '../components/ui/Tag.astro';
 import { getUi, localePath, t, type Locale } from '../lib/i18n/index.ts';
 import { imageProps } from '../lib/sanity/image.ts';
@@ -39,9 +41,9 @@ const posterSrc = project.cover
 		<h1 class="font-display text-h1 text-foreground">{project.title}</h1>
 		<p class="max-w-prose text-lg text-muted-foreground">{project.summary}</p>
 		{facts.length > 0 && (
-			<dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<dl class="border-b border-border">
 				{facts.map((fact) => (
-					<div class="flex flex-col gap-1">
+					<div class="grid grid-cols-[7rem_1fr] gap-4 border-t border-border py-3">
 						<dt class="text-sm text-muted-foreground">{fact.label}</dt>
 						<dd class="text-foreground">{fact.value}</dd>
 					</div>
@@ -113,14 +115,7 @@ const posterSrc = project.cover
 			<h2 id="project-metrics" class="font-display text-h2 text-foreground">
 				{ui.metrics}
 			</h2>
-			<dl class="grid gap-6 sm:grid-cols-3">
-				{project.metrics.map((metric) => (
-					<div class="rounded-panel border border-border bg-card p-6">
-						<dt class="text-sm text-muted-foreground">{metric.label}</dt>
-						<dd class="font-display text-h2 text-card-foreground">{metric.value}</dd>
-					</div>
-				))}
-			</dl>
+			<MetricList items={project.metrics} />
 		</section>
 	)}
 
@@ -131,19 +126,7 @@ const posterSrc = project.cover
 			<h2 id="project-gallery" class="font-display text-h2 text-foreground">
 				{ui.gallery}
 			</h2>
-			<div class="grid gap-4 sm:grid-cols-2" data-project-gallery>
-				{project.gallery.map((picture) => (
-					<div>
-						<Img
-							image={picture.image}
-							alt={picture.alt}
-							widths={[640, 960]}
-							sizes="(min-width: 640px) 50vw, 100vw"
-							class="h-auto w-full rounded-panel border border-border"
-						/>
-					</div>
-				))}
-			</div>
+			<GalleryGrid pictures={project.gallery} />
 		</section>
 	)}
 
@@ -151,7 +134,7 @@ const posterSrc = project.cover
 		{prev ? (
 			<a
 				href={localePath(`/projects/${prev.slug}`, locale)}
-				class="flex items-center gap-3 hover:underline"
+				class="flex min-w-0 items-center gap-3 hover:underline"
 			>
 				<Chevron direction="left" class="size-6 shrink-0 text-muted-foreground" />
 				<span class="flex flex-col gap-1">
@@ -165,7 +148,7 @@ const posterSrc = project.cover
 		{next ? (
 			<a
 				href={localePath(`/projects/${next.slug}`, locale)}
-				class="flex items-center gap-3 text-right hover:underline"
+				class="flex min-w-0 items-center gap-3 text-right hover:underline"
 			>
 				<span class="flex flex-col items-end gap-1">
 					<span class="text-sm text-muted-foreground">{ui.next}</span>

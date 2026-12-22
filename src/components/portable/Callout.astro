@@ -1,4 +1,5 @@
 ---
+import { Info, Lightbulb, TriangleAlert } from 'lucide-react';
 import type { LocalBlock } from '../../lib/projects/model.ts';
 
 type Props = {
@@ -8,15 +9,17 @@ type Props = {
 };
 
 const { node } = Astro.props;
+const Icon = { info: Info, tip: Lightbulb, warning: TriangleAlert }[node.tone];
 ---
 
 <aside
-	class:list={[
-		'my-8 rounded-panel border border-border border-l-4 bg-card p-5 text-base',
-		node.tone === 'warning' ? 'border-l-destructive' : 'border-l-primary',
-	]}
+	class="my-8 grid grid-cols-[auto_1fr] gap-4 border-y border-border py-5"
 	data-callout
 	data-tone={node.tone}
 >
+	<Icon
+		aria-hidden="true"
+		className={`mt-1 size-5 ${node.tone === 'warning' ? 'text-destructive' : 'text-foreground'}`}
+	/>
 	<p>{node.text}</p>
 </aside>

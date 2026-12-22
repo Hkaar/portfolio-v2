@@ -177,7 +177,9 @@
 		"prev": "Previous project",
 		"next": "Next project",
 		"back": "All projects",
-		"beforeAfter": "Before and after comparison"
+		"beforeAfter": "Before and after comparison",
+		"before": "Before",
+		"after": "After"
 	},
 	"carousel": {
 		"previous": "Previous testimonial",

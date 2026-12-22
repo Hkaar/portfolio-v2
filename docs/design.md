@@ -57,6 +57,8 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 - Pill buttons: full radius, black/white, trailing accent dot.
 - Dotted-grid CTA panel.
 - Footer card with a giant wordmark.
+- Project detail: full content width (`max-w-content`). Facts, metrics, captions and callouts are editorial: hairlines and large numbers, no boxes. Before/after is a 16:10 frame with a divider, a round handle and Before/After pills.
+- Showreel modal: up to 1280px wide, and always short enough to fit the screen.
 
 ## Components
 

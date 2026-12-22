@@ -1,4 +1,5 @@
 ---
+import MetricList from '../ui/MetricList.astro';
 import type { LocalBlock } from '../../lib/projects/model.ts';
 
 type Props = {
@@ -10,13 +11,4 @@ type Props = {
 const { node } = Astro.props;
 ---
 
-{node.items.length > 0 && (
-	<ul class="my-10 grid gap-4 sm:grid-cols-3" data-metric-row>
-		{node.items.map((item) => (
-			<li class="rounded-panel border border-border bg-card p-5">
-				<p class="font-display text-h3 text-foreground">{item.value}</p>
-				<p class="mt-1 text-sm text-muted-foreground">{item.label}</p>
-			</li>
-		))}
-	</ul>
-)}
+{node.items.length > 0 && <MetricList items={node.items} class="my-10" />}

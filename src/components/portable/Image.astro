@@ -15,11 +15,13 @@ const { node } = Astro.props;
 	<Img
 		image={node.picture.image}
 		alt={node.picture.alt}
-		widths={[640, 960, 1280]}
-		sizes="(min-width: 768px) 720px, 100vw"
+		widths={[640, 960, 1280, 1600, 2400]}
+		sizes="(min-width: 1600px) 1536px, 100vw"
 		class="h-auto w-full rounded-panel border border-border"
 	/>
 	{node.caption && (
-		<figcaption class="mt-3 text-sm text-muted-foreground">{node.caption}</figcaption>
+		<figcaption class="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">
+			{node.caption}
+		</figcaption>
 	)}
 </figure>

@@ -177,7 +177,9 @@
 		"prev": "Proyek sebelumnya",
 		"next": "Proyek berikutnya",
 		"back": "Semua proyek",
-		"beforeAfter": "Perbandingan sebelum dan sesudah"
+		"beforeAfter": "Perbandingan sebelum dan sesudah",
+		"before": "Sebelum",
+		"after": "Sesudah"
 	},
 	"carousel": {
 		"previous": "Testimonial sebelumnya",
