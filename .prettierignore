@@ -12,6 +12,7 @@ skills-lock.json
 HKAAR_PORTFOLIO_PLAN.md
 playwright-report
 test-results
+.vitest
 .vscode
 docs/PRD.md
 AGENTS.md

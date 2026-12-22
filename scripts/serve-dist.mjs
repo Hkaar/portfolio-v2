@@ -29,13 +29,26 @@ const TYPES = {
 };
 
 // Text types only; images, fonts and video are already compressed (as on Vercel).
-const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.xml', '.webmanifest']);
+const COMPRESSIBLE = new Set([
+	'.html',
+	'.css',
+	'.js',
+	'.json',
+	'.svg',
+	'.txt',
+	'.xml',
+	'.webmanifest',
+]);
 // Brotli at quality 11 is slow on large bundles; e2e runs request the same files many times.
 const compressed = new Map();
 
 function encode(file, body, acceptEncoding) {
 	if (!COMPRESSIBLE.has(extname(file))) return { body, encoding: null };
-	const encoding = /\bbr\b/.test(acceptEncoding) ? 'br' : /\bgzip\b/.test(acceptEncoding) ? 'gzip' : null;
+	const encoding = /\bbr\b/.test(acceptEncoding)
+		? 'br'
+		: /\bgzip\b/.test(acceptEncoding)
+			? 'gzip'
+			: null;
 	if (!encoding) return { body, encoding };
 	const key = `${encoding}:${file}`;
 	let cached = compressed.get(key);

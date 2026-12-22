@@ -29,7 +29,10 @@ const pageLinks = links.slice(1);
 		<a href={home.href} class="font-display text-lg font-semibold tracking-tight text-foreground">
 			{name}
 		</a>
-		<nav aria-label={ui.nav.home} class="hidden flex-wrap items-center gap-x-6 gap-y-1 text-sm md:flex">
+		<nav
+			aria-label={ui.nav.home}
+			class="hidden flex-wrap items-center gap-x-6 gap-y-1 text-sm md:flex"
+		>
 			{pageLinks.map((link) => (
 				<a
 					href={link.href}

@@ -5,12 +5,7 @@ import { cn } from '../lib/utils.ts';
 import PostCard from '../components/blog/PostCard.astro';
 import TagList from '../components/blog/TagList.astro';
 import Pagination from '../components/ui/Pagination.astro';
-import {
-	collectTags,
-	formatPostDate,
-	postsWithTag,
-	type BlogPost,
-} from '../lib/blog/model.ts';
+import { collectTags, formatPostDate, postsWithTag, type BlogPost } from '../lib/blog/model.ts';
 import { getUi, interpolate, localePath, type Locale } from '../lib/i18n/index.ts';
 import { LIST_PAGE_SIZE, pageCount, pageItems } from '../lib/pagination.ts';
 
@@ -155,7 +150,8 @@ const index = shown.map((post) => ({
 			const pageEl = document.querySelector<HTMLElement>('[data-post-page]');
 			const results = document.querySelector<HTMLElement>('[data-post-results]');
 			const indexEl = document.querySelector('[data-post-index]');
-			if (!input || !toggle || !panel || !count || !empty || !pageEl || !results || !indexEl) return;
+			if (!input || !toggle || !panel || !count || !empty || !pageEl || !results || !indexEl)
+				return;
 
 			type Entry = {
 				title: string;
