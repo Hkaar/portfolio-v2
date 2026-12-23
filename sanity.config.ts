@@ -8,7 +8,6 @@ import { structure } from './sanity/structure';
 const dataset = import.meta.env?.PUBLIC_SANITY_DATASET ?? 'development';
 
 const UNDUPLICABLE_ACTIONS: Record<string, true> = { delete: true, duplicate: true };
-const NON_CREATABLE_TYPES: Record<string, true> = { contactMessage: true };
 
 export default defineConfig({
 	name: 'default',
@@ -36,9 +35,7 @@ export default defineConfig({
 				: prev,
 		newDocumentOptions: (prev, { creationContext }) =>
 			creationContext.type === 'global'
-				? prev.filter(
-						({ templateId }) => !isSingletonType(templateId) && !NON_CREATABLE_TYPES[templateId],
-					)
+				? prev.filter(({ templateId }) => !isSingletonType(templateId))
 				: prev,
 	},
 });

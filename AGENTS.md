@@ -118,12 +118,12 @@ docs/inspo/                 Alture screenshots + motion recording (reference onl
 
 - All GROQ queries live in `src/lib/sanity/queries.ts` and use `defineQuery`, so TypeGen can type them. No inline queries in components.
 - Run `npm run typegen` after each schema change. Commit `sanity.types.ts`.
-- Pages read Sanity **at build time** only. The only runtime Sanity call is the contact endpoint (write).
+- Pages read Sanity **at build time** only. There are no runtime Sanity calls.
 - Every section must handle missing or empty data. **A section with no items does not render.** A missing optional field never breaks the build.
 - A missing required document (for example `siteSettings`) **fails the build** with a clear error message.
 - Localized fields use the shared `localeString` / `localeText` / `localeBlock` objects (PRD section 5.1). Read them through `t(field, locale)` in `src/lib/i18n/`, which falls back to English.
 - Images: use the image helper (`@sanity/image-url`) with explicit widths, `srcset` and the hotspot. Every image field has a required `alt` (Studio validation).
-- Do not query `contactMessage` documents from the site.
+- Never store contact messages in Sanity. The dataset is public. The contact endpoint only sends an email through Resend.
 
 ### Page builder
 
@@ -194,9 +194,8 @@ docs/inspo/                 Alture screenshots + motion recording (reference onl
 
 - Never commit secrets. Secrets live in Vercel environment variables and `.env` (git-ignored).
 - Server-only secrets never use the `PUBLIC_` prefix: `SANITY_API_WRITE_TOKEN`, `RESEND_API_KEY`, `GITHUB_TOKEN`, `TURNSTILE_SECRET_KEY`.
-- The Sanity write token has the smallest scope possible. It is used only in `src/pages/api/contact.ts`.
+- The Sanity write token has the smallest scope possible. It is used only by local scripts (`npm run seed`). Do not set it in Vercel.
 - The contact endpoint: Zod validation, honeypot field, Turnstile check, length limits. Return generic errors. Never echo user input into HTML or email without escaping.
-- The Sanity webhook that starts a rebuild must **exclude** `contactMessage` documents (filter `_type != "contactMessage"`).
 - Analytics: Vercel Web Analytics only (cookieless). No other trackers.
 - The site URL comes from `PUBLIC_SITE_URL`. Never hard-code a domain.
 

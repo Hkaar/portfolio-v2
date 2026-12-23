@@ -1,7 +1,5 @@
-import { createClient } from '@sanity/client';
 import { Resend } from 'resend';
 import { getServerEnv } from '../env.ts';
-import { SANITY_CONFIG } from '../sanity/client.ts';
 import type { ContactDeps } from './handler.ts';
 
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -14,11 +12,6 @@ function required(name: string, value: string | undefined): string {
 /** Real dependencies. Built on the first request, so a missing variable fails only the endpoint. */
 export function createContactDeps(): ContactDeps {
 	const env = getServerEnv();
-	const writeClient = createClient({
-		...SANITY_CONFIG,
-		useCdn: false,
-		token: required('SANITY_API_WRITE_TOKEN', env.SANITY_API_WRITE_TOKEN),
-	});
 	const resend = new Resend(required('RESEND_API_KEY', env.RESEND_API_KEY));
 	const from = required('CONTACT_FROM_EMAIL', env.CONTACT_FROM_EMAIL);
 	const to = required('CONTACT_TO_EMAIL', env.CONTACT_TO_EMAIL);
@@ -41,17 +34,6 @@ export function createContactDeps(): ContactDeps {
 				);
 				return false;
 			}
-		},
-		async store(message) {
-			await writeClient.create({
-				_type: 'contactMessage',
-				name: message.name,
-				email: message.email,
-				message: message.message,
-				locale: message.locale,
-				createdAt: message.createdAt,
-				handled: message.handled,
-			});
 		},
 		async mail(message) {
 			const { error } = await resend.emails.send({

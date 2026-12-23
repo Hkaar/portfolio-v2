@@ -40,20 +40,6 @@ export type Webm = {
 	_type: 'file';
 };
 
-export type ContactMessage = {
-	_id: string;
-	_type: 'contactMessage';
-	_createdAt: string;
-	_updatedAt: string;
-	_rev: string;
-	name?: string;
-	email?: string;
-	message?: string;
-	createdAt?: string;
-	handled?: boolean;
-	notes?: string;
-};
-
 export type OrganizationReference = {
 	_ref: string;
 	_type: 'reference';
@@ -843,7 +829,6 @@ export type AllSanitySchemaTypes =
 	| SanityFileAssetReference
 	| Mp4
 	| Webm
-	| ContactMessage
 	| OrganizationReference
 	| ProjectReference
 	| Testimonial

@@ -1,5 +1,4 @@
 import { achievement } from './documents/achievement';
-import { contactMessage } from './documents/contactMessage';
 import { education } from './documents/education';
 import { experience } from './documents/experience';
 import { organization } from './documents/organization';
@@ -91,5 +90,4 @@ export const schemaTypes = [
 	organization,
 	testimonial,
 	post,
-	contactMessage,
 ];

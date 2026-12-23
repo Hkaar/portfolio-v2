@@ -6,11 +6,8 @@ export const MAX_BODY_BYTES = 20_000;
 export type ContactDeps = {
 	/** Returns true when Cloudflare Turnstile accepts the token. */
 	verifyTurnstile: (token: string, remoteIp: string | null) => Promise<boolean>;
-	/** Stores the message. Throws on failure. */
-	store: (message: ContactPayload & { createdAt: string; handled: false }) => Promise<void>;
-	/** Sends the notification email. Throws on failure. */
+	/** Emails the message to the site owner. Throws on failure. */
 	mail: (message: ContactPayload) => Promise<void>;
-	now?: () => Date;
 };
 
 const json = (body: unknown, status: number) =>
@@ -30,8 +27,6 @@ export function clientIp(request: Request): string | null {
 export type ContactHandler = (request: Request) => Promise<Response>;
 
 export function createContactHandler(deps: ContactDeps): ContactHandler {
-	const now = deps.now ?? (() => new Date());
-
 	return async function handle(request: Request): Promise<Response> {
 		if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
 
@@ -46,7 +41,7 @@ export function createContactHandler(deps: ContactDeps): ContactHandler {
 		}
 		if (typeof body !== 'object' || body === null) return invalid();
 
-		// Honeypot first: a filled-in field means a bot. Answer like success and store nothing.
+		// Honeypot first: a filled-in field means a bot. Answer like success and send nothing.
 		if ('website' in body && body.website !== '' && body.website != null) {
 			return json({ ok: true }, 200);
 		}
@@ -60,7 +55,6 @@ export function createContactHandler(deps: ContactDeps): ContactHandler {
 		}
 
 		try {
-			await deps.store({ ...message, createdAt: now().toISOString(), handled: false });
 			await deps.mail(message);
 		} catch (error) {
 			// Log the error type only. The message body and the input never reach the logs.

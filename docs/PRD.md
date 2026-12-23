@@ -67,13 +67,12 @@ Screenshots and a motion recording of the template live in `docs/inspo/`. They a
 | `organization` | name, logo (light + dark variants), url, showInLogoGrid |
 | `testimonial` | quote, author, authorRole, organization, avatar, project → project, published |
 | `post` | title, slug, excerpt, cover, publishedAt, tags[], body, seo. **One document per language** (`@sanity/document-internationalization`), because posts are long |
-| `contactMessage` | name, email, message, locale, createdAt, handled (bool). Read-only in the Studio. Never queried by the site |
 
 Ordering: `@sanity/orderable-document-list` for projects, skills, skill categories.
 
 ### 5.4 Studio
 
-- Desk structure: singletons first (Settings, Status, Home, Resume), then documents, then "Inbox" (contactMessage, newest first, unhandled count).
+- Desk structure: singletons first (Settings, Status, Home, Resume), then documents.
 - Validation: required alt text, en required for localized fields, theme contrast check (AA) for **both** color sets, slug unique per type.
 - Organization logos have light and dark variants. If one is missing, the site uses the other.
 
@@ -91,7 +90,7 @@ Ask before adding anything else.
 - Site URL comes from `PUBLIC_SITE_URL`. Start with the `*.vercel.app` URL; switch to a custom domain later with no code change.
 - Analytics: Vercel Web Analytics (cookieless). No other trackers.
 - Embedded Studio at `/studio` with hash routing (works with static output).
-- Sanity webhook (filter `_type != "contactMessage"`) → Vercel deploy hook.
+- Sanity webhook → Vercel deploy hook.
 - A scheduled GitHub Action calls the deploy hook once per day, so GitHub stats stay fresh.
 
 ## 7. Pages and sections
@@ -176,7 +175,7 @@ Each milestone ends with a review. Do not start the next one without approval.
 | M4 | Projects | `/projects` with filter island. Case study page with all custom body blocks. Next/previous. |
 | M5 | About + resume | `/about`. `/resume` print view. `/resume.pdf` generated and override logic, per locale. |
 | M6 | Blog | List, detail, tags, RSS per locale, code highlighting. |
-| M7 | Contact + GitHub | Contact endpoint (Zod, honeypot, Turnstile) → Sanity `contactMessage` + Resend email. Inbox in Studio. `githubSection`. Daily rebuild Action. |
+| M7 | Contact + GitHub | Contact endpoint (Zod, honeypot, Turnstile) → Resend email. Messages are not stored in Sanity. `githubSection`. Daily rebuild Action. |
 | M8 | Motion | Hero media: placeholder, image and video modes, with the full fallback chain in 7.3. Showreel modal (keyboard accessible, focus trap, Esc closes, video stops on close). Mouse trail. Scroll reveals, sticky project stack, page transitions. No leaks across view transitions. Reduced motion verified. |
 | M9 | Launch | Webhook rebuild. Vercel Web Analytics on. OG images. Sitemap, JSON-LD, `hreflang`. Lighthouse and axe targets in section 8 met. Real content entered. Old Next.js portfolio repo archived or redirected. |
 

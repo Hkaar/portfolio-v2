@@ -8,12 +8,8 @@ const SINGLETON_ITEMS = [
 	{ id: 'resume', title: 'Resume' },
 ];
 
-export const structure: StructureResolver = async (S, context) => {
-	const unhandledCount = await context
-		.getClient({ apiVersion: '2025-02-19' })
-		.fetch<number>('count(*[_type == "contactMessage" && handled != true])');
-
-	return S.list()
+export const structure: StructureResolver = (S, context) =>
+	S.list()
 		.title('Content')
 		.items([
 			...SINGLETON_ITEMS.map(({ id, title }) =>
@@ -45,14 +41,4 @@ export const structure: StructureResolver = async (S, context) => {
 			S.documentTypeListItem('organization').title('Organizations'),
 			S.documentTypeListItem('testimonial').title('Testimonials'),
 			S.documentTypeListItem('post').title('Posts'),
-			S.divider(),
-			S.listItem()
-				.id('inbox')
-				.title(unhandledCount > 0 ? `Inbox (${unhandledCount} unhandled)` : 'Inbox')
-				.child(
-					S.documentTypeList('contactMessage')
-						.title('Inbox')
-						.defaultOrdering([{ field: 'createdAt', direction: 'desc' }]),
-				),
 		]);
-};
