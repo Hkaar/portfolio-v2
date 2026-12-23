@@ -9,3 +9,8 @@ export const MEDIA = {
 export function motionAllowed(): boolean {
 	return document.documentElement.dataset.motion !== 'reduced';
 }
+
+/** The dot effects and the bio word fill also have their own switch in the accessibility panel. */
+export function effectsAllowed(): boolean {
+	return motionAllowed() && document.documentElement.dataset.a11yEffects !== 'off';
+}

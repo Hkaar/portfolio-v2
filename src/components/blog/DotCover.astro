@@ -1,0 +1,19 @@
+---
+import { coverArt } from '../../lib/dots.ts';
+import { cn } from '../../lib/utils.ts';
+
+/** Generated dot art for a post without a cover image. Built at build time, no JavaScript. */
+type Props = { seed: string; class?: string };
+const { seed, class: className } = Astro.props;
+---
+
+<svg
+	data-dot-cover
+	viewBox="0 0 320 180"
+	aria-hidden="true"
+	class={cn('w-full rounded-lg border border-border bg-background fill-accent', className)}
+>
+	{coverArt(seed).map((level) => (
+		<path d={level.d} fill-opacity={level.opacity} />
+	))}
+</svg>

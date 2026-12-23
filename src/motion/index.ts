@@ -5,14 +5,17 @@ import { initCarousels } from './carousel.ts';
 import { initCoverReveal } from './coverReveal.ts';
 import { initCtaScale } from './ctaScale.ts';
 import { initDrawLines } from './drawLines.ts';
+import { initFooterDots } from './footerDots.ts';
 import { initGithubSnake } from './githubSnake.ts';
 import { initGithubWave } from './githubWave.ts';
 import { initHeaderFloat } from './headerFloat.ts';
+import { initHeroDots } from './heroDots.ts';
 import { initHeroDrift } from './heroDrift.ts';
 import { initHeroIntro } from './heroIntro.ts';
 import { initHeroMedia } from './heroMedia.ts';
 import { initImageLoad } from './imageLoad.ts';
 import { initLenis } from './lenis.ts';
+import { initMagnetGrid } from './magnetGrid.ts';
 import { initMouseTrail } from './mouseTrail.ts';
 import { initNavProgress } from './navProgress.ts';
 import { initPagedDialog } from './pagedDialog.ts';
@@ -21,6 +24,7 @@ import { initProjectStack } from './projectStack.ts';
 import { initReveals } from './reveal.ts';
 import { initShowreel } from './showreel.ts';
 import { initStagger } from './stagger.ts';
+import { initTextFill } from './textFill.ts';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,11 +37,11 @@ declare global {
 	}
 }
 
-// Debug hook for the motion e2e checks: confirms teardown leaves no ScrollTriggers or trail canvases.
+// Debug hook for the motion e2e checks: confirms teardown leaves no ScrollTriggers or effect canvases.
 if (new URLSearchParams(location.search).has('motion-debug')) {
 	window.__motionStats = () => ({
 		triggers: ScrollTrigger.getAll().length,
-		canvases: document.querySelectorAll('canvas[data-trail]').length,
+		canvases: document.querySelectorAll('canvas[data-trail], canvas[data-dots]').length,
 	});
 }
 
@@ -78,6 +82,10 @@ function start() {
 	initHeroIntro(mm);
 	initHeroDrift(mm);
 	initMouseTrail(mm);
+	initTextFill(mm);
+	initHeroDots(mm);
+	initFooterDots(mm);
+	initMagnetGrid(mm);
 	initProjectStack(mm);
 }
 
@@ -96,7 +104,8 @@ function stop() {
 document.addEventListener('astro:page-load', start);
 document.addEventListener('astro:before-swap', stop);
 initNavProgress();
-// The accessibility panel changes `data-motion`. Every module reads it at setup, so a restart applies it live.
+// The accessibility panel changes `data-motion` or `data-a11y-effects`. Modules read them at setup, so a
+// restart applies the change live.
 document.addEventListener('a11y:motion-change', () => {
 	stop();
 	start();

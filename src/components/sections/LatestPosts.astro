@@ -1,5 +1,6 @@
 ---
 import Img from '../media/Img.astro';
+import DotCover from '../blog/DotCover.astro';
 import ButtonLink from '../ui/ButtonLink.astro';
 import SectionShell from './SectionShell.astro';
 import { getUi, localePath, t, type Locale, type LocalizedField } from '../../lib/i18n/index.ts';
@@ -28,7 +29,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 		{items.map((post) => (
 			<li>
 				<article class="flex flex-col gap-5 rounded-panel border border-border bg-card p-6 md:p-8">
-					{post.cover?.image && (
+					{post.cover?.image ? (
 						<Img
 							image={post.cover.image}
 							alt={t(post.cover.alt, locale)}
@@ -37,6 +38,8 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 							reveal
 							class="w-full rounded-lg object-cover"
 						/>
+					) : (
+						<DotCover seed={post.publishedAt ?? post.id} />
 					)}
 					{post.publishedAt && (
 						<time datetime={post.publishedAt} class="text-sm text-muted-foreground">

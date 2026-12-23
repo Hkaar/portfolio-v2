@@ -49,6 +49,9 @@ test.describe('motion with reduced motion requested', () => {
 
 		await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
 		expect(await page.locator('canvas[data-trail]').count()).toBe(0);
+		expect(await page.locator('canvas[data-dots]').count()).toBe(0);
+		await expect(page.locator('[data-footer-dots]')).not.toHaveAttribute('data-dots-ready', /.*/);
+		expect(await page.locator('[data-text-fill] span').count()).toBe(0);
 
 		const revealOpacities = await page
 			.locator('[data-reveal]')
@@ -64,19 +67,21 @@ test.describe('motion with reduced motion requested', () => {
 });
 
 test.describe('motion with a fine pointer and full motion', () => {
-	test('the pointer trail draws in the accent colour over the CTA panel', async ({ page }) => {
+	test('the pointer trail draws in the accent colour over the hero media', async ({ page }) => {
 		await page.goto('/');
-		const panel = page.locator('.cta-panel');
+		const panel = page.locator('[data-hero-media]');
 		await panel.scrollIntoViewIfNeeded();
 		const box = await panel.boundingBox();
-		if (!box) throw new Error('CTA panel has no box');
+		if (!box) throw new Error('hero media has no box');
 		await page.mouse.move(box.x + 20, box.y + 20);
 		await page.mouse.move(box.x + 200, box.y + 120, { steps: 8 });
 
 		await expect(panel.locator('canvas[data-trail]')).toHaveCount(1);
 		await page.waitForFunction(
 			() => {
-				const canvas = document.querySelector<HTMLCanvasElement>('.cta-panel canvas[data-trail]');
+				const canvas = document.querySelector<HTMLCanvasElement>(
+					'[data-hero-media] canvas[data-trail]',
+				);
 				if (!canvas || !canvas.width) return false;
 				const pixels = canvas
 					.getContext('2d')

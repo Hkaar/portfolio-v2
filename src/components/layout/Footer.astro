@@ -85,7 +85,11 @@ const contactHref = localePath('/contact', locale);
 			{rights}
 			{alias && ` · ${interpolate(ui.common.alias, { alias })}`}
 		</p>
-		<p aria-hidden="true" class="mt-10 font-display text-display break-words text-background">
+		<p
+			aria-hidden="true"
+			data-footer-dots
+			class="relative mt-10 font-display text-display break-words text-background"
+		>
 			{name}
 		</p>
 	</div>

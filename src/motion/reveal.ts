@@ -6,7 +6,7 @@ import { MEDIA, motionAllowed } from './reduced.ts';
  * Splits a heading's text nodes into inline-block word spans so it can stagger word by word.
  * Whitespace stays as text, so the accessible text is unchanged.
  */
-function splitWords(el: HTMLElement): HTMLElement[] {
+export function splitWords(el: HTMLElement): HTMLElement[] {
 	const words: HTMLElement[] = [];
 	for (const node of [...el.childNodes]) {
 		if (node.nodeType !== Node.TEXT_NODE) continue;

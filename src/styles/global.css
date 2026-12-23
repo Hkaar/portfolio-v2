@@ -337,6 +337,20 @@ button.page-progress-tick:is(:hover, :focus-visible)::after,
 	}
 }
 
+/* Hero dots sit behind the page (src/motion/heroDots.ts); the placeholder panel turns into tinted glass so they
+   show through. */
+:root[data-hero-dots]:not([data-a11y-contrast='on']) [data-hero-placeholder] {
+	opacity: 0.6;
+}
+:root[data-a11y-contrast='on'] canvas[data-dots='hero'] {
+	display: none;
+}
+
+/* Footer wordmark (src/motion/footerDots.ts): the text stays for layout, the canvas dots replace its paint. */
+[data-footer-dots][data-dots-ready] {
+	color: transparent;
+}
+
 /* Divider that draws in (src/motion/drawLines.ts). Replaces `border-t border-border`. The module tweens --line
    from 0 to 1; without JS or with reduced motion --line stays 1, so the line is simply there. */
 .draw-line {

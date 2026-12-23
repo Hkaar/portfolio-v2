@@ -1,0 +1,251 @@
+import { clamp01, mobiusPoints, morphAmount, seededRandom, spherePoints } from '../lib/dots.ts';
+import { canvasLoop } from './canvasLoop.ts';
+import { effectsAllowed, MEDIA } from './reduced.ts';
+import type { MotionMatchMedia } from './index.ts';
+
+const DOTS_WIDE = 5000;
+const DOTS_NARROW = 2200;
+const REPEL_RADIUS = 140;
+const BURST_RADIUS = 300;
+const SPRING = 0.014;
+const DAMPING = 0.92;
+
+/** Halftone levels: square side as a share of the cell, and opacity. */
+const LEVEL_SIDE = [0.42, 0.6, 0.75, 0.85] as const;
+const LEVEL_ALPHA = [0.3, 0.55, 0.8, 1] as const;
+
+/** Light direction `normalise(-0.45, -0.55, 0.7)`. */
+const LIGHT_LENGTH = Math.hypot(-0.45, -0.55, 0.7);
+const LX = -0.45 / LIGHT_LENGTH;
+const LY = -0.55 / LIGHT_LENGTH;
+const LZ = 0.7 / LIGHT_LENGTH;
+
+/**
+ * A Möbius strip of square dots behind the hero. On scroll to the bio section the same dots fly over
+ * and form a sphere. The dots live on one fixed canvas behind the page.
+ */
+export function initHeroDots(mm: MotionMatchMedia): void {
+	mm.add({ full: MEDIA.full, fine: MEDIA.fine, desktop: MEDIA.desktop }, (c) => {
+		if (!c.conditions?.full || !effectsAllowed()) return;
+		return attachHeroDots(!!c.conditions.desktop, !!c.conditions.fine);
+	});
+}
+
+function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined {
+	const panel = document.querySelector('[data-section="heroSection"] [data-hero-media]');
+	if (!panel) return;
+	const about = document.querySelector('[data-section="aboutSection"]');
+
+	const canvas = document.createElement('canvas');
+	canvas.dataset.dots = 'hero';
+	canvas.setAttribute('aria-hidden', 'true');
+	canvas.className = 'pointer-events-none fixed inset-0 -z-10 h-dvh w-full';
+
+	const random = seededRandom(7);
+	const count = wide ? DOTS_WIDE : DOTS_NARROW;
+	const sphere = spherePoints(count);
+	// Each dot has a place on both shapes and a spring offset from it. The random start offset makes
+	// the dots fly in on load; `lag` staggers them so the morph does not move as one block.
+	const particles = mobiusPoints(count, random).map(({ p, n }, i) => ({
+		p,
+		n,
+		s: sphere[i]!,
+		lag: random(),
+		ox: (random() * 2 - 1) * 600,
+		oy: (random() * 2 - 1) * 400,
+		vx: 0,
+		vy: 0,
+		x: 0,
+		y: 0,
+	}));
+
+	const cell = wide ? 7 : 6;
+	let columns = 0;
+	let rows = 0;
+	let grid = new Float32Array(0);
+	let pointer: { x: number; y: number } | null = null;
+
+	const draw = (g: CanvasRenderingContext2D, now: number, accent: string) => {
+		const width = canvas.clientWidth;
+		const height = canvas.clientHeight;
+		g.clearRect(0, 0, width, height);
+
+		const t = now / 1000;
+		const vh = window.innerHeight;
+		const panelRect = panel.getBoundingClientRect();
+		const aboutRect = about?.getBoundingClientRect();
+
+		// `m` is the morph amount. It follows the scroll position, so it also runs backwards.
+		const m = aboutRect
+			? Math.min(morphAmount(aboutRect.top, vh), clamp01(window.scrollY / (vh * 0.5)))
+			: 0;
+		let alpha = clamp01((aboutRect ?? panelRect).bottom / (vh * 0.5));
+		// On narrow screens the dots sit behind the text, so they are fainter.
+		if (!wide) alpha *= 0.7 * (1 - 0.5 * m);
+
+		const mobiusX = panelRect.left + panelRect.width / 2;
+		const mobiusY = panelRect.top + panelRect.height * 0.25;
+		const mobiusR = wide
+			? Math.min(panelRect.width * 0.28, vh * 0.36)
+			: Math.min(panelRect.width * 0.42, vh * 0.28);
+		const sphereX = aboutRect ? aboutRect.left + aboutRect.width * (wide ? 0.75 : 0.5) : mobiusX;
+		const sphereY = aboutRect ? aboutRect.top + aboutRect.height / 2 : mobiusY;
+		const sphereR = aboutRect
+			? Math.min(aboutRect.width * (wide ? 0.18 : 0.38), aboutRect.height * 0.4)
+			: mobiusR;
+
+		// Strip: spin about z, tilt about x, then sway about y. Sphere: turn about y.
+		const spinCos = Math.cos(t * 0.2);
+		const spinSin = Math.sin(t * 0.2);
+		const tiltCos = Math.cos(0.9);
+		const tiltSin = Math.sin(0.9);
+		const yaw = 0.5 * Math.sin(t * 0.3);
+		const yawCos = Math.cos(yaw);
+		const yawSin = Math.sin(yaw);
+		const turnCos = Math.cos(t * 0.35);
+		const turnSin = Math.sin(t * 0.35);
+
+		for (const dot of particles) {
+			const k = clamp01(m * 1.5 - dot.lag * 0.5);
+			const eased = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+			let x = 0;
+			let y = 0;
+			let light = 0;
+
+			if (eased < 1) {
+				const [px, py, pz] = dot.p;
+				const [nx, ny, nz] = dot.n;
+				const ax = px * spinCos - py * spinSin;
+				const ay = px * spinSin + py * spinCos;
+				const by = ay * tiltCos - pz * tiltSin;
+				const bz = ay * tiltSin + pz * tiltCos;
+				const cx = ax * yawCos + bz * yawSin;
+				const cz = bz * yawCos - ax * yawSin;
+				const max = nx * spinCos - ny * spinSin;
+				const may = nx * spinSin + ny * spinCos;
+				const mby = may * tiltCos - nz * tiltSin;
+				const mbz = may * tiltSin + nz * tiltCos;
+				const mcx = max * yawCos + mbz * yawSin;
+				const mcz = mbz * yawCos - max * yawSin;
+				const scale = mobiusR * (4 / (4 - cz)) * 0.9;
+				x = mobiusX + cx * scale;
+				y = mobiusY + by * scale;
+				// The strip has no outside, so both faces are lit.
+				light =
+					(0.25 + 0.75 * Math.abs(mcx * LX + mby * LY + mcz * LZ)) * (0.55 + (0.45 * (cz + 1)) / 2);
+			}
+
+			if (eased > 0) {
+				const [sx, sy, sz] = dot.s;
+				const rx = sx * turnCos + sz * turnSin;
+				const rz = sz * turnCos - sx * turnSin;
+				const scale = sphereR * (4 / (4 - rz)) * 0.9;
+				const sphereLight =
+					(0.12 + 0.88 * Math.max(0, rx * LX + sy * LY + rz * LZ)) * (rz < -0.2 ? 0.5 : 1);
+				x += (sphereX + rx * scale - x) * eased;
+				y += (sphereY + sy * scale - y) * eased;
+				light += (sphereLight - light) * eased;
+				// Dots arc sideways in flight.
+				x += Math.sin(eased * Math.PI) * (dot.lag - 0.5) * vh * 0.1;
+			}
+
+			if (pointer) {
+				const dx = x + dot.ox - pointer.x;
+				const dy = y + dot.oy - pointer.y;
+				const d2 = dx * dx + dy * dy;
+				if (d2 < REPEL_RADIUS ** 2 && d2 > 0) {
+					const force = ((1 - d2 / REPEL_RADIUS ** 2) ** 2 * 2.4) / Math.sqrt(d2);
+					dot.vx += dx * force;
+					dot.vy += dy * force;
+				}
+			}
+			// Spring back to the shape, with damping.
+			dot.vx = (dot.vx - dot.ox * SPRING) * DAMPING;
+			dot.vy = (dot.vy - dot.oy * SPRING) * DAMPING;
+			dot.ox += dot.vx;
+			dot.oy += dot.vy;
+			dot.x = x + dot.ox;
+			dot.y = y + dot.oy;
+
+			// Halftone: each cell keeps its brightest dot, so the shape stays a clean grid of squares.
+			const column = Math.floor(dot.x / cell);
+			const row = Math.floor(dot.y / cell);
+			if (column < 0 || row < 0 || column >= columns || row >= rows) continue;
+			const index = row * columns + column;
+			if (light > grid[index]!) grid[index] = light;
+		}
+
+		g.fillStyle = accent;
+		for (let index = 0; index < grid.length; index += 1) {
+			const v = grid[index]!;
+			if (v < 0.05) continue;
+			const level = v > 0.85 ? 3 : v > 0.6 ? 2 : v > 0.3 ? 1 : 0;
+			const side = cell * LEVEL_SIDE[level];
+			g.globalAlpha = alpha * LEVEL_ALPHA[level];
+			g.fillRect(
+				(index % columns) * cell + (cell - side) / 2,
+				Math.floor(index / columns) * cell + (cell - side) / 2,
+				side,
+				side,
+			);
+		}
+		grid.fill(0);
+	};
+
+	document.body.append(canvas);
+	const loop = canvasLoop({
+		canvas,
+		watch: about ? [panel, about] : [panel],
+		resize: (width, height) => {
+			columns = Math.ceil(width / cell);
+			rows = Math.ceil(height / cell);
+			grid = new Float32Array(columns * rows);
+		},
+		draw: (g, now, colors) => {
+			draw(g, now, colors.accent);
+			return true;
+		},
+	});
+	if (!loop) {
+		canvas.remove();
+		return;
+	}
+	document.documentElement.dataset.heroDots = '';
+
+	const onMove = (event: PointerEvent) => {
+		pointer = { x: event.clientX, y: event.clientY };
+	};
+	const onLeave = () => {
+		pointer = null;
+	};
+	// A click on empty space throws the nearby dots outwards. Clicks on controls do not.
+	const onClick = (event: MouseEvent) => {
+		const target = event.target as Element | null;
+		if (target?.closest('a,button,input,select,textarea,label,summary,dialog,[role="button"]')) {
+			return;
+		}
+		for (const dot of particles) {
+			const dx = dot.x - event.clientX;
+			const dy = dot.y - event.clientY;
+			const d = Math.hypot(dx, dy);
+			if (d >= BURST_RADIUS) continue;
+			const angle = Math.atan2(dy, dx) + (random() * 2 - 1) * 0.7;
+			const force = (6 + random() * 18) * (1 - d / BURST_RADIUS);
+			dot.vx += Math.cos(angle) * force;
+			dot.vy += Math.sin(angle) * force;
+		}
+	};
+	if (fine) {
+		window.addEventListener('pointermove', onMove);
+		document.documentElement.addEventListener('pointerleave', onLeave);
+		window.addEventListener('click', onClick);
+	}
+
+	return () => {
+		window.removeEventListener('pointermove', onMove);
+		document.documentElement.removeEventListener('pointerleave', onLeave);
+		window.removeEventListener('click', onClick);
+		delete document.documentElement.dataset.heroDots;
+		loop.destroy();
+	};
+}

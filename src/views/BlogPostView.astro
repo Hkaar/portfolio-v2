@@ -1,6 +1,7 @@
 ---
 import PageProgress from '../components/layout/PageProgress.astro';
 import Img from '../components/media/Img.astro';
+import DotCover from '../components/blog/DotCover.astro';
 import Pill from '../components/ui/Pill.astro';
 import ButtonLink from '../components/ui/ButtonLink.astro';
 import Chevron from '../components/ui/Chevron.astro';
@@ -41,7 +42,7 @@ const tags = (post.tags ?? []).map((name) => ({ slug: slugify(name), name: name.
 			</ul>
 		)}
 	</header>
-	{post.cover?.image && (
+	{post.cover?.image ? (
 		<Img
 			image={post.cover.image}
 			alt={t(post.cover.alt, locale)}
@@ -51,6 +52,8 @@ const tags = (post.tags ?? []).map((name) => ({ slug: slugify(name), name: name.
 			fetchpriority="high"
 			class="w-full rounded-panel object-cover"
 		/>
+	) : (
+		<DotCover seed={post.publishedAt} class="rounded-panel" />
 	)}
 	<div class="mx-auto flex w-full max-w-prose flex-col gap-6">
 		<slot />

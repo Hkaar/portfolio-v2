@@ -9,6 +9,7 @@ const ROUND =
 const switches = [
 	{ key: 'contrast', label: ui.contrast },
 	{ key: 'motion', label: ui.motion },
+	{ key: 'effects', label: ui.effects },
 	{ key: 'links', label: ui.links },
 	{ key: 'spacing', label: ui.spacing },
 	{ key: 'font', label: ui.font },
@@ -196,6 +197,9 @@ const sizes = [
 	dialog[data-a11y-dialog] > div > :nth-child(8) {
 		--i: 7;
 	}
+	dialog[data-a11y-dialog] > div > :nth-child(9) {
+		--i: 8;
+	}
 </style>
 
 <script>
@@ -235,7 +239,10 @@ const sizes = [
 	/** The CMS motion value comes back when "Reduce motion" is off. */
 	function setMotion(reduced: boolean) {
 		root.dataset.motion = reduced ? 'reduced' : (root.dataset.cmsMotion ?? 'full');
-		// The motion modules read data-motion at setup; they restart on this event.
+	}
+
+	// The motion modules read the attributes at setup; they restart on this event.
+	function restartMotion() {
 		document.dispatchEvent(new Event('a11y:motion-change'));
 	}
 
@@ -243,13 +250,16 @@ const sizes = [
 		if (value) root.setAttribute(`data-a11y-${key}`, value);
 		else root.removeAttribute(`data-a11y-${key}`);
 		if (key === 'motion') setMotion(value !== null);
+		if (key === 'motion' || key === 'effects') restartMotion();
 		save();
 	}
 
 	function reset() {
 		const wasReduced = root.hasAttribute('data-a11y-motion');
+		const restart = wasReduced || root.hasAttribute('data-a11y-effects');
 		for (const key of KEYS) root.removeAttribute(`data-a11y-${key}`);
 		if (wasReduced) setMotion(false);
+		if (restart) restartMotion();
 		save();
 		sync();
 	}

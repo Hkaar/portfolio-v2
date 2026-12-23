@@ -124,7 +124,7 @@ test('large text with the dyslexia font does not scroll sideways on a phone', as
 
 test('reduce motion stops and restarts motion without a reload', async ({ page }) => {
 	await page.goto('/');
-	const trail = page.locator('.cta-panel canvas[data-trail]');
+	const trail = page.locator('[data-hero-media] canvas[data-trail]');
 	await expect(trail).toHaveCount(1);
 
 	await openPanel(page);
@@ -143,6 +143,40 @@ test('reduce motion stops and restarts motion without a reload', async ({ page }
 	const cms = await page.locator('html').getAttribute('data-cms-motion');
 	await expect(page.locator('html')).toHaveAttribute('data-motion', cms!);
 	await expect(trail).toHaveCount(1);
+});
+
+test('turning off dot effects removes only those, live and after a reload, until reset', async ({
+	page,
+}) => {
+	await page.goto('/');
+	const dots = page.locator('canvas[data-dots]');
+	const words = page.locator('[data-text-fill] span');
+	const trail = page.locator('[data-hero-media] canvas[data-trail]');
+	const mark = page.locator('[data-footer-dots]');
+	await expect(mark).toHaveAttribute('data-dots-ready', '');
+
+	const expectOff = async () => {
+		await expect(dots).toHaveCount(0);
+		await expect(words).toHaveCount(0);
+		await expect(mark).not.toHaveAttribute('data-dots-ready', /.*/);
+		await expect(page.locator('html')).not.toHaveAttribute('data-hero-dots', /.*/);
+		// Other motion keeps running.
+		await expect(trail).toHaveCount(1);
+	};
+
+	await openPanel(page);
+	await toggle(page, 'effects').click();
+	await expect(toggle(page, 'effects')).toHaveAttribute('aria-checked', 'true');
+	await expectOff();
+
+	await page.reload();
+	await expectOff();
+
+	await openPanel(page);
+	await page.locator('[data-a11y-reset]').click();
+	await expect(mark).toHaveAttribute('data-dots-ready', '');
+	await expect(dots).not.toHaveCount(0);
+	await expect(words).not.toHaveCount(0);
 });
 
 test('reset clears every preference and the stored value', async ({ page }) => {

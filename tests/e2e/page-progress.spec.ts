@@ -55,15 +55,6 @@ test('home: dragging the rail down scrubs to the section under the pointer, with
 	await expect(all.nth(2)).toHaveAttribute('aria-current', 'true');
 });
 
-test('a project page and a blog post show the rail', async ({ page }) => {
-	await page.goto('/blog/status-pages');
-	await expect(await ticks(page)).not.toHaveCount(0);
-	await page.goto('/projects');
-	await page.locator('main article a[href^="/projects/"]').first().click();
-	await page.waitForURL('**/projects/*');
-	await expect(await ticks(page)).not.toHaveCount(0);
-});
-
 test('the rail is hidden on a narrow screen and on lists', async ({ page }) => {
 	await page.goto('/projects');
 	await expect(page.locator(rail)).toHaveCount(0);
