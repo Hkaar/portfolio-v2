@@ -23,14 +23,14 @@ describe('pageCount', () => {
 
 describe('list pagination helpers', () => {
 	it('lists the extra pages after page 1', () => {
-		expect(extraPages(0)).toEqual([]);
-		expect(extraPages(6)).toEqual([]);
-		expect(extraPages(7)).toEqual([2]);
-		expect(extraPages(13)).toEqual([2, 3]);
+		expect(extraPages(0, 6)).toEqual([]);
+		expect(extraPages(6, 6)).toEqual([]);
+		expect(extraPages(7, 6)).toEqual([2]);
+		expect(extraPages(13, 6)).toEqual([2, 3]);
 	});
 
 	it('slices one page of items', () => {
-		expect(pageItems([1, 2, 3, 4, 5, 6, 7, 8], 2)).toEqual([7, 8]);
+		expect(pageItems([1, 2, 3, 4, 5, 6, 7, 8], 2, 6)).toEqual([7, 8]);
 	});
 
 	it('keeps page 1 at the base path', () => {
