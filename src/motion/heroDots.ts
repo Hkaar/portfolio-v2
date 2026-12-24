@@ -1,10 +1,9 @@
 import { clamp01, holidayPoints, morphAmount, seededRandom } from '../lib/dots.ts';
 import {
-	dragonCurl,
 	dragonPoints,
 	dragonSpine,
-	placeCurlDot,
 	placeDragonDot,
+	ringExit,
 	type PlacedDot,
 } from '../lib/dragon.ts';
 import { canvasLoop } from './canvasLoop.ts';
@@ -39,7 +38,7 @@ type Layer = { light: Float32Array; rank: Float32Array };
 
 /**
  * A dragon of square dots that circles the hero media, or a holiday shape during a holiday. On scroll to
- * the bio section the same dots fly over and the dragon curls up. The dots live on one viewport-sized canvas
+ * the bio section the dragon flies over and curls up. The dots live on one viewport-sized canvas
  * behind the page; a second canvas in the media panel draws the half of the dragon that passes in front.
  */
 export function initHeroDots(mm: MotionMatchMedia): void {
@@ -78,8 +77,8 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 	/** `spread` 1 starts the dots scattered, so they fly in; 0 starts them on the shape. */
 	const createParticles = (count: number, spread: number) => {
 		const flat = holiday ? holidayPoints(holiday, count, random) : null;
-		// Each dot has a place on the first shape and on the curled dragon, and a spring offset from it. `lag`
-		// staggers the dots, so the morph does not move as one block.
+		// Each dot has a place on the dragon and a spring offset from it. During a holiday it starts on the
+		// holiday shape, and `lag` staggers the dots, so that morph does not move as one block.
 		return dragonPoints(count, random).map((dragon, i) => ({
 			dragon,
 			flat: flat?.[i] ?? null,
@@ -110,7 +109,7 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		back = createLayer();
 		front = createLayer();
 	};
-	const placed: PlacedDot = { x: 0, y: 0, z: 0, depth: 0, light: 0 };
+	const placed: PlacedDot = { x: 0, y: 0, front: false, onRing: true, depth: 0, light: 0 };
 
 	/** Draws one layer and empties it. `left` and `top` are the position of the canvas in the viewport. */
 	const paint = (
@@ -137,6 +136,10 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		layer.rank.fill(-Infinity);
 	};
 	let pointer: { x: number; y: number } | null = null;
+	/** The flight from the ring (0) to the curl (1). It eases towards the scroll position, so it never jerks. */
+	let flight: number | null = null;
+	let exit = 0;
+	let last = 0;
 
 	const draw = (g: CanvasRenderingContext2D, now: number, accent: string) => {
 		const width = canvas.clientWidth;
@@ -159,10 +162,17 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		const panelRect = panel.getBoundingClientRect();
 		const aboutRect = about?.getBoundingClientRect();
 
-		// `m` is the morph amount. It follows the scroll position, so it also runs backwards.
-		const m = aboutRect
+		// The target follows the scroll position, so the flight also runs backwards.
+		const target = aboutRect
 			? Math.min(morphAmount(aboutRect.top, vh), clamp01(window.scrollY / (vh * 0.5)))
 			: 0;
+		// The same speed at every frame rate. After a pause the step is large, so it starts at the target.
+		const ease = 1 - Math.exp((-6 * (now - last)) / 1000);
+		last = now;
+		flight = flight === null ? target : flight + (target - flight) * ease;
+		if (Math.abs(target - flight) < 0.001) flight = target;
+		const m = flight * flight * (3 - 2 * flight);
+		if (m === 0 || m === 1) exit = ringExit(t);
 		const alpha = clamp01((aboutRect ?? panelRect).bottom / (vh * 0.5));
 
 		const shapeX = panelRect.left + panelRect.width / 2;
@@ -177,19 +187,16 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		const unit = radius * (wide ? 0.08 : 0.1);
 		const near = panelRect.height * (wide ? 0.62 : 0.72);
 		const far = Math.min(near, (panelRect.top + window.scrollY) * (wide ? 0.5 : 0.42));
-		const spine =
-			!holiday && m < 1
-				? dragonSpine({ x: shapeX, y: panelRect.top, radius, near, far, unit }, t)
-				: null;
-		const curl =
-			aboutRect && m > 0
-				? dragonCurl(
-						aboutRect.left + aboutRect.width * 0.75,
-						aboutRect.top + aboutRect.height / 2,
-						Math.min(aboutRect.width * 0.18, aboutRect.height * 0.5),
-						t,
-					)
-				: null;
+		const curl = aboutRect
+			? {
+					x: aboutRect.left + aboutRect.width * 0.75,
+					y: aboutRect.top + aboutRect.height / 2,
+					radius: Math.min(aboutRect.width * 0.18, aboutRect.height * 0.5),
+				}
+			: null;
+		const ring = { x: shapeX, y: panelRect.top, radius, near, far, unit };
+		// A holiday shape turns straight into the curled dragon.
+		const spine = dragonSpine(ring, t, curl, holiday ? 1 : m, exit);
 
 		// A holiday shape only sways, so it stays upright and faces the visitor.
 		const yaw = 0.5 * Math.sin(t * 0.3);
@@ -197,39 +204,24 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		const yawSin = Math.sin(yaw);
 
 		for (const dot of particles) {
-			const k = clamp01(m * 1.5 - dot.lag * 0.5);
-			const eased = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-			let x = 0;
-			let y = 0;
-			let light = 0;
-			let depth = 0;
-			let inFront = false;
+			placeDragonDot(dot.dragon, spine, placed);
+			let { x, y, light, depth, front: inFront } = placed;
+			// Legs and whiskers on the ring stop at the panel's lower edge, so they never run behind the text below.
+			let hidden = placed.onRing && y > panelRect.bottom;
 
-			if (eased < 1) {
-				if (spine) {
-					placeDragonDot(dot.dragon, spine, unit, placed);
-					({ x, y, light, depth } = placed);
-					inFront = placed.z >= 0;
-				} else if (dot.flat) {
-					const [px, py] = dot.flat.p;
-					const scale = flatR * (4 / (4 + px * yawSin)) * 0.9;
-					x = shapeX + px * yawCos * scale;
-					y = flatY + py * scale;
-					light = dot.flat.light;
-					depth = light;
-				}
-			}
-			// Legs and whiskers stop at the panel's lower edge, so they never run behind the text below it.
-			const hidden = !dot.flat && eased === 0 && y > panelRect.bottom;
-
-			if (curl && eased > 0) {
-				placeCurlDot(dot.dragon, curl, placed);
-				x += (placed.x - x) * eased;
-				y += (placed.y - y) * eased;
-				light += (placed.light - light) * eased;
-				depth += (placed.depth - depth) * eased;
+			if (dot.flat) {
+				const k = clamp01(m * 1.5 - dot.lag * 0.5);
+				const eased = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+				const [px, py] = dot.flat.p;
+				const scale = flatR * (4 / (4 + px * yawSin)) * 0.9;
+				x += (shapeX + px * yawCos * scale - x) * (1 - eased);
+				y += (flatY + py * scale - y) * (1 - eased);
+				light += (dot.flat.light - light) * (1 - eased);
+				depth += (dot.flat.light - depth) * (1 - eased);
 				// Dots arc sideways in flight.
 				x += Math.sin(eased * Math.PI) * (dot.lag - 0.5) * vh * 0.1;
+				inFront = false;
+				hidden = false;
 			}
 
 			if (pointer) {
