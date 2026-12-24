@@ -1,7 +1,10 @@
 /**
  * Shared frame loop for the dot canvases: sizes the backing store, runs `requestAnimationFrame` only
- * while something watched is on screen and the tab is visible, and follows theme changes.
+ * while something watched is on screen and the tab is visible, and follows theme changes. It also
+ * reports frame times, so a slow device gets a lower quality level.
  */
+
+import { canvasDpr, onQualityChange, reportFrame } from './quality.ts';
 
 export type DotColors = { accent: string; fg: string; bg: string };
 
@@ -23,6 +26,8 @@ export function canvasLoop(options: {
 
 	let colors: DotColors = { accent: '', fg: '', bg: '' };
 	let frame = 0;
+	/** Time of the previous frame while the loop runs without a break, otherwise 0. */
+	let last = 0;
 	const visible = new Set<Element>();
 	const running = () => visible.size > 0 && !document.hidden;
 
@@ -34,7 +39,11 @@ export function canvasLoop(options: {
 
 	const tick = (now: number) => {
 		frame = 0;
-		if (options.draw(g, now, colors)) wake();
+		// Before drawing: a quality change resizes the canvas, which also clears it.
+		if (last) reportFrame(now - last);
+		const more = options.draw(g, now, colors);
+		last = more ? now : 0;
+		if (more) wake();
 	};
 
 	// A frame loop: each frame asks for the next one only while `draw` says there is more to move.
@@ -46,17 +55,22 @@ export function canvasLoop(options: {
 		if (running()) return wake();
 		cancelAnimationFrame(frame);
 		frame = 0;
+		last = 0;
 		g.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 	};
 
-	const resize = () => {
-		const dpr = Math.min(window.devicePixelRatio || 1, options.maxDpr ?? 2);
+	const fit = () => {
+		const dpr = canvasDpr(options.maxDpr ?? 2);
 		canvas.width = Math.round(canvas.clientWidth * dpr);
 		canvas.height = Math.round(canvas.clientHeight * dpr);
 		g.setTransform(dpr, 0, 0, dpr, 0, 0);
-		options.resize?.(canvas.clientWidth, canvas.clientHeight);
 		wake();
 	};
+	const resize = () => {
+		fit();
+		options.resize?.(canvas.clientWidth, canvas.clientHeight);
+	};
+	const offQualityChange = onQualityChange(fit);
 
 	readColors();
 	const ro = new ResizeObserver(resize);
@@ -90,6 +104,7 @@ export function canvasLoop(options: {
 			ro.disconnect();
 			io.disconnect();
 			mo.disconnect();
+			offQualityChange();
 			visible.clear();
 			canvas.remove();
 		},

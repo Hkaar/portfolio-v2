@@ -14,10 +14,29 @@ const switches = [
 	{ key: 'spacing', label: ui.spacing },
 	{ key: 'font', label: ui.font },
 ] as const;
-const sizes = [
-	{ value: '0', label: ui.textDefault },
-	{ value: '1', label: ui.textLarge },
-	{ value: '2', label: ui.textLarger },
+// An empty value is the default: it removes the preference.
+const choices = [
+	{
+		key: 'text',
+		label: ui.textSize,
+		grid: 'grid-cols-3',
+		options: [
+			{ value: '', label: ui.textDefault },
+			{ value: '1', label: ui.textLarge },
+			{ value: '2', label: ui.textLarger },
+		],
+	},
+	{
+		key: 'quality',
+		label: ui.quality,
+		grid: 'grid-cols-2',
+		options: [
+			{ value: '', label: ui.qualityAuto },
+			{ value: 'high', label: ui.qualityHigh },
+			{ value: 'medium', label: ui.qualityMedium },
+			{ value: 'low', label: ui.qualityLow },
+		],
+	},
 ] as const;
 ---
 
@@ -72,19 +91,27 @@ const sizes = [
 			</button>
 		</div>
 
-		<fieldset class="flex flex-col gap-3">
-			<legend class="mb-3 text-foreground">{ui.textSize}</legend>
-			<div class="grid grid-cols-3 gap-2">
-				{sizes.map((size) => (
-					<label class="block">
-						<input type="radio" name="a11y-text" value={size.value} class="peer sr-only" />
-						<span class="flex items-center justify-center rounded-panel border border-border px-2 py-3 text-center text-sm peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
-							{size.label}
-						</span>
-					</label>
-				))}
-			</div>
-		</fieldset>
+		{choices.map((choice) => (
+			<fieldset class="flex flex-col gap-3">
+				<legend class="mb-3 text-foreground">{choice.label}</legend>
+				<div class:list={['grid gap-2', choice.grid]}>
+					{choice.options.map((option) => (
+						<label class="block">
+							<input
+								type="radio"
+								name={`a11y-${choice.key}`}
+								value={option.value}
+								data-a11y-choice={choice.key}
+								class="peer sr-only"
+							/>
+							<span class="flex items-center justify-center rounded-panel border border-border px-2 py-3 text-center text-sm peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+								{option.label}
+							</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+		))}
 
 		{switches.map((item) => (
 			<button
@@ -200,6 +227,9 @@ const sizes = [
 	dialog[data-a11y-dialog] > div > :nth-child(9) {
 		--i: 8;
 	}
+	dialog[data-a11y-dialog] > div > :nth-child(10) {
+		--i: 9;
+	}
 </style>
 
 <script>
@@ -246,11 +276,17 @@ const sizes = [
 		document.dispatchEvent(new Event('a11y:motion-change'));
 	}
 
+	// Quality changes live, without a restart (src/motion/quality.ts).
+	function changeQuality() {
+		document.dispatchEvent(new Event('a11y:quality-change'));
+	}
+
 	function apply(key: A11yKey, value: string | null) {
 		if (value) root.setAttribute(`data-a11y-${key}`, value);
 		else root.removeAttribute(`data-a11y-${key}`);
 		if (key === 'motion') setMotion(value !== null);
 		if (key === 'motion' || key === 'effects') restartMotion();
+		if (key === 'quality') changeQuality();
 		save();
 	}
 
@@ -260,14 +296,15 @@ const sizes = [
 		for (const key of KEYS) root.removeAttribute(`data-a11y-${key}`);
 		if (wasReduced) setMotion(false);
 		if (restart) restartMotion();
+		changeQuality();
 		save();
 		sync();
 	}
 
 	function sync() {
 		const prefs = current();
-		for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="a11y-text"]')) {
-			radio.checked = radio.value === (prefs.text ?? '0');
+		for (const radio of document.querySelectorAll<HTMLInputElement>('[data-a11y-choice]')) {
+			radio.checked = radio.value === (prefs[radio.dataset.a11yChoice as A11yKey] ?? '');
 		}
 		for (const button of document.querySelectorAll<HTMLElement>('[data-a11y-switch]')) {
 			const key = button.dataset.a11ySwitch as A11yKey;
@@ -277,8 +314,8 @@ const sizes = [
 
 	document.addEventListener('change', (event) => {
 		const target = event.target;
-		if (target instanceof HTMLInputElement && target.name === 'a11y-text') {
-			apply('text', target.value === '0' ? null : target.value);
+		if (target instanceof HTMLInputElement && target.dataset.a11yChoice) {
+			apply(target.dataset.a11yChoice as A11yKey, target.value || null);
 		}
 	});
 

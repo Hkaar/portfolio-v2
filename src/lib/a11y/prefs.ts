@@ -7,6 +7,7 @@ export const A11Y_OPTIONS = {
 	contrast: ['on'],
 	motion: ['reduced'],
 	effects: ['off'],
+	quality: ['high', 'medium', 'low'],
 	links: ['on'],
 	spacing: ['on'],
 	font: ['dyslexic'],

@@ -85,6 +85,47 @@ test.describe('holiday dots', () => {
 	}
 });
 
+test.describe('canvas quality', () => {
+	test.use({ deviceScaleFactor: 2 });
+	const hero = 'canvas[data-dots="hero"]';
+	const scale = (page: Page) =>
+		page.locator(hero).evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth);
+
+	for (const [level, expected] of [
+		['high', 2],
+		['low', 1],
+	] as const) {
+		test(`the ${level} level draws at scale ${expected}`, async ({ page }) => {
+			await page.goto(`/?quality=${level}`);
+			await expect.poll(() => painted(page, hero)).toBe(true);
+			expect(await scale(page)).toBeCloseTo(expected, 1);
+		});
+	}
+
+	test('the level stays after client-side navigation', async ({ page }) => {
+		await page.goto('/?quality=low');
+		await expect(page.locator('html')).toHaveAttribute('data-quality', 'low');
+		await page.locator('header a[href="/projects"]:visible').first().click();
+		await expect(page).toHaveURL(/\/projects$/);
+		await expect(page.locator('html')).toHaveAttribute('data-quality', 'low');
+	});
+
+	test('a low frame rate lowers the level while the page is open', async ({ page }) => {
+		// Every frame takes at least 40 ms, like on a slow device.
+		await page.addInitScript(() => {
+			const slow = () => {
+				const end = performance.now() + 40;
+				while (performance.now() < end);
+				requestAnimationFrame(slow);
+			};
+			requestAnimationFrame(slow);
+		});
+		await page.goto('/');
+		await expect.poll(() => scale(page), { timeout: 15_000 }).toBeCloseTo(1, 1);
+		await expect.poll(() => painted(page, hero)).toBe(true);
+	});
+});
+
 test.describe('hero dots on a phone', () => {
 	test.use({
 		viewport: { width: 412, height: 839 },

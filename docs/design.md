@@ -77,6 +77,8 @@ Logos with light and dark variants render both images with `theme-light-only` / 
 
 Smooth scroll (Lenis) and reveals (GSAP ScrollTrigger) run from `src/motion/`. Both are skipped when `prefers-reduced-motion` is set or the CMS `motionIntensity` is `reduced`. `BaseLayout` writes `data-motion` from that setting.
 
+The canvas effects have three quality levels: `high`, `medium` and `low`. A lower level uses a lower canvas resolution and fewer, larger hero dots, and the aurora uses gradients in place of its blur. A device that reports 2 CPU cores or fewer, or 4 GB of memory or less, starts at `medium`. If the frame rate stays under 40 fps for 2 seconds, the level drops by one. Visitors can pick a level under "Visual quality" in the accessibility panel. A picked level is saved and does not drop. Add `?quality=low` to the URL to preview a level.
+
 ## Hero placeholder
 
 Until real media exists, the hero renders one of three CSS-only placeholders, chosen by `HERO_PLACEHOLDER` in `src/lib/heroPlaceholder.ts`:

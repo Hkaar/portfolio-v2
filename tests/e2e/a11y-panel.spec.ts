@@ -179,6 +179,61 @@ test('turning off dot effects removes only those, live and after a reload, until
 	await expect(words).not.toHaveCount(0);
 });
 
+test('a picked visual quality applies live, stays after a reload, and Auto removes it', async ({
+	page,
+}) => {
+	// More than one scale step, so each level gives a different canvas size.
+	await page.addInitScript(() =>
+		Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 }),
+	);
+	await page.goto('/');
+	const html = page.locator('html');
+	const pick = (value: string) =>
+		page.locator(`input[name="a11y-quality"][value="${value}"]`).check({ force: true });
+	const scale = () =>
+		page
+			.locator('canvas[data-dots="hero"]')
+			.evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth);
+
+	await openPanel(page);
+	await expect(page.locator('input[name="a11y-quality"][value=""]')).toBeChecked();
+	await pick('low');
+	await expect(html).toHaveAttribute('data-quality', 'low');
+	expect(await scale()).toBeCloseTo(1, 1);
+	// Up as well as down.
+	await pick('high');
+	await expect(html).toHaveAttribute('data-quality', 'high');
+	expect(await scale()).toBeCloseTo(2, 1);
+	await pick('low');
+
+	await page.reload();
+	await expect(html).toHaveAttribute('data-quality', 'low');
+	await openPanel(page);
+	await expect(page.locator('input[name="a11y-quality"][value="low"]')).toBeChecked();
+
+	await pick('');
+	await expect(html).not.toHaveAttribute('data-a11y-quality', /.*/);
+	expect(await page.evaluate(() => localStorage.getItem('a11y'))).toBeNull();
+});
+
+test('a picked High does not drop on a slow device', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('a11y', '{"quality":"high"}');
+		// Every frame takes at least 40 ms.
+		const slow = () => {
+			const end = performance.now() + 40;
+			while (performance.now() < end);
+			requestAnimationFrame(slow);
+		};
+		requestAnimationFrame(slow);
+	});
+	await page.goto('/');
+	await expect(page.locator('html')).toHaveAttribute('data-quality', 'high');
+	// Automatic mode would drop after about 2 seconds.
+	await page.waitForTimeout(4000);
+	await expect(page.locator('html')).toHaveAttribute('data-quality', 'high');
+});
+
 test('reset clears every preference and the stored value', async ({ page }) => {
 	await page.goto('/');
 	await openPanel(page);

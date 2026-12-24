@@ -1,7 +1,7 @@
 <div class="absolute inset-0 overflow-hidden bg-background" aria-hidden="true">
-	<div class="aurora-blob absolute -top-1/4 -left-1/5 size-[70%] rounded-full bg-accent opacity-70 blur-3xl"></div>
-	<div class="aurora-blob absolute top-[10%] -right-[10%] size-[60%] rounded-full bg-foreground/15 blur-3xl [animation-delay:-6s]"></div>
-	<div class="aurora-blob absolute -bottom-1/5 left-1/4 size-[55%] rounded-full bg-card blur-3xl [animation-delay:-12s]"></div>
+	<div class="aurora-blob absolute -top-1/4 -left-1/5 size-[70%] rounded-full bg-current text-accent opacity-70 blur-3xl"></div>
+	<div class="aurora-blob absolute top-[10%] -right-[10%] size-[60%] rounded-full bg-current text-foreground/15 blur-3xl [animation-delay:-6s]"></div>
+	<div class="aurora-blob absolute -bottom-1/5 left-1/4 size-[55%] rounded-full bg-current text-card blur-3xl [animation-delay:-12s]"></div>
 </div>
 
 <style>
@@ -11,6 +11,29 @@
 			animation: drift 24s ease-in-out infinite alternate;
 			will-change: transform;
 		}
+	}
+
+	/* On slow devices (src/motion/quality.ts) a gradient stands in for the blur, which is the costliest
+	   part of the hero: the browser blurs again on every frame. */
+	:global([data-quality='medium']) .aurora-blob,
+	:global([data-quality='low']) .aurora-blob {
+		background: none;
+		filter: none;
+	}
+	:global([data-quality='medium']) .aurora-blob::before,
+	:global([data-quality='low']) .aurora-blob::before {
+		content: '';
+		position: absolute;
+		/* The blur also spreads past the edge of the blob. */
+		inset: -96px;
+		background: radial-gradient(
+			closest-side,
+			currentColor 25%,
+			color-mix(in srgb, currentColor 80%, transparent) 48%,
+			color-mix(in srgb, currentColor 45%, transparent) 66%,
+			color-mix(in srgb, currentColor 12%, transparent) 86%,
+			transparent
+		);
 	}
 
 	@keyframes drift {

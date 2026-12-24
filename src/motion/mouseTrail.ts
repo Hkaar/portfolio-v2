@@ -1,3 +1,4 @@
+import { canvasDpr, onQualityChange } from './quality.ts';
 import { MEDIA, motionAllowed } from './reduced.ts';
 import type { MotionMatchMedia } from './index.ts';
 
@@ -43,13 +44,14 @@ function attachTrail(panel: HTMLElement): (() => void) | null {
 	refreshAccent();
 
 	const resize = () => {
-		const dpr = window.devicePixelRatio || 1;
+		const dpr = canvasDpr();
 		canvas.width = Math.round(panel.clientWidth * dpr);
 		canvas.height = Math.round(panel.clientHeight * dpr);
 		g.setTransform(dpr, 0, 0, dpr, 0, 0);
 	};
 	const ro = new ResizeObserver(resize);
 	ro.observe(panel);
+	const offQualityChange = onQualityChange(resize);
 
 	const draw = (now: number) => {
 		frame = 0;
@@ -112,6 +114,7 @@ function attachTrail(panel: HTMLElement): (() => void) | null {
 		io.disconnect();
 		ro.disconnect();
 		mo.disconnect();
+		offQualityChange();
 		canvas.remove();
 	};
 }

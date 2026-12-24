@@ -9,19 +9,30 @@ import {
 } from '../lib/dots.ts';
 import { canvasLoop } from './canvasLoop.ts';
 import { currentHoliday } from './holiday.ts';
+import { quality } from './quality.ts';
 import { effectsAllowed, MEDIA } from './reduced.ts';
+import type { Quality } from '../lib/quality.ts';
 import type { MotionMatchMedia } from './index.ts';
 
-const DOTS_WIDE = 5000;
-const DOTS_NARROW = 2200;
+/** Dots and halftone cell size per quality level. Fewer dots get larger cells, so shapes stay filled. */
+const DOTS_WIDE: Record<Quality, { count: number; cell: number }> = {
+	high: { count: 5000, cell: 7 },
+	medium: { count: 3000, cell: 9 },
+	low: { count: 1700, cell: 12 },
+};
+const DOTS_NARROW: Record<Quality, { count: number; cell: number }> = {
+	high: { count: 2200, cell: 6 },
+	medium: { count: 1600, cell: 7 },
+	low: { count: 1250, cell: 8 },
+};
 const REPEL_RADIUS = 140;
 const BURST_RADIUS = 300;
 const SPRING = 0.014;
 const DAMPING = 0.92;
 
-/** Halftone levels: square side as a share of the cell, and opacity. */
-const LEVEL_SIDE = [0.42, 0.6, 0.75, 0.85] as const;
-const LEVEL_ALPHA = [0.3, 0.55, 0.8, 1] as const;
+/** Halftone tones: square side as a share of the cell, and opacity. */
+const TONE_SIDE = [0.42, 0.6, 0.75, 0.85] as const;
+const TONE_ALPHA = [0.3, 0.55, 0.8, 1] as const;
 
 /** Light direction `normalise(-0.45, -0.55, 0.7)`. */
 const LIGHT_LENGTH = Math.hypot(-0.45, -0.55, 0.7);
@@ -57,37 +68,54 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 	if (holiday) canvas.dataset.holiday = holiday;
 
 	const random = seededRandom(7);
-	const count = wide ? DOTS_WIDE : DOTS_NARROW;
-	const sphere = spherePoints(count);
-	// A holiday shape is flat and brings its own light; the strip is lit from its normals.
-	const shape: { p: Vec3; n: Vec3; light?: number }[] = holiday
-		? holidayPoints(holiday, count, random).map((point) => ({ ...point, n: FRONT }))
-		: mobiusPoints(count, random);
-	// Each dot has a place on both shapes and a spring offset from it. The random start offset makes
-	// the dots fly in on load; `lag` staggers them so the morph does not move as one block.
-	const particles = shape.map(({ p, n, light }, i) => ({
-		p,
-		n,
-		light,
-		s: sphere[i]!,
-		lag: random(),
-		ox: (random() * 2 - 1) * 600,
-		oy: (random() * 2 - 1) * 400,
-		vx: 0,
-		vy: 0,
-		x: 0,
-		y: 0,
-	}));
+	const levels = wide ? DOTS_WIDE : DOTS_NARROW;
 
-	const cell = wide ? 7 : 6;
+	/** `spread` 1 starts the dots scattered, so they fly in; 0 starts them on the shape. */
+	const createParticles = (count: number, spread: number) => {
+		const sphere = spherePoints(count);
+		// A holiday shape is flat and brings its own light; the strip is lit from its normals.
+		const shape: { p: Vec3; n: Vec3; light?: number }[] = holiday
+			? holidayPoints(holiday, count, random).map((point) => ({ ...point, n: FRONT }))
+			: mobiusPoints(count, random);
+		// Each dot has a place on both shapes and a spring offset from it. `lag` staggers the dots, so
+		// the morph does not move as one block.
+		return shape.map(({ p, n, light }, i) => ({
+			p,
+			n,
+			light,
+			s: sphere[i]!,
+			lag: random(),
+			ox: (random() * 2 - 1) * 600 * spread,
+			oy: (random() * 2 - 1) * 400 * spread,
+			vx: 0,
+			vy: 0,
+			x: 0,
+			y: 0,
+		}));
+	};
+
+	let level = quality();
+	let cell = levels[level].cell;
+	let particles = createParticles(levels[level].count, 1);
 	let columns = 0;
 	let rows = 0;
 	let grid = new Float32Array(0);
+	const sizeGrid = (width: number, height: number) => {
+		columns = Math.ceil(width / cell);
+		rows = Math.ceil(height / cell);
+		grid = new Float32Array(columns * rows);
+	};
 	let pointer: { x: number; y: number } | null = null;
 
 	const draw = (g: CanvasRenderingContext2D, now: number, accent: string) => {
 		const width = canvas.clientWidth;
 		const height = canvas.clientHeight;
+		if (level !== quality()) {
+			level = quality();
+			cell = levels[level].cell;
+			particles = createParticles(levels[level].count, 0);
+			sizeGrid(width, height);
+		}
 		g.clearRect(0, 0, width, height);
 		// The canvas is part of the page and moves to the viewport on each frame. Touch scrolling runs ahead of
 		// JS; between frames the browser then scrolls the dots together with the hero, so they do not trail it.
@@ -208,9 +236,9 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		for (let index = 0; index < grid.length; index += 1) {
 			const v = grid[index]!;
 			if (v < 0.05) continue;
-			const level = v > 0.85 ? 3 : v > 0.6 ? 2 : v > 0.3 ? 1 : 0;
-			const side = cell * LEVEL_SIDE[level];
-			g.globalAlpha = alpha * LEVEL_ALPHA[level];
+			const tone = v > 0.85 ? 3 : v > 0.6 ? 2 : v > 0.3 ? 1 : 0;
+			const side = cell * TONE_SIDE[tone];
+			g.globalAlpha = alpha * TONE_ALPHA[tone];
 			g.fillRect(
 				(index % columns) * cell + (cell - side) / 2,
 				Math.floor(index / columns) * cell + (cell - side) / 2,
@@ -226,11 +254,7 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		canvas,
 		watch: about ? [panel, about] : [panel],
 		maxDpr: wide ? 2 : 1.5,
-		resize: (width, height) => {
-			columns = Math.ceil(width / cell);
-			rows = Math.ceil(height / cell);
-			grid = new Float32Array(columns * rows);
-		},
+		resize: sizeGrid,
 		draw: (g, now, colors) => {
 			draw(g, now, colors.accent);
 			return true;
