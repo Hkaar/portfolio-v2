@@ -10,6 +10,8 @@ export function canvasLoop(options: {
 	canvas: HTMLCanvasElement;
 	/** Frames run only while at least one of these is on screen. */
 	watch: Element[];
+	/** Upper limit for the backing store scale. */
+	maxDpr?: number;
 	/** Called with CSS pixels after sizing and after theme or accessibility changes. */
 	resize?: (width: number, height: number) => void;
 	/** Return true to request another frame. */
@@ -48,7 +50,7 @@ export function canvasLoop(options: {
 	};
 
 	const resize = () => {
-		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const dpr = Math.min(window.devicePixelRatio || 1, options.maxDpr ?? 2);
 		canvas.width = Math.round(canvas.clientWidth * dpr);
 		canvas.height = Math.round(canvas.clientHeight * dpr);
 		g.setTransform(dpr, 0, 0, dpr, 0, 0);

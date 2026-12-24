@@ -22,7 +22,7 @@ const LZ = 0.7 / LIGHT_LENGTH;
 
 /**
  * A Möbius strip of square dots behind the hero. On scroll to the bio section the same dots fly over
- * and form a sphere. The dots live on one fixed canvas behind the page.
+ * and form a sphere. The dots live on one viewport-sized canvas behind the page.
  */
 export function initHeroDots(mm: MotionMatchMedia): void {
 	mm.add({ full: MEDIA.full, fine: MEDIA.fine, desktop: MEDIA.desktop }, (c) => {
@@ -39,7 +39,8 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 	const canvas = document.createElement('canvas');
 	canvas.dataset.dots = 'hero';
 	canvas.setAttribute('aria-hidden', 'true');
-	canvas.className = 'pointer-events-none fixed inset-0 -z-10 h-dvh w-full';
+	canvas.className =
+		'pointer-events-none absolute top-0 left-0 -z-10 h-lvh w-full will-change-transform';
 
 	const random = seededRandom(7);
 	const count = wide ? DOTS_WIDE : DOTS_NARROW;
@@ -69,9 +70,14 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		const width = canvas.clientWidth;
 		const height = canvas.clientHeight;
 		g.clearRect(0, 0, width, height);
+		// The canvas is part of the page and moves to the viewport on each frame. Touch scrolling runs ahead of
+		// JS; between frames the browser then scrolls the dots together with the hero, so they do not trail it.
+		// The limit keeps the canvas inside the document, so it can never make the page longer.
+		const top = Math.min(window.scrollY, document.documentElement.scrollHeight - height);
+		canvas.style.transform = `translateY(${top}px)`;
 
 		const t = now / 1000;
-		const vh = window.innerHeight;
+		const vh = height;
 		const panelRect = panel.getBoundingClientRect();
 		const aboutRect = about?.getBoundingClientRect();
 
@@ -196,6 +202,7 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 	const loop = canvasLoop({
 		canvas,
 		watch: about ? [panel, about] : [panel],
+		maxDpr: wide ? 2 : 1.5,
 		resize: (width, height) => {
 			columns = Math.ceil(width / cell);
 			rows = Math.ceil(height / cell);

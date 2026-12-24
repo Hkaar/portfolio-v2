@@ -38,3 +38,30 @@ test.describe('dot effects on the home page', () => {
 		await expect(panel.locator('canvas[data-trail]')).toHaveCount(0);
 	});
 });
+
+test.describe('hero dots on a phone', () => {
+	test.use({
+		viewport: { width: 412, height: 839 },
+		deviceScaleFactor: 2.625,
+		isMobile: true,
+		hasTouch: true,
+	});
+
+	test('the canvas stays light and scrolls with the page', async ({ page }) => {
+		const hero = 'canvas[data-dots="hero"]';
+		await page.goto('/');
+		await expect.poll(() => painted(page, hero)).toBe(true);
+
+		const { scale, moved } = await page.locator(hero).evaluate((canvas: HTMLCanvasElement) => {
+			// No frame runs inside this callback, so only the browser itself can move the canvas.
+			const before = canvas.getBoundingClientRect().top;
+			window.scrollBy({ top: 100, behavior: 'instant' });
+			return {
+				scale: canvas.width / canvas.clientWidth,
+				moved: before - canvas.getBoundingClientRect().top,
+			};
+		});
+		expect(scale).toBeCloseTo(1.5, 1);
+		expect(moved).toBeCloseTo(100, 0);
+	});
+});
