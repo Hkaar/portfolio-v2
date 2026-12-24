@@ -1,7 +1,7 @@
 import { defineQuery } from 'groq';
 
 export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
-	name, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme
+	name, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme, holidayEffects
 }`);
 
 /** CV facts for the Person JSON-LD: skills, current employers (no end date) and schools. */

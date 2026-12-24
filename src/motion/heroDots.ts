@@ -1,5 +1,14 @@
-import { clamp01, mobiusPoints, morphAmount, seededRandom, spherePoints } from '../lib/dots.ts';
+import {
+	clamp01,
+	holidayPoints,
+	mobiusPoints,
+	morphAmount,
+	seededRandom,
+	spherePoints,
+	type Vec3,
+} from '../lib/dots.ts';
 import { canvasLoop } from './canvasLoop.ts';
+import { currentHoliday } from './holiday.ts';
 import { effectsAllowed, MEDIA } from './reduced.ts';
 import type { MotionMatchMedia } from './index.ts';
 
@@ -20,9 +29,12 @@ const LX = -0.45 / LIGHT_LENGTH;
 const LY = -0.55 / LIGHT_LENGTH;
 const LZ = 0.7 / LIGHT_LENGTH;
 
+const FRONT: Vec3 = [0, 0, 1];
+
 /**
- * A Möbius strip of square dots behind the hero. On scroll to the bio section the same dots fly over
- * and form a sphere. The dots live on one viewport-sized canvas behind the page.
+ * A Möbius strip of square dots behind the hero, or a holiday shape during a holiday. On scroll to the
+ * bio section the same dots fly over and form a sphere. The dots live on one viewport-sized canvas
+ * behind the page.
  */
 export function initHeroDots(mm: MotionMatchMedia): void {
 	mm.add({ full: MEDIA.full, fine: MEDIA.fine, desktop: MEDIA.desktop }, (c) => {
@@ -41,15 +53,22 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 	canvas.setAttribute('aria-hidden', 'true');
 	canvas.className =
 		'pointer-events-none absolute top-0 left-0 -z-10 h-lvh w-full will-change-transform';
+	const holiday = currentHoliday();
+	if (holiday) canvas.dataset.holiday = holiday;
 
 	const random = seededRandom(7);
 	const count = wide ? DOTS_WIDE : DOTS_NARROW;
 	const sphere = spherePoints(count);
+	// A holiday shape is flat and brings its own light; the strip is lit from its normals.
+	const shape: { p: Vec3; n: Vec3; light?: number }[] = holiday
+		? holidayPoints(holiday, count, random).map((point) => ({ ...point, n: FRONT }))
+		: mobiusPoints(count, random);
 	// Each dot has a place on both shapes and a spring offset from it. The random start offset makes
 	// the dots fly in on load; `lag` staggers them so the morph does not move as one block.
-	const particles = mobiusPoints(count, random).map(({ p, n }, i) => ({
+	const particles = shape.map(({ p, n, light }, i) => ({
 		p,
 		n,
+		light,
 		s: sphere[i]!,
 		lag: random(),
 		ox: (random() * 2 - 1) * 600,
@@ -101,10 +120,13 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 			: mobiusR;
 
 		// Strip: spin about z, tilt about x, then sway about y. Sphere: turn about y.
-		const spinCos = Math.cos(t * 0.2);
-		const spinSin = Math.sin(t * 0.2);
-		const tiltCos = Math.cos(0.9);
-		const tiltSin = Math.sin(0.9);
+		// A holiday shape only sways, so it stays upright and faces the visitor.
+		const spin = holiday ? 0 : t * 0.2;
+		const tilt = holiday ? 0 : 0.9;
+		const spinCos = Math.cos(spin);
+		const spinSin = Math.sin(spin);
+		const tiltCos = Math.cos(tilt);
+		const tiltSin = Math.sin(tilt);
 		const yaw = 0.5 * Math.sin(t * 0.3);
 		const yawCos = Math.cos(yaw);
 		const yawSin = Math.sin(yaw);
@@ -138,6 +160,7 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 				y = mobiusY + by * scale;
 				// The strip has no outside, so both faces are lit.
 				light =
+					dot.light ??
 					(0.25 + 0.75 * Math.abs(mcx * LX + mby * LY + mcz * LZ)) * (0.55 + (0.45 * (cz + 1)) / 2);
 			}
 

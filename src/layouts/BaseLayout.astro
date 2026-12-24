@@ -5,6 +5,7 @@ import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import A11yPanel from '../components/layout/A11yPanel.astro';
 import { A11Y_OPTIONS } from '../lib/a11y/prefs.ts';
+import { toPeriods } from '../lib/holiday.ts';
 import { loadSiteSettings } from '../lib/sanity/loaders.ts';
 import { DEFAULT_THEME } from '../lib/theme/defaults.ts';
 import { themeToCss } from '../lib/theme/theme.ts';
@@ -50,6 +51,8 @@ const theme = settings.theme;
 const defaultMode = theme?.defaultMode ?? DEFAULT_THEME.defaultMode;
 const motion = theme?.motionIntensity ?? DEFAULT_THEME.motionIntensity;
 const themeCss = themeToCss(theme);
+// The browser picks the active holiday from these dates (src/motion/holiday.ts).
+const holidays = toPeriods(settings.holidayEffects);
 
 const ogUrl = new URL(ogImage ?? `/og/${locale}/site/home.png`, site).href;
 const paths = {
@@ -102,7 +105,13 @@ const bootScript = `(function () {
 ---
 
 <!doctype html>
-<html lang={locale} data-default-mode={defaultMode} data-motion={motion} data-cms-motion={motion}>
+<html
+	lang={locale}
+	data-default-mode={defaultMode}
+	data-motion={motion}
+	data-cms-motion={motion}
+	data-holidays={holidays.length ? JSON.stringify(holidays) : undefined}
+>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />

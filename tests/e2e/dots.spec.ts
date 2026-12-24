@@ -39,6 +39,52 @@ test.describe('dot effects on the home page', () => {
 	});
 });
 
+test.describe('holiday dots', () => {
+	const hero = 'canvas[data-dots="hero"]';
+
+	test('a preview changes the hero shape and the footer burst', async ({ page }) => {
+		await page.goto('/?holiday=christmas');
+		await expect(page.locator(hero)).toHaveAttribute('data-holiday', 'christmas');
+		await expect.poll(() => painted(page, hero)).toBe(true);
+
+		const footer = 'canvas[data-dots="footer"]';
+		await page.locator(footer).scrollIntoViewIfNeeded();
+		await expect(page.locator('[data-footer-dots]')).toHaveAttribute('data-dots-ready', '');
+		await page.locator(footer).click();
+		await expect.poll(() => painted(page, footer)).toBe(true);
+		await expect(page.locator('[data-footer-dots]')).toHaveAttribute('data-dots-ready', '');
+	});
+
+	test('an unknown preview value does nothing', async ({ page }) => {
+		// A date in the past, so no holiday from the CMS can be active.
+		await page.clock.setFixedTime(new Date(2000, 0, 1, 12));
+		await page.goto('/?holiday=nope');
+		await expect(page.locator(hero)).toBeAttached();
+		await expect(page.locator(hero)).not.toHaveAttribute('data-holiday');
+	});
+
+	for (const [name, day, expected] of [
+		['during', 1, 'eid'],
+		['after', 3, null],
+	] as const) {
+		test(`the CMS dates decide the shape ${name} the period`, async ({ page }) => {
+			await page.route('/', async (route) => {
+				const response = await route.fetch();
+				const periods = '[{"holiday":"eid","startDate":"2030-01-01","endDate":"2030-01-02"}]';
+				// The first of two equal attributes wins, so this replaces any dates from the dataset.
+				const body = (await response.text()).replace('<html ', `<html data-holidays='${periods}' `);
+				await route.fulfill({ response, body });
+			});
+			// A fixed clock can stop the animation, so check only the attribute.
+			await page.clock.setFixedTime(new Date(2030, 0, day, 12));
+			await page.goto('/');
+			await expect(page.locator(hero)).toBeAttached();
+			if (expected) await expect(page.locator(hero)).toHaveAttribute('data-holiday', expected);
+			else await expect(page.locator(hero)).not.toHaveAttribute('data-holiday');
+		});
+	}
+});
+
 test.describe('hero dots on a phone', () => {
 	test.use({
 		viewport: { width: 412, height: 839 },

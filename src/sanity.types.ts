@@ -398,6 +398,13 @@ export type SiteSettings = {
 	}>;
 	defaultSeo?: Seo;
 	theme?: Theme;
+	holidayEffects?: Array<{
+		holiday?: 'new-year' | 'independence-day' | 'eid' | 'christmas' | 'halloween';
+		startDate?: string;
+		endDate?: string;
+		_type: 'holidayPeriod';
+		_key: string;
+	}>;
 };
 
 export type Theme = {
@@ -896,7 +903,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/lib/sanity/queries.ts
 // Variable: siteSettingsQuery
-// Query: *[_type == "siteSettings"][0]{	name, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme}
+// Query: *[_type == "siteSettings"][0]{	name, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme, holidayEffects}
 export type SiteSettingsQueryResult = {
 	name: string | null;
 	alias: string | null;
@@ -915,6 +922,13 @@ export type SiteSettingsQueryResult = {
 	}> | null;
 	defaultSeo: Seo | null;
 	theme: Theme | null;
+	holidayEffects: Array<{
+		holiday?: 'christmas' | 'eid' | 'halloween' | 'independence-day' | 'new-year';
+		startDate?: string;
+		endDate?: string;
+		_type: 'holidayPeriod';
+		_key: string;
+	}> | null;
 } | null;
 
 // Source: src/lib/sanity/queries.ts
@@ -2214,7 +2228,7 @@ export type ProjectNavQueryResult = Array<{
 // Query TypeMap
 declare global {
 	interface SanityQueries {
-		'*[_type == "siteSettings"][0]{\n\tname, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme\n}': SiteSettingsQueryResult;
+		'*[_type == "siteSettings"][0]{\n\tname, alias, title, tagline, shortBio, avatar, location, timezone, email, socials, defaultSeo, theme, holidayEffects\n}': SiteSettingsQueryResult;
 		'{\n\t"skills": *[_type == "skill"] | order(orderRank) { name },\n\t"worksFor": *[_type == "experience" && !defined(endDate)] | order(startDate desc) { ...company->{ name, url } },\n\t"alumniOf": *[_type == "education"] | order(startYear desc) { ...institution->{ name, url } }\n}': PersonQueryResult;
 		'{\n\t"projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt },\n\t"posts": *[_type == "post" && defined(slug.current)]{ "slug": slug.current, language, _updatedAt }\n}': SitemapLastmodQueryResult;
 		'*[_type == "status"][0].availability': AvailabilityQueryResult;

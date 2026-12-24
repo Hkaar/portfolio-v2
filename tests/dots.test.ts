@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
 	coverArt,
+	holidayPoints,
 	mobiusPoints,
 	morphAmount,
 	seededRandom,
 	spherePoints,
 } from '../src/lib/dots.ts';
+import { HOLIDAYS } from '../src/lib/holiday.ts';
 
 describe('dot shapes', () => {
 	it.each([
@@ -13,6 +15,16 @@ describe('dot shapes', () => {
 		['sphere', spherePoints(500)],
 	])('keeps every point of the %s within radius 1', (_name, points) => {
 		for (const point of points) expect(Math.hypot(...point)).toBeLessThanOrEqual(1.0001);
+	});
+
+	it.each(HOLIDAYS)('fills the $title shape with lit points within radius 1', ({ value }) => {
+		const points = holidayPoints(value, 500, seededRandom(1));
+		expect(points).toHaveLength(500);
+		for (const { p, light } of points) {
+			expect(Math.hypot(...p)).toBeLessThanOrEqual(1.0001);
+			expect(light).toBeGreaterThan(0);
+			expect(light).toBeLessThanOrEqual(1);
+		}
 	});
 });
 

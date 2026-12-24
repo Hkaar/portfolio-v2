@@ -1,5 +1,6 @@
 import { CogIcon } from '@sanity/icons/Cog';
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { HOLIDAYS } from '../../../src/lib/holiday';
 
 export const siteSettings = defineType({
 	name: 'siteSettings',
@@ -74,6 +75,52 @@ export const siteSettings = defineType({
 		}),
 		defineField({ name: 'defaultSeo', title: 'Default SEO', type: 'seo' }),
 		defineField({ name: 'theme', title: 'Theme', type: 'theme' }),
+		defineField({
+			name: 'holidayEffects',
+			title: 'Holiday effects',
+			type: 'array',
+			description:
+				'Changes the hero and footer dots during these dates. If periods overlap, the first one in the list wins. Add new dates each year for holidays that move, such as Eid.',
+			of: [
+				defineArrayMember({
+					type: 'object',
+					name: 'holidayPeriod',
+					fields: [
+						defineField({
+							name: 'holiday',
+							title: 'Holiday',
+							type: 'string',
+							options: { list: [...HOLIDAYS] },
+							validation: (rule) => rule.required(),
+						}),
+						defineField({
+							name: 'startDate',
+							title: 'Start date',
+							type: 'date',
+							validation: (rule) => rule.required(),
+						}),
+						defineField({
+							name: 'endDate',
+							title: 'End date',
+							type: 'date',
+							validation: (rule) =>
+								rule.required().custom((value, context) => {
+									const start = (context.parent as { startDate?: string } | undefined)?.startDate;
+									if (!value || !start) return true;
+									return value >= start || 'End date must be on or after the start date';
+								}),
+						}),
+					],
+					preview: {
+						select: { holiday: 'holiday', start: 'startDate', end: 'endDate' },
+						prepare: ({ holiday, start, end }) => ({
+							title: HOLIDAYS.find(({ value }) => value === holiday)?.title ?? 'Holiday',
+							subtitle: [start, end].filter(Boolean).join(' – '),
+						}),
+					},
+				}),
+			],
+		}),
 	],
 	preview: {
 		prepare: () => ({ title: 'Site settings' }),

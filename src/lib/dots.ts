@@ -1,5 +1,7 @@
 /** Pure geometry for the dot effects (no DOM), so it can be unit tested. */
 
+import type { Holiday } from './holiday.ts';
+
 export type Vec3 = [number, number, number];
 
 /** mulberry32: a small seeded generator, so the same seed always gives the same dots. */
@@ -67,6 +69,97 @@ export function spherePoints(count: number): Vec3[] {
 		const y = 1 - (2 * (i + 0.5)) / count;
 		const r = Math.sqrt(1 - y * y);
 		return [r * Math.cos(golden * i), y, r * Math.sin(golden * i)];
+	});
+}
+
+/** Brightness at a point of the unit circle (y points down). 0 is outside the shape. */
+type Shape = (x: number, y: number) => number;
+
+/** Five-pointed star, one point up, centred on 0,0. */
+function inStar(x: number, y: number, radius: number): boolean {
+	const step = (Math.PI * 2) / 5;
+	const angle = Math.atan2(x, -y);
+	const d = Math.abs(angle - Math.round(angle / step) * step);
+	const inner = radius * 0.382;
+	const edge =
+		(radius * inner * Math.sin(step / 2)) / (radius * Math.sin(d) + inner * Math.sin(step / 2 - d));
+	return Math.hypot(x, y) <= edge;
+}
+
+/** Christmas tree tiers: top, bottom, half width at the bottom. */
+const TIERS = [
+	[-0.66, -0.2, 0.3],
+	[-0.38, 0.2, 0.45],
+	[-0.05, 0.62, 0.6],
+] as const;
+const BAUBLES = [
+	[-0.12, -0.3],
+	[0.16, 0.02],
+	[-0.2, 0.12],
+	[0.05, 0.36],
+	[-0.32, 0.5],
+	[0.34, 0.5],
+] as const;
+
+const SHAPES: Record<Holiday, Shape> = {
+	// Firework: a core, twelve rays and a spark at the end of each ray.
+	'new-year': (x, y) => {
+		const r = Math.hypot(x, y);
+		const a = Math.atan2(y, x);
+		const step = Math.PI / 6;
+		const d = a - Math.round(a / step) * step;
+		if (r < 0.1) return 1;
+		if (r > 0.2 && r < 0.82 && r * Math.abs(Math.sin(d)) < 0.035) return 0.35 + 0.5 * r;
+		return Math.hypot(r * Math.cos(d) - 0.9, r * Math.sin(d)) < 0.08 ? 1 : 0;
+	},
+	// Waving flag: a strong stripe over a faint one.
+	'independence-day': (x, y) => {
+		const v = y - 0.06 * Math.sin(x * 4);
+		if (Math.abs(x) > 0.8 || Math.abs(v) > 0.533) return 0;
+		return v < 0 ? 1 : 0.35;
+	},
+	eid: (x, y) => {
+		if (inStar(x - 0.3, y, 0.28)) return 1;
+		return Math.hypot(x + 0.1, y) < 0.8 && Math.hypot(x - 0.2, y) > 0.66 ? 0.75 : 0;
+	},
+	christmas: (x, y) => {
+		if (inStar(x, y + 0.78, 0.18)) return 1;
+		const inTree = TIERS.some(
+			([top, bottom, half]) =>
+				y >= top && y < bottom && Math.abs(x) < (half * (y - top)) / (bottom - top),
+		);
+		if (inTree) return BAUBLES.some(([bx, by]) => Math.hypot(x - bx, y - by) < 0.06) ? 1 : 0.5;
+		return Math.abs(x) < 0.09 && y >= 0.62 && y < 0.82 ? 0.2 : 0;
+	},
+	halloween: (x, y) => {
+		if (Math.abs(x - 0.05) < 0.08 && y > -0.8 && y < -0.54) return 0.35;
+		const v = (y - 0.1) / 0.68;
+		const h = 1 - v * v;
+		if (h <= 0 || Math.abs(x) > 0.85 * Math.sqrt(h)) return 0;
+		const eye = y > -0.3 && y < 0.06 && Math.abs(Math.abs(x) - 0.32) < (0.2 * (y + 0.3)) / 0.36;
+		const tooth = Math.abs(x - 0.12) < 0.07 && y < 0.32;
+		const mouth = y > 0.22 && (x / 0.5) ** 2 + ((y - 0.22) / 0.3) ** 2 < 1 && !tooth;
+		if (eye || mouth) return 0;
+		// Vertical ribs.
+		const u = x / (0.85 * Math.sqrt(h));
+		return 0.65 + 0.3 * Math.abs(Math.cos(u * Math.PI * 1.5));
+	},
+};
+
+/** Random points inside a holiday shape, with their brightness. Same radius limit as the other shapes. */
+export function holidayPoints(
+	holiday: Holiday,
+	count: number,
+	random: () => number,
+): { p: Vec3; light: number }[] {
+	const shape = SHAPES[holiday];
+	return Array.from({ length: count }, () => {
+		for (;;) {
+			const x = random() * 2 - 1;
+			const y = random() * 2 - 1;
+			const light = Math.hypot(x, y) > 0.99 ? 0 : shape(x, y);
+			if (light > 0) return { p: [x, y, (random() * 2 - 1) * 0.08], light };
+		}
 	});
 }
 

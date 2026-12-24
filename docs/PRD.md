@@ -48,7 +48,7 @@ Screenshots and a motion recording of the template live in `docs/inspo/`. They a
 
 | Type | Fields |
 |---|---|
-| `siteSettings` | name, alias (dev alias), title ("Product Engineer"), tagline, shortBio (localeText), longBio (localeBlock), avatar, location, timezone, email, socials[] (platform, url), defaultSeo, **theme** |
+| `siteSettings` | name, alias (dev alias), title ("Product Engineer"), tagline, shortBio (localeText), longBio (localeBlock), avatar, location, timezone, email, socials[] (platform, url), defaultSeo, **theme**, holidayEffects[] (holiday, startDate, endDate) |
 | `theme` (object in siteSettings) | defaultMode (`dark` / `light` / `system`), **dark** colors and **light** colors (each: background, surface, text, mutedText, accent, accentContrast, border), displayFont (enum), bodyFont (enum), radius (enum), motionIntensity (`full` / `reduced`) |
 | `status` | availability (`open-to-work` / `freelance` / `busy` / `not-available`), headline (localeString), currentlyBuilding, currentlyLearning, basedIn, updatedAt |
 | `homePage` | sections[] (array of section objects, section 7), seo |
