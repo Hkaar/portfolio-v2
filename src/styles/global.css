@@ -485,7 +485,7 @@ img[data-load][data-loaded=''] {
 	animation-iteration-count: 1 !important;
 }
 
-/* Cells eaten by the contribution snake (src/motion/githubSnake.ts). Unlayered, so it beats `bg-(--cell)`. */
+/* Cells eaten by the contribution dragon (src/motion/githubDragon.ts). Unlayered, so it beats `bg-(--cell)`. */
 [data-github-grid] > [data-eaten] {
 	background-color: var(--surface);
 }

@@ -75,8 +75,8 @@
 		"languages": "Bahasa teratas",
 		"less": "Sedikit",
 		"more": "Banyak",
-		"pauseSnake": "Jeda animasi ular",
-		"playSnake": "Putar animasi ular"
+		"pauseDragon": "Jeda animasi naga",
+		"playDragon": "Putar animasi naga"
 	},
 	"sections": {
 		"hero": "Portofolio",

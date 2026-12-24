@@ -1,17 +1,17 @@
 /**
- * Route of the snake that eats the contribution grid. Pure (no DOM), so it can be tested on its own.
+ * Route of the dragon that eats the contribution grid. Pure (no DOM), so it can be tested on its own.
  * Cell `i` is week `floor(i / 7)`, weekday `i % 7`, the same layout as the grid. The last week may be partial.
  */
 
-/** Length of the snake after `eaten` filled cells: 4 at the start, one more per 2 cells, at most 20. */
-export function snakeLength(eaten: number): number {
-	return Math.min(20, 4 + Math.floor(eaten / 2));
+/** Length of the dragon after `eaten` filled cells: 8 at the start, one more per 2 cells, at most 24. */
+export function dragonLength(eaten: number): number {
+	return Math.min(24, 8 + Math.floor(eaten / 2));
 }
 
-/** Steps without eating before the snake gets one segment shorter. */
+/** Steps without eating before the dragon gets one segment shorter. */
 const PATIENCE = 120;
 
-export type SnakeStep = { cell: number; length: number };
+export type DragonStep = { cell: number; length: number };
 
 // Same week up and down, then the previous and next week.
 function neighbours(cell: number, cells: number): number[] {
@@ -50,16 +50,16 @@ function advance(body: readonly number[], path: readonly number[], length: numbe
 	return [...path.toReversed(), ...body].slice(0, length);
 }
 
-/** A snake that can still reach its own tail cannot be sealed in. */
+/** A dragon that can still reach its own tail cannot be sealed in. */
 function safe(body: readonly number[], max: number, cells: number): boolean {
 	return body.length < 3 || search(body, max, cells).parents.has(body.at(-1)!);
 }
 
 /**
- * The head's moves, in order, until every cell with a level above 0 is eaten. The snake never enters its
- * own body or tail. `length` is the snake's length after that move.
+ * The head's moves, in order, until every cell with a level above 0 is eaten. The dragon never enters its
+ * own body or tail. `length` is the dragon's length after that move.
  */
-export function* snakeSteps(levels: readonly number[]): Generator<SnakeStep, void> {
+export function* dragonSteps(levels: readonly number[]): Generator<DragonStep, void> {
 	const cells = levels.length;
 	const food = new Set<number>();
 	levels.forEach((level, i) => {
@@ -71,7 +71,7 @@ export function* snakeSteps(levels: readonly number[]): Generator<SnakeStep, voi
 	let shed = 0;
 	let idle = 0;
 	let body = [0];
-	const lengthAt = (count: number) => Math.max(1, snakeLength(count) - shed);
+	const lengthAt = (count: number) => Math.max(1, dragonLength(count) - shed);
 	yield { cell: 0, length: lengthAt(eaten) };
 
 	while (food.size > 0) {
@@ -110,9 +110,9 @@ export function* snakeSteps(levels: readonly number[]): Generator<SnakeStep, voi
 			}
 		}
 
-		// Trapped: drop one segment and look again. A one-cell snake always has a move.
+		// Trapped: drop one segment and look again. A one-cell dragon always has a move.
 		if (!path) {
-			shed = snakeLength(eaten) - max + 1;
+			shed = dragonLength(eaten) - max + 1;
 			continue;
 		}
 

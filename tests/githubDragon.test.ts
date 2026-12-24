@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { snakeLength, snakeSteps } from '../src/lib/githubSnake.ts';
+import { dragonLength, dragonSteps } from '../src/lib/githubDragon.ts';
 
 // 53 weeks, the last one partial (3 days), as in a real contribution calendar.
 const levels = Array.from({ length: 52 * 7 + 3 }, (_, i) => (i % 5 === 0 || i === 366 ? 4 : 0));
 
-const run = (grid: readonly number[]) => [...snakeSteps(grid)];
+const run = (grid: readonly number[]) => [...dragonSteps(grid)];
 
-describe('snakeSteps', () => {
+describe('dragonSteps', () => {
 	const route = run(levels).map((s) => s.cell);
 
 	it('visits every filled cell', () => {
@@ -58,10 +58,10 @@ describe('snakeSteps', () => {
 	});
 });
 
-describe('snakeLength', () => {
-	it('grows from 4 by one per two cells eaten, up to 20', () => {
-		expect(snakeLength(0)).toBe(4);
-		expect(snakeLength(2)).toBe(5);
-		expect(snakeLength(1000)).toBe(20);
+describe('dragonLength', () => {
+	it('grows from 8 by one per two cells eaten, up to 24', () => {
+		expect(dragonLength(0)).toBe(8);
+		expect(dragonLength(2)).toBe(9);
+		expect(dragonLength(1000)).toBe(24);
 	});
 });

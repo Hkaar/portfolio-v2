@@ -6,7 +6,7 @@ import { initCoverReveal } from './coverReveal.ts';
 import { initCtaScale } from './ctaScale.ts';
 import { initDrawLines } from './drawLines.ts';
 import { initFooterDots } from './footerDots.ts';
-import { initGithubSnake } from './githubSnake.ts';
+import { initGithubDragon } from './githubDragon.ts';
 import { initGithubWave } from './githubWave.ts';
 import { initHeaderFloat } from './headerFloat.ts';
 import { initHeroDots } from './heroDots.ts';
@@ -75,7 +75,7 @@ function start() {
 	initDrawLines(mm);
 	initStagger(mm);
 	initGithubWave(mm);
-	initGithubSnake(mm);
+	initGithubDragon(mm);
 	initCoverReveal(mm);
 	initCtaScale(mm);
 	initHeroMedia(mm);

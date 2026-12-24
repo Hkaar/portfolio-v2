@@ -26,7 +26,8 @@ const shade = (level: number) =>
 			<figcaption class="text-muted-foreground">
 				{ui.contributions.replace('{count}', stats.total.toLocaleString(locale))}
 			</figcaption>
-			<div class="relative overflow-x-auto">
+			{/* The padding gives horns and claws room at the edges, because this box clips. */}
+			<div class="relative -m-4 overflow-x-auto p-4">
 				<div
 					class="grid w-full min-w-max grid-flow-col auto-cols-[minmax(0.75rem,1fr)] grid-rows-[repeat(7,auto)] gap-[3px]"
 					data-github-grid
@@ -47,16 +48,14 @@ const shade = (level: number) =>
 				</div>
 				<svg
 					class="pointer-events-none absolute top-0 left-0 size-px overflow-visible text-foreground"
-					data-github-snake
+					data-github-dragon
 					aria-hidden="true"
 				>
-					<polyline
-						fill="none"
-						stroke="currentColor"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					/>
-					<circle fill="currentColor" />
+					{/* An outline in the page color keeps the head readable on top of the body. */}
+					<g class="fill-current stroke-background [paint-order:stroke]" stroke-linejoin="round">
+						<path data-body />
+						<path data-head />
+					</g>
 				</svg>
 			</div>
 			<div class="flex flex-wrap items-center justify-between gap-3">
@@ -70,10 +69,10 @@ const shade = (level: number) =>
 				<button
 					type="button"
 					hidden
-					data-github-snake-toggle
-					aria-label={ui.pauseSnake}
-					data-label-pause={ui.pauseSnake}
-					data-label-play={ui.playSnake}
+					data-github-dragon-toggle
+					aria-label={ui.pauseDragon}
+					data-label-pause={ui.pauseDragon}
+					data-label-play={ui.playDragon}
 					class="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 				>
 					<span data-icon="pause">

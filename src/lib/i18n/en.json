@@ -75,8 +75,8 @@
 		"languages": "Top languages",
 		"less": "Less",
 		"more": "More",
-		"pauseSnake": "Pause snake animation",
-		"playSnake": "Play snake animation"
+		"pauseDragon": "Pause dragon animation",
+		"playDragon": "Play dragon animation"
 	},
 	"sections": {
 		"hero": "Portfolio",
