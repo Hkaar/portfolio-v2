@@ -1,20 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-	coverArt,
-	holidayPoints,
-	morphAmount,
-	seededRandom,
-	spherePoints,
-} from '../src/lib/dots.ts';
+import { coverArt, holidayPoints, morphAmount, seededRandom } from '../src/lib/dots.ts';
 import { HOLIDAYS } from '../src/lib/holiday.ts';
 
 describe('dot shapes', () => {
-	it('keeps every point of the sphere within radius 1', () => {
-		for (const point of spherePoints(500)) {
-			expect(Math.hypot(...point)).toBeLessThanOrEqual(1.0001);
-		}
-	});
-
 	it.each(HOLIDAYS)('fills the $title shape with lit points within radius 1', ({ value }) => {
 		const points = holidayPoints(value, 500, seededRandom(1));
 		expect(points).toHaveLength(500);

@@ -1,4 +1,4 @@
-/** Geometry of the hero dragon (no DOM), so it can be unit tested. Angles are in radians, y points down. */
+/** Geometry of the hero dragon, circling and curled up (no DOM), so it can be unit tested. Angles are in radians, y points down. */
 
 /** Length of the body as an angle on the ring. Less than a full turn, so the head follows the tail. */
 export const DRAGON_LENGTH = 4.7;
@@ -267,4 +267,89 @@ export function placeDragonDot(
 	}
 	// The far half is fainter.
 	out.light *= 0.81 + 0.19 * z;
+}
+
+export type CurlStep = {
+	x: number;
+	y: number;
+	/** Towards the head. */
+	forwardX: number;
+	forwardY: number;
+	/** Away from the middle of the curl. */
+	outX: number;
+	outY: number;
+};
+
+/** Everything of the curled dragon that changes per frame. */
+export type DragonCurl = { steps: CurlStep[]; unit: number };
+
+/** Turns of the body around the head. */
+const CURL_TURNS = 1.65;
+/** Room for the head, and the distance between two turns, in body radii. */
+const CURL_CORE = 5;
+const CURL_PITCH = 2.5;
+/** Farthest reach of the curl from its middle in body radii, so the caller can size it by radius. */
+const CURL_REACH = 10;
+/** The head is larger than on the ring and sits right of the middle, so it fills the room. */
+const CURL_HEAD_SCALE = 1.1;
+const CURL_HEAD_X = 0.9;
+
+/** The dragon curled around its own head: the neck leaves to the right and the tail ends outside. */
+export function dragonCurl(x: number, y: number, radius: number, t: number): DragonCurl {
+	const unit = radius / CURL_REACH;
+	const at = (q: number): [number, number] => {
+		const angle = q * CURL_TURNS * Math.PI * 2;
+		// The neck runs outwards first, then the turns widen evenly.
+		const open = 1 - (1 - Math.min(1, angle / 2)) ** 2;
+		// Slow breathing, and a wave that runs to the tail and grows on the way.
+		const breath = 0.12 * Math.sin(t * 1.1);
+		const wave = 0.35 * q * Math.sin(angle * 2.5 - t * 1.4);
+		const r = (CURL_CORE + breath) * open + CURL_PITCH * (angle / (Math.PI * 2)) + wave;
+		return [x + (Math.cos(angle) * r + CURL_HEAD_X) * unit, y + Math.sin(angle) * r * unit];
+	};
+	const steps = Array.from({ length: SPINE_STEPS + 1 }, (_, i) => {
+		const q = i / SPINE_STEPS;
+		const [px, py] = at(q);
+		const [nextX, nextY] = at(q + 0.002);
+		const length = Math.hypot(nextX - px, nextY - py) || 1;
+		const forwardX = (px - nextX) / length;
+		const forwardY = (py - nextY) / length;
+		return { x: px, y: py, forwardX, forwardY, outX: -forwardY, outY: forwardX };
+	});
+	return { steps, unit };
+}
+
+/** Like `placeDragonDot`, for the curl. The head stays upright and lies on top of the body. */
+export function placeCurlDot(
+	point: DragonPoint,
+	{ steps, unit }: DragonCurl,
+	out: PlacedDot,
+): void {
+	const q = point.s / DRAGON_LENGTH;
+	const step = steps[Math.round(q * SPINE_STEPS)]!;
+	const { forwardX, forwardY, outX, outY } = step;
+	const size = unit * point.size;
+	out.z = 0;
+	if (point.across === null) {
+		const { along, up, side, tone, lift } = point;
+		if (point.s === 0) {
+			out.x = step.x - along * size * CURL_HEAD_SCALE;
+			out.y = step.y - (up + side * 0.15) * size * CURL_HEAD_SCALE;
+			out.depth = 1 + lift;
+		} else {
+			out.x = step.x + (forwardX * along + outX * up) * size;
+			out.y = step.y + (forwardY * along + outY * up) * size;
+			// Fins lie on the next turn; legs lie under the body.
+			out.depth = -q + (up > 0 ? 0 : -0.05);
+		}
+		out.light = tone;
+	} else {
+		const { across } = point;
+		const facing = Math.sqrt(1 - across * across);
+		out.x = step.x + outX * across * size;
+		out.y = step.y + outY * across * size;
+		out.depth = -q + 0.02 * facing;
+		const lit = (-0.45 * outX - 0.62 * outY) * across + 0.64 * facing;
+		out.light = (0.12 + 0.88 * Math.max(0, lit)) * (0.85 + 0.15 * Math.cos(point.s * 46));
+	}
 }

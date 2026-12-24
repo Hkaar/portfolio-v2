@@ -1,5 +1,12 @@
-import { clamp01, holidayPoints, morphAmount, seededRandom, spherePoints } from '../lib/dots.ts';
-import { dragonPoints, dragonSpine, placeDragonDot, type PlacedDot } from '../lib/dragon.ts';
+import { clamp01, holidayPoints, morphAmount, seededRandom } from '../lib/dots.ts';
+import {
+	dragonCurl,
+	dragonPoints,
+	dragonSpine,
+	placeCurlDot,
+	placeDragonDot,
+	type PlacedDot,
+} from '../lib/dragon.ts';
 import { canvasLoop } from './canvasLoop.ts';
 import { currentHoliday } from './holiday.ts';
 import { canvasDpr, quality } from './quality.ts';
@@ -27,18 +34,12 @@ const DAMPING = 0.92;
 const TONE_SIDE = [0.42, 0.6, 0.75, 0.85] as const;
 const TONE_ALPHA = [0.3, 0.55, 0.8, 1] as const;
 
-/** Light direction `normalise(-0.45, -0.55, 0.7)`. */
-const LIGHT_LENGTH = Math.hypot(-0.45, -0.55, 0.7);
-const LX = -0.45 / LIGHT_LENGTH;
-const LY = -0.55 / LIGHT_LENGTH;
-const LZ = 0.7 / LIGHT_LENGTH;
-
 /** One halftone layer: the brightness of each cell, and the rank of the dot that set it. */
 type Layer = { light: Float32Array; rank: Float32Array };
 
 /**
  * A dragon of square dots that circles the hero media, or a holiday shape during a holiday. On scroll to
- * the bio section the same dots fly over and form a sphere. The dots live on one viewport-sized canvas
+ * the bio section the same dots fly over and the dragon curls up. The dots live on one viewport-sized canvas
  * behind the page; a second canvas in the media panel draws the half of the dragon that passes in front.
  */
 export function initHeroDots(mm: MotionMatchMedia): void {
@@ -76,13 +77,11 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 	/** `spread` 1 starts the dots scattered, so they fly in; 0 starts them on the shape. */
 	const createParticles = (count: number, spread: number) => {
 		const flat = holiday ? holidayPoints(holiday, count, random) : null;
-		const dragon = holiday ? null : dragonPoints(count, random);
-		// Each dot has a place on both shapes and a spring offset from it. `lag` staggers the dots, so
-		// the morph does not move as one block.
-		return spherePoints(count).map((s, i) => ({
-			s,
+		// Each dot has a place on the first shape and on the curled dragon, and a spring offset from it. `lag`
+		// staggers the dots, so the morph does not move as one block.
+		return dragonPoints(count, random).map((dragon, i) => ({
+			dragon,
 			flat: flat?.[i] ?? null,
-			dragon: dragon?.[i] ?? null,
 			lag: random(),
 			ox: (random() * 2 - 1) * 600 * spread,
 			oy: (random() * 2 - 1) * 400 * spread,
@@ -164,7 +163,7 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 			? Math.min(morphAmount(aboutRect.top, vh), clamp01(window.scrollY / (vh * 0.5)))
 			: 0;
 		let alpha = clamp01((aboutRect ?? panelRect).bottom / (vh * 0.5));
-		// On narrow screens the sphere sits behind the bio text, so it is fainter.
+		// On narrow screens the curl sits behind the bio text, so it is fainter.
 		if (!wide) alpha *= 1 - 0.65 * m;
 
 		const shapeX = panelRect.left + panelRect.width / 2;
@@ -172,10 +171,10 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		const flatR = wide
 			? Math.min(panelRect.width * 0.28, vh * 0.36)
 			: Math.min(panelRect.width * 0.42, vh * 0.28);
-		const sphereX = aboutRect ? aboutRect.left + aboutRect.width * (wide ? 0.75 : 0.5) : shapeX;
-		const sphereY = aboutRect ? aboutRect.top + aboutRect.height / 2 : flatY;
-		const sphereR = aboutRect
-			? Math.min(aboutRect.width * (wide ? 0.18 : 0.38), aboutRect.height * 0.4)
+		const curlX = aboutRect ? aboutRect.left + aboutRect.width * (wide ? 0.75 : 0.5) : shapeX;
+		const curlY = aboutRect ? aboutRect.top + aboutRect.height / 2 : flatY;
+		const curlR = aboutRect
+			? Math.min(aboutRect.width * (wide ? 0.18 : 0.38), aboutRect.height * (wide ? 0.5 : 0.4))
 			: flatR;
 
 		// The dragon's ring is centred on the top edge of the panel. The near half then crosses the media and
@@ -188,13 +187,12 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 			!holiday && m < 1
 				? dragonSpine({ x: shapeX, y: panelRect.top, radius, near, far, unit }, t)
 				: null;
+		const curl = m > 0 ? dragonCurl(curlX, curlY, curlR, t) : null;
 
 		// A holiday shape only sways, so it stays upright and faces the visitor.
 		const yaw = 0.5 * Math.sin(t * 0.3);
 		const yawCos = Math.cos(yaw);
 		const yawSin = Math.sin(yaw);
-		const turnCos = Math.cos(t * 0.35);
-		const turnSin = Math.sin(t * 0.35);
 
 		for (const dot of particles) {
 			const k = clamp01(m * 1.5 - dot.lag * 0.5);
@@ -206,7 +204,7 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 			let inFront = false;
 
 			if (eased < 1) {
-				if (dot.dragon && spine) {
+				if (spine) {
 					placeDragonDot(dot.dragon, spine, unit, placed);
 					({ x, y, light, depth } = placed);
 					inFront = placed.z >= 0;
@@ -220,18 +218,14 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 				}
 			}
 			// Legs and whiskers stop at the panel's lower edge, so they never run behind the text below it.
-			const hidden = dot.dragon !== null && eased === 0 && y > panelRect.bottom;
+			const hidden = !dot.flat && eased === 0 && y > panelRect.bottom;
 
-			if (eased > 0) {
-				const [sx, sy, sz] = dot.s;
-				const rx = sx * turnCos + sz * turnSin;
-				const rz = sz * turnCos - sx * turnSin;
-				const scale = sphereR * (4 / (4 - rz)) * 0.9;
-				const sphereLight =
-					(0.12 + 0.88 * Math.max(0, rx * LX + sy * LY + rz * LZ)) * (rz < -0.2 ? 0.5 : 1);
-				x += (sphereX + rx * scale - x) * eased;
-				y += (sphereY + sy * scale - y) * eased;
-				light += (sphereLight - light) * eased;
+			if (curl && eased > 0) {
+				placeCurlDot(dot.dragon, curl, placed);
+				x += (placed.x - x) * eased;
+				y += (placed.y - y) * eased;
+				light += (placed.light - light) * eased;
+				depth += (placed.depth - depth) * eased;
 				// Dots arc sideways in flight.
 				x += Math.sin(eased * Math.PI) * (dot.lag - 0.5) * vh * 0.1;
 			}
@@ -254,20 +248,18 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 			dot.x = x + dot.ox;
 			dot.y = y + dot.oy;
 
-			// Halftone: each cell shows one dot, so the shape stays a clean grid of squares. The nearest dot
-			// wins on the dragon, the brightest one on the sphere.
+			// Halftone: each cell shows one dot, so the shape stays a clean grid of squares. The nearest dot wins.
 			if (hidden) continue;
 			const column = Math.floor(dot.x / cell);
 			const row = Math.floor(dot.y / cell);
 			if (column < 0 || row < 0 || column >= columns || row >= rows) continue;
 			const index = row * columns + column;
-			const rank = depth + (light - depth) * eased;
-			if (rank > back.rank[index]!) {
-				back.rank[index] = rank;
+			if (depth > back.rank[index]!) {
+				back.rank[index] = depth;
 				back.light[index] = light;
 			}
-			if (inFront && rank > front.rank[index]!) {
-				front.rank[index] = rank;
+			if (inFront && depth > front.rank[index]!) {
+				front.rank[index] = depth;
 				front.light[index] = light;
 			}
 		}

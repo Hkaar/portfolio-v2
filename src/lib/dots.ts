@@ -29,16 +29,6 @@ export function clamp01(value: number): number {
 	return Math.min(1, Math.max(0, value));
 }
 
-/** Fibonacci sphere of radius 1 (evenly spread; the normal equals the point). */
-export function spherePoints(count: number): Vec3[] {
-	const golden = Math.PI * (3 - Math.sqrt(5));
-	return Array.from({ length: count }, (_, i): Vec3 => {
-		const y = 1 - (2 * (i + 0.5)) / count;
-		const r = Math.sqrt(1 - y * y);
-		return [r * Math.cos(golden * i), y, r * Math.sin(golden * i)];
-	});
-}
-
 /** Brightness at a point of the unit circle (y points down). 0 is outside the shape. */
 type Shape = (x: number, y: number) => number;
 
