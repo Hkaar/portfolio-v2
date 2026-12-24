@@ -48,23 +48,29 @@ test('the hamburger bars turn into an X while open and the links fade in', async
 	await expect(page.locator(panel)).toBeHidden();
 });
 
-test('the panel sits below the floating header', async ({ page }) => {
+test('the header docks to the top while the menu is open and floats again after', async ({
+	page,
+}) => {
 	await page.setViewportSize(phone);
 	await page.goto('/');
 	await page.evaluate(() => window.scrollTo(0, 1200));
-	await expect(page.locator('[data-header]')).toHaveAttribute('data-floating', '');
+	const header = page.locator('[data-header]');
+	const bar = page.locator('[data-header] > div:first-child');
+	await expect(header).toHaveAttribute('data-floating', '');
 	await page.locator(button).click();
 	await expect(page.locator(panel)).toBeVisible();
+	await expect(header).not.toHaveAttribute('data-floating', '');
 
 	// The header moves with a CSS transition, so wait until the bar has settled.
-	await expect
-		.poll(async () => {
-			const bar = await page.locator('[data-header] > div:first-child').boundingBox();
-			const box = await page.locator(panel).boundingBox();
-			return (box?.y ?? 0) - ((bar?.y ?? 0) + (bar?.height ?? 0));
-		})
-		.toBeGreaterThanOrEqual(-1);
-	expect((await page.locator(panel).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(700);
+	await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0);
+	await expect(bar).toHaveCSS('border-top-left-radius', '0px');
+	const barBox = await bar.boundingBox();
+	const panelBox = await page.locator(panel).boundingBox();
+	expect(Math.abs((panelBox?.y ?? 0) - (barBox?.height ?? 0))).toBeLessThanOrEqual(1);
+	expect((panelBox?.y ?? 0) + (panelBox?.height ?? 0)).toBeCloseTo(phone.height, 0);
+
+	await page.locator(button).click();
+	await expect(header).toHaveAttribute('data-floating', '');
 });
 
 test('a menu link navigates and closes the panel', async ({ page }) => {
