@@ -52,7 +52,8 @@ export function initHeroDots(mm: MotionMatchMedia): void {
 function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined {
 	const panel = document.querySelector('[data-section="heroSection"] [data-hero-media]');
 	if (!panel) return;
-	const about = document.querySelector('[data-section="aboutSection"]');
+	// Only wide screens have room beside the bio. On narrow ones the dragon scrolls away with the hero.
+	const about = wide ? document.querySelector('[data-section="aboutSection"]') : null;
 
 	const canvas = document.createElement('canvas');
 	canvas.dataset.dots = 'hero';
@@ -162,20 +163,13 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 		const m = aboutRect
 			? Math.min(morphAmount(aboutRect.top, vh), clamp01(window.scrollY / (vh * 0.5)))
 			: 0;
-		let alpha = clamp01((aboutRect ?? panelRect).bottom / (vh * 0.5));
-		// On narrow screens the curl sits behind the bio text, so it is fainter.
-		if (!wide) alpha *= 1 - 0.65 * m;
+		const alpha = clamp01((aboutRect ?? panelRect).bottom / (vh * 0.5));
 
 		const shapeX = panelRect.left + panelRect.width / 2;
 		const flatY = panelRect.top + panelRect.height * 0.25;
 		const flatR = wide
 			? Math.min(panelRect.width * 0.28, vh * 0.36)
 			: Math.min(panelRect.width * 0.42, vh * 0.28);
-		const curlX = aboutRect ? aboutRect.left + aboutRect.width * (wide ? 0.75 : 0.5) : shapeX;
-		const curlY = aboutRect ? aboutRect.top + aboutRect.height / 2 : flatY;
-		const curlR = aboutRect
-			? Math.min(aboutRect.width * (wide ? 0.18 : 0.38), aboutRect.height * (wide ? 0.5 : 0.4))
-			: flatR;
 
 		// The dragon's ring is centred on the top edge of the panel. The near half then crosses the media and
 		// the far half stays above the panel, so the dragon passes behind the edge without a jump.
@@ -187,7 +181,15 @@ function attachHeroDots(wide: boolean, fine: boolean): (() => void) | undefined 
 			!holiday && m < 1
 				? dragonSpine({ x: shapeX, y: panelRect.top, radius, near, far, unit }, t)
 				: null;
-		const curl = m > 0 ? dragonCurl(curlX, curlY, curlR, t) : null;
+		const curl =
+			aboutRect && m > 0
+				? dragonCurl(
+						aboutRect.left + aboutRect.width * 0.75,
+						aboutRect.top + aboutRect.height / 2,
+						Math.min(aboutRect.width * 0.18, aboutRect.height * 0.5),
+						t,
+					)
+				: null;
 
 		// A holiday shape only sways, so it stays upright and faces the visitor.
 		const yaw = 0.5 * Math.sin(t * 0.3);

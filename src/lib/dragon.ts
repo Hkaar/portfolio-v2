@@ -2,8 +2,8 @@
 
 /** Length of the body as an angle on the ring. Less than a full turn, so the head follows the tail. */
 export const DRAGON_LENGTH = 4.7;
-/** Ring speed in radians per second: one turn takes about 14 seconds. */
-const SPEED = 0.45;
+/** Ring speed in radians per second: one turn takes 20 seconds. */
+const SPEED = (Math.PI * 2) / 20;
 const SPINE_STEPS = 480;
 const HEAD_SCALE = 1.35;
 const FINS = 34;

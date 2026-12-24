@@ -154,6 +154,19 @@ test.describe('hero dots on a phone', () => {
 		hasTouch: true,
 	});
 
+	test('no dots draw behind the bio text', async ({ page }) => {
+		const hero = 'canvas[data-dots="hero"]';
+		await page.goto('/');
+		await expect.poll(() => painted(page, hero)).toBe(true);
+		await page
+			.locator('[data-section="aboutSection"]')
+			.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+		await expect.poll(() => painted(page, hero)).toBe(false);
+		// Still empty after more frames, so it was not a gap between two of them.
+		await page.waitForTimeout(500);
+		expect(await painted(page, hero)).toBe(false);
+	});
+
 	test('the canvas stays light and scrolls with the page', async ({ page }) => {
 		const hero = 'canvas[data-dots="hero"]';
 		await page.goto('/');
