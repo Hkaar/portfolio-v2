@@ -27,6 +27,7 @@ pnpm-debug.log*
 .vercel/
 playwright-report/
 test-results/
+.vitest/
 schema.json
 
 # local reference and agent tooling
