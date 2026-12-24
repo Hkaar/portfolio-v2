@@ -9,17 +9,19 @@ declare global {
 }
 
 /**
- * Serves the real built HTML with a `<video data-hero-video>` at the top of the hero. The dev
- * dataset has a placeholder hero, so this gives the motion module a video to control.
+ * Serves the real built HTML with one known `<video data-hero-video>` at the top of the hero. It
+ * replaces a CMS video, so the test does not depend on the media type in the dataset.
  */
 async function withHeroVideo(page: Page) {
 	await page.route('**/*', async (route) => {
 		if (route.request().resourceType() !== 'document') return route.continue();
 		const response = await route.fetch();
-		const html = (await response.text()).replace(
-			/(<div[^>]*data-hero-media[^>]*>)/,
-			'$1<video data-hero-video muted loop playsinline preload="none" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover"><source src="/hero-test.mp4" type="video/mp4"></video>',
-		);
+		const html = (await response.text())
+			.replace(/<video[^>]*data-hero-video[^>]*>.*?<\/video>/s, '')
+			.replace(
+				/(<div[^>]*data-hero-media[^>]*>)/,
+				'$1<video data-hero-video muted loop playsinline preload="none" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover"><source src="/hero-test.mp4" type="video/mp4"></video>',
+			);
 		const headers = { ...response.headers() };
 		delete headers['content-length'];
 		await route.fulfill({ response, body: html, headers });
@@ -116,7 +118,7 @@ test.describe('motion with a fine pointer and full motion', () => {
 		expect(await stats()).toEqual(first);
 	});
 
-	test('the showreel dialog opens with the embed, and closing it stops playback and returns focus', async ({
+	test('the showreel dialog loads its player, and closing it stops playback and returns focus', async ({
 		page,
 	}) => {
 		await page.goto('/');
@@ -125,14 +127,13 @@ test.describe('motion with a fine pointer and full motion', () => {
 
 		const dialog = page.locator('dialog[data-showreel-dialog]');
 		await expect(dialog).toHaveAttribute('open', '');
-		await expect(page.locator('iframe[data-showreel-frame]')).toHaveAttribute(
-			'src',
-			/player\.vimeo\.com/,
-		);
+		// The CMS sets either an embed URL or an uploaded file.
+		const player = dialog.locator('[data-showreel-frame], [data-showreel-video]');
+		await expect(player).toHaveAttribute('src', /^https:\/\//);
 
 		await page.keyboard.press('Escape');
 		await expect(dialog).not.toHaveAttribute('open', '');
-		await expect(page.locator('iframe[data-showreel-frame]')).not.toHaveAttribute('src', /.+/);
+		await expect(player).not.toHaveAttribute('src', /.+/);
 		await expect(opener).toBeFocused();
 	});
 });

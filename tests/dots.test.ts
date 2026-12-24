@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	coverArt,
 	holidayPoints,
-	mobiusPoints,
 	morphAmount,
 	seededRandom,
 	spherePoints,
@@ -10,11 +9,10 @@ import {
 import { HOLIDAYS } from '../src/lib/holiday.ts';
 
 describe('dot shapes', () => {
-	it.each([
-		['Möbius strip', mobiusPoints(500, seededRandom(1)).map((point) => point.p)],
-		['sphere', spherePoints(500)],
-	])('keeps every point of the %s within radius 1', (_name, points) => {
-		for (const point of points) expect(Math.hypot(...point)).toBeLessThanOrEqual(1.0001);
+	it('keeps every point of the sphere within radius 1', () => {
+		for (const point of spherePoints(500)) {
+			expect(Math.hypot(...point)).toBeLessThanOrEqual(1.0001);
+		}
 	});
 
 	it.each(HOLIDAYS)('fills the $title shape with lit points within radius 1', ({ value }) => {

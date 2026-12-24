@@ -29,39 +29,6 @@ export function clamp01(value: number): number {
 	return Math.min(1, Math.max(0, value));
 }
 
-const STRIP_WIDTH = 0.9;
-/** The farthest point of the strip is `1 + width / 2` from the origin; dividing by it gives 1. */
-const STRIP_SCALE = 1 + STRIP_WIDTH / 2;
-const STEP = 0.001;
-
-function mobiusAt(u: number, v: number): Vec3 {
-	const half = (v * STRIP_WIDTH) / 2;
-	const r = 1 + half * Math.cos(u / 2);
-	return [
-		(r * Math.cos(u)) / STRIP_SCALE,
-		(r * Math.sin(u)) / STRIP_SCALE,
-		(half * Math.sin(u / 2)) / STRIP_SCALE,
-	];
-}
-
-/** Points and normals on a Möbius strip, scaled so no point is farther than 1 from the origin. */
-export function mobiusPoints(count: number, random: () => number): { p: Vec3; n: Vec3 }[] {
-	return Array.from({ length: count }, () => {
-		const u = random() * Math.PI * 2;
-		const v = random() * 2 - 1;
-		const p = mobiusAt(u, v);
-		const du = mobiusAt(u + STEP, v);
-		const dv = mobiusAt(u, v + STEP);
-		const [ax, ay, az] = [du[0] - p[0], du[1] - p[1], du[2] - p[2]];
-		const [bx, by, bz] = [dv[0] - p[0], dv[1] - p[1], dv[2] - p[2]];
-		const nx = ay * bz - az * by;
-		const ny = az * bx - ax * bz;
-		const nz = ax * by - ay * bx;
-		const length = Math.hypot(nx, ny, nz) || 1;
-		return { p, n: [nx / length, ny / length, nz / length] };
-	});
-}
-
 /** Fibonacci sphere of radius 1 (evenly spread; the normal equals the point). */
 export function spherePoints(count: number): Vec3[] {
 	const golden = Math.PI * (3 - Math.sqrt(5));

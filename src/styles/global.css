@@ -342,7 +342,7 @@ button.page-progress-tick:is(:hover, :focus-visible)::after,
 :root[data-hero-dots]:not([data-a11y-contrast='on']) [data-hero-placeholder] {
 	opacity: 0.6;
 }
-:root[data-a11y-contrast='on'] canvas[data-dots='hero'] {
+:root[data-a11y-contrast='on'] canvas[data-dots^='hero'] {
 	display: none;
 }
 

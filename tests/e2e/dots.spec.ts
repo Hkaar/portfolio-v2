@@ -22,6 +22,25 @@ test.describe('dot effects on the home page', () => {
 		await expect.poll(() => painted(page, hero)).toBe(true);
 	});
 
+	test('the dragon passes in front of the media but below the showreel button', async ({
+		page,
+	}) => {
+		const front = '[data-hero-media] canvas[data-dots="hero-front"]';
+		await expect.poll(() => painted(page, front)).toBe(true);
+		const onTop = await page.locator('[data-showreel]').evaluate((button) => {
+			const { left, top, width, height } = button.getBoundingClientRect();
+			return button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+		});
+		expect(onTop).toBe(true);
+	});
+
+	test('high contrast hides both hero canvases', async ({ page }) => {
+		const canvases = page.locator('canvas[data-dots^="hero"]');
+		await expect(canvases).toHaveCount(2);
+		await page.locator('html').evaluate((html) => html.setAttribute('data-a11y-contrast', 'on'));
+		for (const canvas of await canvases.all()) await expect(canvas).toHaveCSS('display', 'none');
+	});
+
 	test('the footer name turns into dots', async ({ page }) => {
 		const mark = page.locator('[data-footer-dots]');
 		await mark.scrollIntoViewIfNeeded();
@@ -45,6 +64,7 @@ test.describe('holiday dots', () => {
 	test('a preview changes the hero shape and the footer burst', async ({ page }) => {
 		await page.goto('/?holiday=christmas');
 		await expect(page.locator(hero)).toHaveAttribute('data-holiday', 'christmas');
+		await expect(page.locator('canvas[data-dots="hero-front"]')).toHaveCount(0);
 		await expect.poll(() => painted(page, hero)).toBe(true);
 
 		const footer = 'canvas[data-dots="footer"]';
