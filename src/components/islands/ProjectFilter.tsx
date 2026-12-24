@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { z } from 'zod';
-import { ArrowUpRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -285,7 +285,7 @@ export default function ProjectFilter({ projects, labels, pageIds, children }: P
 										<Button asChild>
 											<a href={project.href} aria-label={`${labels.view}: ${project.title}`}>
 												{labels.view}
-												<ArrowUpRight aria-hidden="true" />
+												<ArrowRight aria-hidden="true" />
 											</a>
 										</Button>
 									</div>

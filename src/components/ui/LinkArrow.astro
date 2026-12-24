@@ -4,6 +4,8 @@ import { cn } from '../../lib/utils.ts';
 
 type Props = HTMLAttributes<'a'> & { href: string };
 const { href, class: className, ...rest } = Astro.props;
+// CMS links can be relative or absolute, so the arrow follows the URL.
+const external = new URL(href, Astro.url).origin !== Astro.url.origin;
 ---
 
 <a
@@ -15,5 +17,5 @@ const { href, class: className, ...rest } = Astro.props;
 	{...rest}
 >
 	<slot />
-	<span aria-hidden="true">↗</span>
+	<span aria-hidden="true">{external ? '↗' : '→'}</span>
 </a>

@@ -10,7 +10,7 @@ type Props = Omit<HTMLAttributes<'a'>, 'type'> & {
 	size?: 'default' | 'sm' | 'lg';
 	/** Trailing accent dot, the brand's button mark. */
 	dot?: boolean;
-	/** Trailing up-right arrow, for buttons that open an entry. Wins over `dot`. */
+	/** Trailing right arrow, for buttons that open a page on this site. Wins over `dot`. */
 	arrow?: boolean;
 	/** Trailing paper-plane icon, for contact buttons. Wins over `arrow` and `dot`. */
 	send?: boolean;
@@ -45,8 +45,8 @@ const classes = cn(buttonVariants({ variant, size }), className);
 				stroke-linejoin="round"
 				class="size-4"
 			>
-				<path d="M7 7h10v10" />
-				<path d="M7 17 17 7" />
+				<path d="M5 12h14" />
+				<path d="m12 5 7 7-7 7" />
 			</svg>
 		) : (
 			dot && <span aria-hidden="true" class="size-2 rounded-full bg-accent" />
