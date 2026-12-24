@@ -54,9 +54,49 @@ test.describe('OS reduced motion', () => {
 			await page.locator('[data-a11y-open]').evaluate((el) => getComputedStyle(el).animationName),
 		).toBe('none');
 	});
+
+	test('the panel shows motion as off and can turn it on, also after a reload', async ({
+		page,
+	}) => {
+		const dots = page.locator('canvas[data-dots^="hero"]');
+		const trail = page.locator('[data-hero-media] canvas[data-trail]');
+		await page.goto('/');
+		await openPanel(page);
+		await expect(dots).toHaveCount(0);
+		await expect(toggle(page, 'motion')).toHaveAttribute('aria-checked', 'false');
+		await expect(toggle(page, 'effects')).toHaveAttribute('aria-checked', 'false');
+		await expect(toggle(page, 'effects')).toBeDisabled();
+
+		const expectOn = async () => {
+			await expect(dots).toHaveCount(2);
+			await expect(trail).toHaveCount(1);
+			// CSS motion follows the choice too.
+			expect(
+				await page
+					.locator('[data-a11y-open]')
+					.evaluate((el) => [
+						getComputedStyle(el).animationName,
+						getComputedStyle(el).animationDuration,
+					]),
+			).toEqual(['a11y-fab-in', '0.6s']);
+		};
+		await toggle(page, 'motion').click();
+		await expect(toggle(page, 'motion')).toHaveAttribute('aria-checked', 'true');
+		await expect(toggle(page, 'effects')).toHaveAttribute('aria-checked', 'true');
+		await expect(toggle(page, 'effects')).toBeEnabled();
+		await expectOn();
+		await page.reload();
+		await expectOn();
+
+		// Reset gives the decision back to the OS.
+		await openPanel(page);
+		await page.locator('[data-a11y-reset]').click();
+		await expect(dots).toHaveCount(0);
+		await expect(toggle(page, 'motion')).toHaveAttribute('aria-checked', 'false');
+	});
 });
 
-test('saved Reduce motion skips the entrance', async ({ page }) => {
+test('motion turned off in the panel skips the entrance', async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem('a11y', '{"motion":"reduced"}'));
 	await page.goto('/');
 	expect(
@@ -122,7 +162,7 @@ test('large text with the dyslexia font does not scroll sideways on a phone', as
 	}
 });
 
-test('reduce motion stops and restarts motion without a reload', async ({ page }) => {
+test('the Animations switch stops and restarts motion without a reload', async ({ page }) => {
 	await page.goto('/');
 	const trail = page.locator('[data-hero-media] canvas[data-trail]');
 	await expect(trail).toHaveCount(1);
@@ -165,8 +205,9 @@ test('turning off dot effects removes only those, live and after a reload, until
 	};
 
 	await openPanel(page);
-	await toggle(page, 'effects').click();
 	await expect(toggle(page, 'effects')).toHaveAttribute('aria-checked', 'true');
+	await toggle(page, 'effects').click();
+	await expect(toggle(page, 'effects')).toHaveAttribute('aria-checked', 'false');
 	await expectOff();
 
 	await page.reload();

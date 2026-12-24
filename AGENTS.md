@@ -157,7 +157,7 @@ docs/inspo/                 Alture screenshots + motion recording (reference onl
 
 - All motion code lives in `src/motion/`. One module per effect (`lenis.ts`, `reveal.ts`, `projectStack.ts`, `mouseTrail.ts`, `heroMedia.ts`).
 - **Content is visible without JavaScript.** Hide elements for an entrance animation only after JS adds a class (for example `html.js`).
-- **Respect `prefers-reduced-motion`.** With reduced motion: no smooth scroll, no mouse trail, no scrub or parallax; reveals become simple fades or nothing.
+- **Respect `prefers-reduced-motion`.** With reduced motion: no smooth scroll, no mouse trail, no scrub or parallax; reveals become simple fades or nothing. Only an explicit choice in the accessibility panel (`data-a11y-motion="full"`) overrides it. In CSS, use `@variant motion-on`; in JS, use `src/motion/reduced.ts`.
 - Use `gsap.matchMedia()` for breakpoint and reduced-motion branches.
 - With view transitions, start effects on `astro:page-load` and kill them on `astro:before-swap`. Use `gsap.context()` and call `revert()`. No leaked ScrollTriggers.
 - The mouse trail runs only on devices with a fine pointer (`(pointer: fine)`), on a single `<canvas>`, with `requestAnimationFrame`. It stops when the tab is hidden.

@@ -121,10 +121,10 @@ const choices = [
 				data-a11y-switch={item.key}
 				class="group flex w-full items-center justify-between gap-4 rounded-panel border border-border p-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
-				<span>{item.label}</span>
+				<span class="group-disabled:opacity-50">{item.label}</span>
 				<span
 					aria-hidden="true"
-					class="relative inline-flex h-5 w-9 shrink-0 rounded-full bg-border transition-colors duration-200 group-aria-checked:bg-primary"
+					class="relative inline-flex h-5 w-9 shrink-0 rounded-full bg-border transition-colors duration-200 group-aria-checked:bg-primary group-disabled:opacity-50"
 				>
 					<span class="absolute top-0.5 left-0.5 size-4 rounded-full bg-background transition-transform group-aria-checked:translate-x-4" />
 				</span>
@@ -239,6 +239,7 @@ const choices = [
 		type A11yKey,
 		type A11yPrefs,
 	} from '../../lib/a11y/prefs.ts';
+	import { effectsAllowed, motionRuns } from '../../motion/reduced.ts';
 
 	const root = document.documentElement;
 	const KEYS = Object.keys(A11Y_OPTIONS) as A11yKey[];
@@ -266,9 +267,29 @@ const choices = [
 		}
 	}
 
-	/** The CMS motion value comes back when "Reduce motion" is off. */
-	function setMotion(reduced: boolean) {
-		root.dataset.motion = reduced ? 'reduced' : (root.dataset.cmsMotion ?? 'full');
+	/** Without a choice, the CMS value comes back. */
+	function setMotion(value: string | null) {
+		root.dataset.motion = value ?? root.dataset.cmsMotion ?? 'full';
+	}
+
+	/** A switch shows what the visitor gets, so motion that the OS or the CMS stops shows as off. */
+	function isOn(key: A11yKey): boolean {
+		if (key === 'motion') return motionRuns();
+		if (key === 'effects') return motionRuns() && effectsAllowed();
+		return root.hasAttribute(`data-a11y-${key}`);
+	}
+
+	function toggleSwitch(key: A11yKey) {
+		const on = isOn(key);
+		if (key === 'motion') {
+			apply(key, on ? 'reduced' : null);
+			// The OS or the CMS still stops motion, so save an explicit choice against them.
+			if (!on && !motionRuns()) apply(key, 'full');
+		} else if (key === 'effects') {
+			apply(key, on ? 'off' : null);
+		} else {
+			apply(key, on ? null : A11Y_OPTIONS[key][0]);
+		}
 	}
 
 	// The motion modules read the attributes at setup; they restart on this event.
@@ -284,17 +305,16 @@ const choices = [
 	function apply(key: A11yKey, value: string | null) {
 		if (value) root.setAttribute(`data-a11y-${key}`, value);
 		else root.removeAttribute(`data-a11y-${key}`);
-		if (key === 'motion') setMotion(value !== null);
+		if (key === 'motion') setMotion(value);
 		if (key === 'motion' || key === 'effects') restartMotion();
 		if (key === 'quality') changeQuality();
 		save();
 	}
 
 	function reset() {
-		const wasReduced = root.hasAttribute('data-a11y-motion');
-		const restart = wasReduced || root.hasAttribute('data-a11y-effects');
+		const restart = root.hasAttribute('data-a11y-motion') || root.hasAttribute('data-a11y-effects');
 		for (const key of KEYS) root.removeAttribute(`data-a11y-${key}`);
-		if (wasReduced) setMotion(false);
+		setMotion(null);
 		if (restart) restartMotion();
 		changeQuality();
 		save();
@@ -306,9 +326,11 @@ const choices = [
 		for (const radio of document.querySelectorAll<HTMLInputElement>('[data-a11y-choice]')) {
 			radio.checked = radio.value === (prefs[radio.dataset.a11yChoice as A11yKey] ?? '');
 		}
-		for (const button of document.querySelectorAll<HTMLElement>('[data-a11y-switch]')) {
+		for (const button of document.querySelectorAll<HTMLButtonElement>('[data-a11y-switch]')) {
 			const key = button.dataset.a11ySwitch as A11yKey;
-			button.setAttribute('aria-checked', String(key in prefs));
+			button.setAttribute('aria-checked', String(isOn(key)));
+			// The dot effects need motion.
+			if (key === 'effects') button.disabled = !motionRuns();
 		}
 	}
 
@@ -336,8 +358,7 @@ const choices = [
 		}
 		const toggle = target.closest<HTMLElement>('[data-a11y-switch]');
 		if (toggle) {
-			const key = toggle.dataset.a11ySwitch as A11yKey;
-			apply(key, key in current() ? null : A11Y_OPTIONS[key][0]);
+			toggleSwitch(toggle.dataset.a11ySwitch as A11yKey);
 			sync();
 			return;
 		}

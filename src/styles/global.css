@@ -26,6 +26,18 @@
 /* shadcn dark: variants follow the data-theme toggle, not the OS setting. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Motion is on: the OS and the CMS allow it, or the visitor turned it on in the accessibility panel. */
+@custom-variant motion-on {
+	@media (prefers-reduced-motion: no-preference) {
+		&:where(:root:not([data-motion='reduced']) *) {
+			@slot;
+		}
+	}
+	&:where(:root[data-a11y-motion='full'] *) {
+		@slot;
+	}
+}
+
 /*
  * Token names, mapped to the CSS variables that src/lib/theme/theme.ts writes into <head>.
  * Components use these utilities or var(--...); never hex values.
@@ -111,10 +123,11 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		*,
-		*::before,
-		*::after,
-		*::backdrop {
+		:where(:root:not([data-a11y-motion='full'])),
+		:where(:root:not([data-a11y-motion='full'])) *,
+		:where(:root:not([data-a11y-motion='full'])) *::before,
+		:where(:root:not([data-a11y-motion='full'])) *::after,
+		:where(:root:not([data-a11y-motion='full'])) *::backdrop {
 			animation-duration: 0.01ms !important;
 			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
@@ -132,10 +145,12 @@
 
 /* Stacked project cards pin under the header one after another. Pinning is motion, so it is
    gated like the scrub and skipped when the CMS or the OS asks for reduced motion. */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-	:root:not([data-motion='reduced']) [data-stack] > li {
-		position: sticky;
-		top: calc(var(--header-h) + 1rem * var(--i, 0));
+@media (min-width: 768px) {
+	[data-stack] > li {
+		@variant motion-on {
+			position: sticky;
+			top: calc(var(--header-h) + 1rem * var(--i, 0));
+		}
 	}
 }
 
@@ -203,13 +218,11 @@
 .page-progress-tick[data-distance='3'] i {
 	width: 0.3125rem;
 }
-@media (prefers-reduced-motion: no-preference) {
-	.page-progress-tick i {
-		transition:
-			width 0.3s ease,
-			opacity 0.3s ease,
-			background-color 0.3s ease;
-	}
+.page-progress-tick i {
+	transition:
+		width 0.3s ease,
+		opacity 0.3s ease,
+		background-color 0.3s ease;
 }
 button.page-progress-tick {
 	cursor: pointer;
@@ -315,8 +328,8 @@ button.page-progress-tick:is(:hover, :focus-visible)::after,
 		transform: translateY(1.5rem) scale(0.6);
 	}
 }
-@media (prefers-reduced-motion: no-preference) {
-	:root:not([data-motion='reduced']) [data-a11y-open] {
+[data-a11y-open] {
+	@variant motion-on {
 		animation: a11y-fab-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s backwards;
 	}
 }
@@ -330,8 +343,8 @@ button.page-progress-tick:is(:hover, :focus-visible)::after,
 		visibility: visible;
 	}
 }
-@media (prefers-reduced-motion: no-preference) {
-	:root.js:not([data-motion='reduced']) [data-hero-intro] {
+:root.js [data-hero-intro] {
+	@variant motion-on {
 		visibility: hidden;
 		animation: intro-failsafe 0s 3s forwards;
 	}
@@ -372,8 +385,8 @@ button.page-progress-tick:is(:hover, :focus-visible)::after,
 	animation-duration: 150ms;
 }
 @media (prefers-reduced-motion: reduce) {
-	::view-transition-old(root),
-	::view-transition-new(root) {
+	:root:not([data-a11y-motion='full'])::view-transition-old(root),
+	:root:not([data-a11y-motion='full'])::view-transition-new(root) {
 		animation: none;
 	}
 }

@@ -89,7 +89,7 @@ const bootScript = `(function () {
 			if (A11Y[key].indexOf(stored[key]) > -1) root.setAttribute('data-a11y-' + key, stored[key]);
 		}
 	} catch (e) {}
-	if (root.getAttribute('data-a11y-motion') === 'reduced') root.dataset.motion = 'reduced';
+	if (root.dataset.a11yMotion) root.dataset.motion = root.dataset.a11yMotion;
 	if (!window.__themeSwapBound) {
 		window.__themeSwapBound = true;
 		document.addEventListener('astro:before-swap', function (event) {

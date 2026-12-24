@@ -5,8 +5,9 @@
 </div>
 
 <style>
-	/* Below 1024px the blobs stand still: re-blurring them over the hero dots each frame is too slow on phones. */
-	@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	/* Below 1024px the blobs stand still: re-blurring them over the hero dots each frame is too slow on phones.
+	   Under reduced motion, global.css ends the animation. */
+	@media (min-width: 1024px) {
 		.aurora-blob {
 			animation: drift 24s ease-in-out infinite alternate;
 			will-change: transform;

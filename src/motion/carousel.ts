@@ -1,4 +1,4 @@
-import { MEDIA, motionAllowed } from './reduced.ts';
+import { motionRuns } from './reduced.ts';
 
 const AUTOPLAY_MS = 6000;
 
@@ -30,7 +30,7 @@ export function initCarousels(): () => void {
 		let hovered = false;
 		let focused = false;
 
-		const canAutoplay = matchMedia(MEDIA.full).matches && motionAllowed();
+		const canAutoplay = motionRuns();
 		const smooth = canAutoplay;
 
 		const renderToggle = () => {

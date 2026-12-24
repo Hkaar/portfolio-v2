@@ -5,7 +5,8 @@
 export const A11Y_OPTIONS = {
 	text: ['1', '2'],
 	contrast: ['on'],
-	motion: ['reduced'],
+	/** `full` turns motion on when the OS or the CMS asks for less. No value: they decide. */
+	motion: ['reduced', 'full'],
 	effects: ['off'],
 	quality: ['high', 'medium', 'low'],
 	links: ['on'],

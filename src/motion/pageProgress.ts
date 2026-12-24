@@ -1,4 +1,4 @@
-import { motionAllowed } from './reduced.ts';
+import { motionRuns } from './reduced.ts';
 
 // Used when a page has too few marked positions (a post with no headings): the ticks then
 // show plain scroll progress and are not clickable.
@@ -48,7 +48,7 @@ export function initPageProgress(mm: gsap.MatchMedia): void {
 					const offset = (Number.isFinite(header) ? header : 0) * 16;
 					window.scrollTo({
 						top: targets[i].getBoundingClientRect().top + window.scrollY - offset,
-						behavior: motionAllowed() ? 'smooth' : 'auto',
+						behavior: motionRuns() ? 'smooth' : 'auto',
 					});
 				});
 			}

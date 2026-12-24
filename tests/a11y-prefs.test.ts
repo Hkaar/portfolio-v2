@@ -6,6 +6,11 @@ describe('parseA11yPrefs', () => {
 		expect(parseA11yPrefs('{"text":"2","contrast":"on"}')).toEqual({ text: '2', contrast: 'on' });
 	});
 
+	it('keeps both motion choices', () => {
+		expect(parseA11yPrefs('{"motion":"full"}')).toEqual({ motion: 'full' });
+		expect(parseA11yPrefs('{"motion":"reduced"}')).toEqual({ motion: 'reduced' });
+	});
+
 	it('drops unknown keys and disallowed values', () => {
 		expect(parseA11yPrefs('{"text":"9","bogus":"on","contrast":"off"}')).toEqual({});
 	});
