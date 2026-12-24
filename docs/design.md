@@ -54,8 +54,8 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 - Status: editorial strip (availability pill, headline, label/value facts) between hairlines; no card.
 - Giant name split left/right above a rounded media panel.
 - Inverted rounded "Skills" panel with numbered rows (no accent dots).
-- Hero: the showreel button (play icon) is centred on the media. Below it, title and tagline are plain type on the left and Contact is on the right. The only pill is availability, `accent` (`bg-accent text-accent-foreground`), next to the title. The availability pill in Status, ContactCta and Contact stays `outline`.
-- Pill buttons: full radius, black/white. The trailing mark is an accent dot, or an icon that matches the action (up-right arrow, download, paper plane).
+- Hero: the showreel button (play icon) is centred on the media. The hero fills the first screen and the media takes the space that is left. Below it, title and tagline are plain type on the left. The buttons are on the right: See my work (filled, right arrow), See my resume (outline, no icon) and Contact (outline, paper plane). They wrap below the text on narrow screens. The only pill is availability, `accent` (`bg-accent text-accent-foreground`), next to the title. The availability pill in Status, ContactCta and Contact stays `outline`.
+- Pill buttons: full radius, black/white. The trailing mark is an accent dot, or an icon that matches the action (right arrow, download, paper plane). A right arrow (→) opens a page on this site. An up-right arrow (↗) is only for links to other sites.
 - Dotted-grid CTA panel.
 - Footer card with a giant wordmark.
 - Project detail: full content width (`max-w-content`). Facts, metrics, captions and callouts are editorial: hairlines and large numbers, no boxes. Before/after is a 16:10 frame with a divider, a round handle and Before/After pills.

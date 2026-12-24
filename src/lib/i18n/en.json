@@ -30,6 +30,10 @@
 		"alias": "a.k.a. {alias}",
 		"years": "yrs"
 	},
+	"hero": {
+		"work": "See my work",
+		"resume": "See my resume"
+	},
 	"status": {
 		"open-to-work": "Open to work",
 		"freelance": "Available for freelance",

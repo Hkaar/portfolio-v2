@@ -36,6 +36,39 @@ test.describe('home', () => {
 		await page.goto('/');
 		await expect(page.locator('html.lenis')).toHaveCount(1);
 	});
+
+	test('the hero buttons are inside the first view', async ({ page }) => {
+		for (const { path, prefix } of [
+			{ path: '/', prefix: '' },
+			{ path: '/id/', prefix: '/id' },
+		]) {
+			for (const [width, height] of [
+				[1440, 900],
+				[1280, 720],
+				[768, 1024],
+				[390, 844],
+				[360, 640],
+			] as const) {
+				await page.setViewportSize({ width, height });
+				await page.goto(path);
+				await page.evaluate(() => document.fonts.ready);
+				const actions = page.locator('[data-hero-actions]');
+				for (const route of ['/projects', '/resume', '/contact']) {
+					await expect(actions.locator(`a[href="${prefix}${route}"]`)).toHaveCount(1);
+				}
+				// Polls, because the intro moves the row up into place.
+				await expect
+					.poll(
+						async () => {
+							const box = await actions.boundingBox();
+							return box ? box.y + box.height : Infinity;
+						},
+						{ message: `${path} ${width}x${height}` },
+					)
+					.toBeLessThanOrEqual(height);
+			}
+		}
+	});
 });
 
 test('the dev alias shows on About and in the footer, in both locales', async ({ page }) => {

@@ -25,7 +25,7 @@ const overlayClass = {
 <div
 	data-hero-media
 	data-trail
-	class="relative mt-8 min-h-[50vh] overflow-hidden rounded-panel border border-border"
+	class="relative min-h-28 flex-1 overflow-hidden rounded-panel border border-border"
 >
 	{hero.kind === 'video' && (
 		<>
@@ -60,7 +60,7 @@ const overlayClass = {
 		</>
 	)}
 	{hero.kind === 'image' && (
-		<div data-hero-image class="h-full w-full">
+		<div data-hero-image class="absolute inset-0">
 			{hero.light && (
 				<Img
 					image={hero.light}
@@ -84,7 +84,7 @@ const overlayClass = {
 		</div>
 	)}
 	{hero.kind === 'placeholder' && (
-		<div data-hero-placeholder class="h-full w-full">
+		<div data-hero-placeholder class="absolute inset-0">
 			<HeroPlaceholder />
 		</div>
 	)}

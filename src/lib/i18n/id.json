@@ -30,6 +30,10 @@
 		"alias": "alias {alias}",
 		"years": "thn"
 	},
+	"hero": {
+		"work": "Lihat karya",
+		"resume": "Lihat resume"
+	},
 	"status": {
 		"open-to-work": "Terbuka untuk bekerja",
 		"freelance": "Tersedia untuk freelance",
