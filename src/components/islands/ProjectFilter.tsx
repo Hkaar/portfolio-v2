@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { z } from 'zod';
-import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FilterPopover } from '@/components/ui/filter-popover';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { masonry } from '../../lib/masonry.ts';
@@ -55,6 +56,10 @@ type Props = {
 const TYPES = ['product', 'client', 'side', 'school'] as const;
 const ALL = 'all';
 
+/** Same look as the blog tag pills (TagList.astro). */
+const PILL =
+	'rounded-full bg-card font-normal shadow-none hover:bg-muted hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background';
+
 // Query params come from the URL, so they are untrusted: anything unknown falls back to "all".
 const typeParam = z.enum([ALL, ...TYPES]).catch(ALL);
 const skillParam = z.string().catch(ALL);
@@ -89,7 +94,6 @@ export default function ProjectFilter({ projects, labels, pageIds, children }: P
 	const [type, setType] = useState(ALL);
 	const [skill, setSkill] = useState(ALL);
 	const [query, setQuery] = useState('');
-	const [open, setOpen] = useState(false);
 
 	// Read the URL after mount: server markup shows every project, so hydration matches.
 	useEffect(() => {
@@ -97,8 +101,6 @@ export default function ProjectFilter({ projects, labels, pageIds, children }: P
 		setType(params.type);
 		setSkill(params.skill);
 		setQuery(params.q);
-		// A shared link with an active filter opens the panel so the filter is visible.
-		if (params.type !== ALL || params.skill !== ALL) setOpen(true);
 	}, []);
 
 	const types = useMemo(
@@ -171,57 +173,56 @@ export default function ProjectFilter({ projects, labels, pageIds, children }: P
 							onChange={(event) => update({ type, skill, q: event.target.value })}
 						/>
 					</div>
-					<Button
-						type="button"
-						variant="outline"
-						className="h-11"
-						aria-expanded={open}
-						aria-controls="project-filters"
-						onClick={() => setOpen(!open)}
-					>
-						<SlidersHorizontal aria-hidden />
-						{labels.filters}
-						{activeCount > 0 && (
-							<span className="ml-1 rounded-full bg-primary px-2 text-xs text-primary-foreground">
-								{activeCount}
-							</span>
-						)}
-					</Button>
-				</div>
-				<div id="project-filters" hidden={!open} className="flex flex-col gap-4">
-					<ToggleGroup
-						type="single"
-						variant="outline"
-						value={type}
-						aria-label={labels.typeLabel}
-						onValueChange={(value) => update({ type: value || ALL, skill, q: query })}
-						className="flex-wrap"
-					>
-						<ToggleGroupItem value={ALL}>{labels.all}</ToggleGroupItem>
-						{types.map((value) => (
-							<ToggleGroupItem key={value} value={value}>
-								{labels.types[value] ?? value}
-							</ToggleGroupItem>
-						))}
-					</ToggleGroup>
-					{skills.length > 0 && (
-						<ToggleGroup
-							type="single"
-							variant="outline"
-							size="sm"
-							value={skill}
-							aria-label={labels.skillLabel}
-							onValueChange={(value) => update({ type, skill: value || ALL, q: query })}
-							className="flex-wrap"
-						>
-							<ToggleGroupItem value={ALL}>{labels.all}</ToggleGroupItem>
-							{skills.map(([slug, name]) => (
-								<ToggleGroupItem key={slug} value={slug}>
-									{name}
+					<FilterPopover id="project-filters" label={labels.filters} activeCount={activeCount}>
+						<div className="flex flex-col gap-3">
+							<p id="project-filter-type" className="text-sm text-muted-foreground">
+								{labels.typeLabel}
+							</p>
+							<ToggleGroup
+								type="single"
+								variant="outline"
+								spacing={2}
+								value={type}
+								aria-labelledby="project-filter-type"
+								onValueChange={(value) => update({ type: value || ALL, skill, q: query })}
+								className="flex-wrap"
+							>
+								<ToggleGroupItem value={ALL} className={PILL}>
+									{labels.all}
 								</ToggleGroupItem>
-							))}
-						</ToggleGroup>
-					)}
+								{types.map((value) => (
+									<ToggleGroupItem key={value} value={value} className={PILL}>
+										{labels.types[value] ?? value}
+									</ToggleGroupItem>
+								))}
+							</ToggleGroup>
+						</div>
+						{skills.length > 0 && (
+							<div className="flex flex-col gap-3">
+								<p id="project-filter-skill" className="text-sm text-muted-foreground">
+									{labels.skillLabel}
+								</p>
+								<ToggleGroup
+									type="single"
+									variant="outline"
+									spacing={2}
+									value={skill}
+									aria-labelledby="project-filter-skill"
+									onValueChange={(value) => update({ type, skill: value || ALL, q: query })}
+									className="flex-wrap"
+								>
+									<ToggleGroupItem value={ALL} className={PILL}>
+										{labels.all}
+									</ToggleGroupItem>
+									{skills.map(([slug, name]) => (
+										<ToggleGroupItem key={slug} value={slug} className={PILL}>
+											{name}
+										</ToggleGroupItem>
+									))}
+								</ToggleGroup>
+							</div>
+						)}
+					</FilterPopover>
 				</div>
 				<p className="text-sm text-muted-foreground" aria-live="polite">
 					{count}

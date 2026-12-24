@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
 
 test.describe('navbar and about', () => {
 	for (const path of ['/', '/id/']) {
@@ -54,7 +55,75 @@ test.describe('page margins', () => {
 	}
 });
 
-test('projects: search narrows the list and the filter panel toggles', async ({ page }) => {
+/** The dropdown hangs under its button, inside the screen, and does not move the list. */
+async function expectDropdown(page: Page, id: string) {
+	const button = page.locator(`button[popovertarget="${id}"]`);
+	const panel = page.locator(`#${id}`);
+	const list = page.locator('main article:visible').first();
+	await expect(panel).toBeHidden();
+	const before = await list.boundingBox();
+
+	await button.click();
+	await expect(panel).toBeVisible();
+	expect((await list.boundingBox())?.y).toBe(before?.y);
+	const buttonBox = (await button.boundingBox())!;
+	const box = (await panel.boundingBox())!;
+	expect(box.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+	expect(box.x).toBeGreaterThanOrEqual(0);
+	expect(Math.abs(box.x + box.width - (buttonBox.x + buttonBox.width))).toBeLessThanOrEqual(1);
+
+	// Axe on the built pages sees the closed state only.
+	await expect(panel).toHaveCSS('opacity', '1');
+	const { violations } = await new AxeBuilder({ page }).include(`#${id}`).analyze();
+	expect(violations.map((violation) => violation.id)).toEqual([]);
+
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeHidden();
+	await expect(button).toBeFocused();
+	await button.click();
+	await page.locator('h1').click();
+	await expect(panel).toBeHidden();
+}
+
+for (const width of [375, 1280]) {
+	for (const [path, id] of [
+		['/projects', 'project-filters'],
+		['/blog', 'post-filters'],
+		['/blog/tag/design', 'post-filters'],
+	] as const) {
+		test(`${path}: filters open in a dropdown at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto(path);
+			await expectDropdown(page, id);
+		});
+	}
+}
+
+test('projects: a filter in the URL shows as a badge and can be reset', async ({ page }) => {
+	await page.goto('/projects?type=client');
+	const button = page.locator('button[popovertarget="project-filters"]');
+	await expect(button).toHaveText('Filters1');
+	await expect(page.locator('#project-filters')).toBeHidden();
+
+	await button.click();
+	await page.getByRole('radio', { name: 'All' }).first().click();
+	await expect(button).toHaveText('Filters');
+	await expect(page.locator('#project-filters')).toBeVisible();
+	await expect(page.locator('main article')).toHaveCount(4);
+	expect(page.url()).not.toContain('type=');
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+	test('the blog tag filter still opens and navigates', async ({ page }) => {
+		await page.goto('/blog');
+		await page.locator('button[popovertarget="post-filters"]').click();
+		await page.locator('#post-filters a[href="/blog/tag/design"]').click();
+		await expect(page).toHaveURL(/\/blog\/tag\/design$/);
+	});
+});
+
+test('projects: search narrows the list', async ({ page }) => {
 	await page.goto('/projects');
 	// client:visible islands render the input on the server; filling before hydration would be reset.
 	await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
@@ -63,16 +132,11 @@ test('projects: search narrows the list and the filter panel toggles', async ({ 
 	await expect(page.locator('main article')).toHaveCount(1);
 	expect(page.url()).toContain('q=northwind');
 
-	const panel = page.locator('#project-filters');
-	await expect(panel).toBeHidden();
-	await page.getByRole('button', { name: /Filters/ }).click();
-	await expect(panel).toBeVisible();
-
 	await search.fill('');
 	await expect(page.locator('main article')).toHaveCount(4);
 });
 
-test('blog: search narrows the list and the filter panel toggles', async ({ page }) => {
+test('blog: search narrows the list', async ({ page }) => {
 	await page.goto('/blog');
 	const search = page.locator('input[type=search]');
 	await search.fill('type');
@@ -81,9 +145,4 @@ test('blog: search narrows the list and the filter panel toggles', async ({ page
 
 	await search.fill('');
 	await expect(page.locator('main article:visible')).toHaveCount(2);
-
-	const panel = page.locator('#post-filters');
-	await expect(panel).toBeHidden();
-	await page.getByRole('button', { name: 'Filters' }).click();
-	await expect(panel).toBeVisible();
 });

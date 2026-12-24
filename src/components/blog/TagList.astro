@@ -39,7 +39,9 @@ const pillClass = (active: boolean) =>
 						aria-current={activeSlug === tag.slug ? 'page' : undefined}
 					>
 						{tag.name}
-						<span class="ml-2 text-muted-foreground">{tag.count}</span>
+						<span class={cn('ml-2', activeSlug !== tag.slug && 'text-muted-foreground')}>
+							{tag.count}
+						</span>
 					</a>
 				</li>
 			))}

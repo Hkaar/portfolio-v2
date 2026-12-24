@@ -1,5 +1,5 @@
 ---
-import { buttonVariants } from '../components/ui/button.tsx';
+import { FilterPopover } from '../components/ui/filter-popover.tsx';
 import { inputClasses } from '../components/ui/input.tsx';
 import { cn } from '../lib/utils.ts';
 import PostCard from '../components/blog/PostCard.astro';
@@ -40,9 +40,9 @@ const index = shown.map((post) => ({
 	<header class="flex flex-col gap-6">
 		<h1 class="font-display text-h1 text-foreground">{heading}</h1>
 		{!activeTag && <p class="max-w-prose text-lg text-muted-foreground">{ui.blog.intro}</p>}
-		{shown.length > 0 && (
-			<form role="search" data-post-search hidden class="flex gap-3">
-				<label class="relative flex-1">
+		{posts.length > 0 && (
+			<form role="search" data-post-search class="flex gap-3">
+				<label data-post-search-field hidden class="relative flex-1">
 					<span class="sr-only">{ui.blog.search}</span>
 					<svg
 						aria-hidden="true"
@@ -64,40 +64,21 @@ const index = shown.map((post) => ({
 						class={cn(inputClasses, 'h-11 pl-9')}
 					/>
 				</label>
-				<button
-					type="button"
-					data-post-filter-toggle
-					aria-expanded="true"
-					aria-controls="post-filters"
-					class={cn(buttonVariants({ variant: 'outline' }), 'h-11')}
-				>
-					<svg
-						aria-hidden="true"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="size-4"
-					>
-						<path d="M10 5H3" />
-						<path d="M12 19H3" />
-						<path d="M14 3v4" />
-						<path d="M16 17v4" />
-						<path d="M21 12h-9" />
-						<path d="M21 19h-5" />
-						<path d="M21 5h-7" />
-						<path d="M8 10v4" />
-						<path d="M8 12H3" />
-					</svg>
-					{ui.blog.filters}
-				</button>
+				{tags.length > 0 && (
+					<FilterPopover id="post-filters" label={ui.blog.filters} activeCount={activeTag ? 1 : 0}>
+						<div class="flex flex-col gap-3">
+							<p class="text-sm text-muted-foreground">{ui.blog.tags}</p>
+							<TagList
+								tags={tags}
+								locale={locale}
+								activeSlug={activeTag?.slug}
+								label={ui.blog.tags}
+							/>
+						</div>
+					</FilterPopover>
+				)}
 			</form>
 		)}
-		<div id="post-filters" data-post-filters data-start-open={activeTag ? '' : undefined}>
-			<TagList tags={tags} locale={locale} activeSlug={activeTag?.slug} label={ui.blog.tags} />
-		</div>
 	</header>
 	{shown.length > 0 ? (
 		<div class="flex flex-col gap-6">
@@ -138,20 +119,18 @@ const index = shown.map((post) => ({
 		</p>
 	)}
 	<script>
-		// Search is progressive enhancement: without JS the form stays hidden and all tag links show.
+		// Search is progressive enhancement: without JS the field stays hidden. The tag filter needs no JS.
 		function initPostSearch() {
 			const form = document.querySelector<HTMLFormElement>('[data-post-search]');
 			if (!form) return;
 			const input = form.querySelector<HTMLInputElement>('[data-post-search-input]');
-			const toggle = form.querySelector<HTMLButtonElement>('[data-post-filter-toggle]');
-			const panel = document.querySelector<HTMLElement>('[data-post-filters]');
+			const field = form.querySelector<HTMLElement>('[data-post-search-field]');
 			const count = document.querySelector<HTMLElement>('[data-post-count]');
 			const empty = document.querySelector<HTMLElement>('[data-post-empty]');
 			const pageEl = document.querySelector<HTMLElement>('[data-post-page]');
 			const results = document.querySelector<HTMLElement>('[data-post-results]');
 			const indexEl = document.querySelector('[data-post-index]');
-			if (!input || !toggle || !panel || !count || !empty || !pageEl || !results || !indexEl)
-				return;
+			if (!input || !field || !count || !empty || !pageEl || !results || !indexEl) return;
 
 			type Entry = {
 				title: string;
@@ -191,16 +170,8 @@ const index = shown.map((post) => ({
 				return li;
 			};
 
-			form.hidden = false;
-			// A tag page opens with the panel shown so the active tag stays visible.
-			panel.hidden = panel.dataset.startOpen === undefined;
-			toggle.setAttribute('aria-expanded', String(!panel.hidden));
+			field.hidden = false;
 			form.addEventListener('submit', (event) => event.preventDefault());
-
-			toggle.addEventListener('click', () => {
-				panel.hidden = !panel.hidden;
-				toggle.setAttribute('aria-expanded', String(!panel.hidden));
-			});
 
 			input.addEventListener('input', () => {
 				const needle = input.value.trim().toLowerCase();
