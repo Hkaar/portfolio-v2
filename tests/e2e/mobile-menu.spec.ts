@@ -64,6 +64,11 @@ test('the header docks to the top while the menu is open and floats again after'
 	// The header moves with a CSS transition, so wait until the bar has settled.
 	await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0);
 	await expect(bar).toHaveCSS('border-top-left-radius', '0px');
+	// Solid, like the panel: the page must not show through the bar.
+	const background = await page
+		.locator(panel)
+		.evaluate((el) => getComputedStyle(el).backgroundColor);
+	await expect(bar).toHaveCSS('background-color', background);
 	const barBox = await bar.boundingBox();
 	const panelBox = await page.locator(panel).boundingBox();
 	expect(Math.abs((panelBox?.y ?? 0) - (barBox?.height ?? 0))).toBeLessThanOrEqual(1);
