@@ -14,7 +14,7 @@ export function padPage(page: number): string {
 }
 
 /** Items per page on the blog and project lists. */
-export const LIST_PAGE_SIZE = 12;
+export const LIST_PAGE_SIZE = 6;
 
 /** Items of a 1-based page. */
 export function pageItems<T>(items: readonly T[], page: number, size = LIST_PAGE_SIZE): T[] {
