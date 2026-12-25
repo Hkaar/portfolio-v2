@@ -59,7 +59,7 @@ CMS `radius` sets `--radius`: `sm` 8px, `md` 16px (default), `lg` 28px. Panels (
 - Dotted-grid CTA panel.
 - Footer card with a giant wordmark.
 - Project detail: full content width (`max-w-content`). Facts, metrics, captions and callouts are editorial: hairlines and large numbers, no boxes. Before/after is a 16:10 frame with a divider, a round handle and Before/After pills.
-- Showreel modal: up to 1280px wide, and always short enough to fit the screen.
+- Showreel modal: up to 1280px wide, and always short enough to fit the screen. The sound of an uploaded video fades in over 1 s, fades out over the last 1.5 s, and fades out over 0.4 s on close.
 - List filters (projects, blog): one Filters button next to the search field. It opens a dropdown with pill choices. A badge on the button shows the number of active filters.
 
 ## Components

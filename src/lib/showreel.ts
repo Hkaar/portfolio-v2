@@ -34,6 +34,18 @@ export function parseShowreel(
 	return null;
 }
 
+const FADE_IN = 1;
+const FADE_OUT = 1.5;
+
+/**
+ * Volume share (0 to 1) at a playback position in seconds: up from silence at the start, down to it at the
+ * end. Squared, because equal steps in volume sound uneven. The duration is NaN until the metadata loads.
+ */
+export function fadeGain(time: number, duration: number): number {
+	const left = Number.isNaN(duration) ? Infinity : duration - time;
+	return Math.max(0, Math.min(1, time / FADE_IN, left / FADE_OUT)) ** 2;
+}
+
 /** Embed URL for an iframe, with autoplay on. Matches the hosts in the M8 plan. */
 export function embedSrc(show: Extract<Showreel, { id: string }>): string {
 	if (show.provider === 'youtube') {

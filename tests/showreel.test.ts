@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedSrc, parseShowreel } from '../src/lib/showreel.ts';
+import { embedSrc, fadeGain, parseShowreel } from '../src/lib/showreel.ts';
 
 describe('parseShowreel', () => {
 	it('reads YouTube short, watch and embed URLs', () => {
@@ -34,6 +34,26 @@ describe('parseShowreel', () => {
 		expect(parseShowreel('https://youtu.be/')).toBeNull();
 		expect(parseShowreel('not a url')).toBeNull();
 		expect(parseShowreel(null)).toBeNull();
+	});
+});
+
+describe('fadeGain', () => {
+	it('is silent at both ends and full in between', () => {
+		expect(fadeGain(0, 25)).toBe(0);
+		expect(fadeGain(12, 25)).toBe(1);
+		expect(fadeGain(25, 25)).toBe(0);
+		expect(fadeGain(25.1, 25)).toBe(0);
+	});
+
+	it('fades in before the duration is known', () => {
+		expect(fadeGain(0, NaN)).toBe(0);
+		expect(fadeGain(5, NaN)).toBe(1);
+	});
+
+	it('stays silent at both ends of a clip shorter than the fades', () => {
+		expect(fadeGain(0, 1)).toBe(0);
+		expect(fadeGain(0.5, 1)).toBeLessThan(1);
+		expect(fadeGain(1, 1)).toBe(0);
 	});
 });
 
